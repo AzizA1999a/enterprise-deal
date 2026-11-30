@@ -21,7 +21,8 @@ window.B2B_CONFIG = {
   // Inside a team every member has a job: the founder spends the budget, analysts see the chances,
   // networkers know one person inside a giant and trade introductions with the other teams.
   // Every number here is a game setting, not a measured fact.
-  briefingSeconds: 120,      // time to find your team, read your job and choose a target before round 1
+  briefingSeconds: 60,       // time to read your job and choose a target before round 1
+  moveSeconds: 60,           // added to the briefing when the app splits the class at random and people must change seats
   roundSeconds: 100,         // each round
   revealSeconds: 30,         // each reveal, before the next round starts by itself
   extendSeconds: 30,         // the "+30 s" button

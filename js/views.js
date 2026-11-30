@@ -89,6 +89,12 @@
   }
 
   // ---------- game phases ----------
+  // While people join: how many have tapped each table number.
+  function tables(pub) {
+    var n = E.setupOf(pub.game).teams, counts = pub.game.tables || {}, picked = 0, html = "";
+    for (var i = 1; i <= n; i++) { var c = counts[i] || 0; picked += c; html += '<div class="tb' + (c ? "" : " empty") + '"><span class="no num">' + i + '</span><span class="ct num">' + c + "</span></div>"; }
+    return '<div><div class="label" style="font-size:1rem;margin-bottom:0.5rem">Then tap your table number · ' + picked + " of " + pub.players.length + ' have</div><div class="tables">' + html + "</div></div>";
+  }
   V.lobby = function (pub, code) {
     var url = V.joinUrl(code), local = B2B.mode === "local";
     return '<div class="s-cols"><div style="display:grid;place-items:center">' +
@@ -98,11 +104,13 @@
       '<div><div class="label" style="font-size:1rem">Join on your phone</div><div class="s-h1">Scan to play</div></div>' +
       (local ? "" : '<div><div class="joinurl">' + esc(url.replace(/^https?:\/\//, "")) + '</div><div class="s-sub">Game code <span class="code">' + esc(code) + "</span></div></div>") +
       '<div class="s-h2"><span class="num" style="font-size:4.5rem;color:var(--accent);text-shadow:0.2rem 0.2rem 0 var(--ink)">' + pub.players.length + "</span> joined</div>" +
-      '<div class="names" style="max-height:14rem">' + pub.players.slice().reverse().map(function (p) { return '<span class="chip plain">' + esc(p.name) + "</span>"; }).join("") + "</div></div></div>";
+      (E.setupOf(pub.game).split === "pick" ? tables(pub)
+        : '<div class="names" style="max-height:14rem">' + pub.players.slice().reverse().map(function (p) { return '<span class="chip plain">' + esc(p.name) + "</span>"; }).join("") + "</div>") + "</div></div>";
   };
   V.briefing = function (pub) {
     var chosen = (pub.teams || []).filter(function (t) { return t.giant; }).length, all = (pub.teams || []).length;
-    return '<div class="roundtop"><div><div class="label" style="font-size:1rem">Find your team · read your job · choose a company</div><div class="s-h1">Sit with your team.</div></div>' +
+    var seated = pub.game.rules && pub.game.rules.split === "pick";
+    return '<div class="roundtop"><div><div class="label" style="font-size:1rem">' + (seated ? "Read your job out loud · choose a company" : "Find your team · read your job · choose a company") + '</div><div class="s-h1">' + (seated ? "Your table is your team." : "Sit with your team.") + "</div></div>" +
       '<div class="s-sub num" style="text-align:right">' + chosen + " of " + all + " teams<br>have chosen a company</div>" +
       '<div style="text-align:right"><div class="label" style="font-size:0.9rem">Round 1 starts in</div><div class="giant num" style="font-size:6rem" data-clock></div></div></div>' +
       roster(pub) + '<ol class="rules small" style="padding:0;margin:1.2rem 0 0">' + V.cards.rules.map(function (r) { return "<li><span>" + esc(r) + "</span></li>"; }).join("") + "</ol>";

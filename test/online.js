@@ -1,6 +1,6 @@
 /* One real-time game against the live database (about a minute and a half), to check that the database
    referees the same way as the offline store.
-   Run:  node test/online.js [players] [teams]
+   Run:  node test/online.js [players] [tables or teams] [pick|random]
    It leaves one finished game behind; the code and PIN are printed at the end. */
 const path = require("path");
 const fs = require("fs");
@@ -18,20 +18,30 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const refuses = async (job, code, why) => { let err = null; try { await job; } catch (e) { err = e.code; } assert.strictEqual(err, code, why + " (got " + err + ")"); };
 
 (async () => {
-  const n = Number(process.argv[2] || 26), nTeams = Number(process.argv[3] || E.defaultTeams(n)), pin = String(100000 + Math.floor(Math.random() * 900000));
+  const n = Number(process.argv[2] || 26), nTeams = Number(process.argv[3] || E.defaultTeams(n)), split = process.argv[4] === "random" ? "random" : "pick", pin = String(100000 + Math.floor(Math.random() * 900000));
   const { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api };
   console.log("game", code);
   await refuses(api.hostState(code, "0000"), "bad_pin", "the host PIN is checked");
+  await refuses(api.host(code, pin, "setup", { split: "by height", teams: 4 }), "bad_arg", "an unknown way of splitting is refused");
+  await api.host(code, pin, "setup", { split: split, teams: nTeams });
   const t0 = Date.now();
-  await B2B.bots.add(ctx, n - 1, []);
+  await B2B.bots.add(ctx, n - 1, []);                                  // when students pick, simulated players sit at the emptiest table
   await api.join(code, "Real Player", "human-token-aaaaaaaa", false);
+  await refuses(api.pick(code, "human-token-aaaaaaaa", 0), "bad_table", "table 0 does not exist");
+  await refuses(api.pick(code, "human-token-aaaaaaaa", nTeams + 1), "bad_table", "no table beyond the last one");
+  await refuses(api.pick(code, "nobody-at-all", 1), "not_joined", "only a player can pick");
+  await api.pick(code, "human-token-aaaaaaaa", 1); await api.pick(code, "human-token-aaaaaaaa", nTeams);     // a player can change their mind before Start
+  const lobby = await api.state(code, "human-token-aaaaaaaa");
+  assert.deepStrictEqual([lobby.me.pick, lobby.game.setup], [nTeams, { split: split, teams: nTeams }], "a phone knows the split and its own table");
+  assert.ok(lobby.game.tables[nTeams] >= 1 && (await api.public(code)).game.tables[nTeams] === lobby.game.tables[nTeams], "phones and the projector get the count for each table");
   console.log(`joined ${n} at once in ${Date.now() - t0} ms`);
   let hs = await api.hostState(code, pin);
   assert.strictEqual(hs.players.length, n);
   assert.ok(hs.players.filter(p => p.token).length === n - 1, "the host is given simulated players' tokens only");
   await refuses(api.target(code, hs.players.find(p => p.token).token, "atlas", null), "not_joined", "no target before the teams are dealt");
   await refuses(api.host(code, pin, "start", { briefing_ms: 1000, rules: { rounds: 4, giants: { atlas: { priority: "cost" } } } }), "bad_arg", "only a team game can be started");
-  await B2B.driver.start(ctx, hs, nTeams);
+  await B2B.driver.start(ctx, hs);
+  await refuses(api.pick(code, "human-token-aaaaaaaa", 1), "in_team", "no changing tables once the teams are formed");
   await B2B.bots.add(ctx, 1, hs.players.map(p => p.name));            // a late joiner during the briefing
 
   let referee = false, polls = 0, pollMs = 0;
@@ -101,7 +111,9 @@ const refuses = async (job, code, why) => { let err = null; try { await job; } c
   const pub = await api.public(code), R = hs.game.rules, ids = Object.keys(R.giants), T = hs.teams;
   assert.strictEqual(hs.game.phase, "locked", "the game ends by itself");
   assert.ok(referee, "the referee checks ran");
-  assert.strictEqual(T.length, nTeams, "the host's number of teams is used");
+  assert.strictEqual(T.length, nTeams, "the host's number of tables or teams is used");
+  assert.strictEqual(R.split, split);
+  if (split === "pick") assert.ok(hs.players.every(p => p.pick == null || p.card.teamNo === p.pick), "everyone is in the team of the table they tapped");
   assert.ok(hs.players.every(p => p.role && p.card && p.state && T.some(t => t.id === p.card.team)), "everyone is in a team, the late joiner included");
   const sizes = T.map(t => hs.players.filter(p => p.card.team === t.id).length);
   assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, "teams are even: " + sizes.join(","));

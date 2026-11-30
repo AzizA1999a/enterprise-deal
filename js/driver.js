@@ -47,19 +47,32 @@
     poll: function (code, players, ms) { return Math.max(250, Math.round(ms / speed.of(code, players))); }
   };
 
-  // The number of teams. The host chooses it before pressing Start; until then it follows the class size.
+  // How the class will be split: the host's choice, kept with the game (see E.setupOf).
   var groups = {
-    key: function (code) { return "b2bsim.groups." + String(code || "").toUpperCase(); },
-    chosen: function (code, nPlayers) {
-      var n = 0;
-      try { n = Number(B2B.store.getItem(groups.key(code))); } catch (e) { /* no storage */ }
-      return E.clamp(n >= 1 ? n : E.defaultTeams(nPlayers), E.minTeams(nPlayers), E.maxTeams(nPlayers));
+    // The number the host sees and changes: tables when students pick, teams when the app splits at random.
+    count: function (game, nPlayers) {
+      var s = E.setupOf(game);
+      return s.split === "pick" || nPlayers < 2 ? s.teams : E.clamp(s.teams, E.minTeams(nPlayers), E.maxTeams(nPlayers));
     },
-    set: function (code, n) { try { B2B.store.setItem(groups.key(code), String(n)); } catch (e) { /* no storage */ } },
-    // "6 teams of 4 or 5 · 3 companies to win"
-    describe: function (nPlayers, nTeams, cards, cfg) {
-      var s = E.teamSizes(nPlayers, nTeams), lo = s[s.length - 1], hi = s[0], g = E.giantsInPlay(nTeams, cards, cfg).length;
-      return nTeams + (nTeams === 1 ? " team of " : " teams of ") + (lo === hi ? lo : lo + " or " + hi) + " · " + g + (g === 1 ? " contract to win" : " contracts to win");
+    limits: function (game, nPlayers) {
+      return E.setupOf(game).split === "pick" || nPlayers < 2 ? [1, 8] : [E.minTeams(nPlayers), E.maxTeams(nPlayers)];
+    },
+    change: function (ctx, game, nPlayers, delta) {
+      var s = E.setupOf(game), lim = groups.limits(game, nPlayers);
+      return ctx.api.host(ctx.code, ctx.pin, "setup", { split: s.split, teams: E.clamp(groups.count(game, nPlayers) + delta, lim[0], lim[1]) });
+    },
+    mode: function (ctx, game, split) { return ctx.api.host(ctx.code, ctx.pin, "setup", { split: split, teams: E.setupOf(game).teams }); },
+    // "6 tables · 22 of 28 have picked · 3 contracts to win"  or  "6 teams of 4 or 5 · 3 contracts to win"
+    describe: function (game, nPlayers, cards, cfg) {
+      var s = E.setupOf(game), n = groups.count(game, nPlayers), plural = function (k, w) { return k + " " + w + (k === 1 ? "" : "s"); };
+      if (s.split === "pick") {
+        var picked = 0, used = 0;
+        for (var i = 1; i <= n; i++) { var c = (game.tables || {})[i] || 0; picked += c; if (c) used++; }
+        var g1 = E.giantsInPlay(used || n, cards, cfg).length;
+        return plural(n, "table") + " · " + picked + " of " + nPlayers + " have picked · " + plural(g1, "contract") + " to win";
+      }
+      var sz = E.teamSizes(nPlayers, n), lo = sz[sz.length - 1], hi = sz[0], g2 = E.giantsInPlay(n, cards, cfg).length;
+      return plural(n, "team") + " of " + (lo === hi ? lo : lo + " or " + hi) + " · " + plural(g2, "contract") + " to win";
     }
   };
 
@@ -80,13 +93,17 @@
     roundMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.roundSeconds * 1000); },
     revealMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.revealSeconds * 1000); },
 
-    // The host pressed Start: draw this game's rules, split the class into teams, deal the jobs, then begin the briefing.
-    start: function (ctx, hs, nTeams) {
-      nTeams = E.clamp(nTeams || groups.chosen(ctx.code, hs.players.length), E.minTeams(hs.players.length), E.maxTeams(hs.players.length));
-      var rules = E.makeRules(nTeams, ctx.cards, ctx.cfg);
-      var patch = E.assign(hs.players.map(function (p) { return { id: p.id, name: p.name }; }), nTeams, ctx.cards, rules);
+    // The host pressed Start: form the teams (by table, or at random), draw this game's rules, deal the jobs, then begin the briefing.
+    start: function (ctx, hs) {
+      var setup = E.setupOf(hs.game), rnd = E.makeRng(), n = hs.players.length;
+      var people = hs.players.map(function (p) { return { id: p.id, name: p.name, pick: p.pick }; });
+      var formed = setup.split === "pick" ? E.groupByPick(people, setup.teams, rnd) : E.groupRandom(people, groups.count(hs.game, n), rnd);
+      var rules = E.makeRules(formed.length, ctx.cards, ctx.cfg, rnd, setup.split);
+      var patch = E.assignGroups(formed, ctx.cards, rules, rnd);
+      // people who have to change seats get extra time to do it
+      var seconds = ctx.cfg.briefingSeconds + (setup.split === "random" ? ctx.cfg.moveSeconds || 0 : 0);
       return ctx.api.hostApply(ctx.code, ctx.pin, patch).then(function () {
-        return ctx.api.host(ctx.code, ctx.pin, "start", { briefing_ms: speed.ms(ctx.code, hs.players, ctx.cfg.briefingSeconds * 1000), rules: rules });
+        return ctx.api.host(ctx.code, ctx.pin, "start", { briefing_ms: speed.ms(ctx.code, hs.players, seconds * 1000), rules: rules });
       });
     },
     openRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "open", { ms: driver.roundMs(ctx, hs) }); },
@@ -100,8 +117,9 @@
       var g = hs.game, step = null;
       var assigned = hs.players.filter(function (p) { return p.role; });
       var newcomers = hs.players.filter(function (p) { return !p.role; });
-      if (g.phase !== "lobby" && g.phase !== "locked" && newcomers.length && hs.teams.length) {
-        step = function () { return ctx.api.hostApply(ctx.code, ctx.pin, E.assignLate(newcomers, assigned, hs.teams, ctx.cards, g.rules)); };
+      var late = g.phase !== "lobby" && g.phase !== "locked" && newcomers.length && hs.teams.length ? E.assignLate(newcomers, assigned, hs.teams, ctx.cards, g.rules) : null;
+      if (late && late.players.length) {
+        step = function () { return ctx.api.hostApply(ctx.code, ctx.pin, late); };
       } else if (g.phase === "briefing" && hs.now >= g.briefing_ends_at) {
         step = function () { return driver.openRound(ctx, hs); };
       } else if (g.phase === "open" && hs.now >= g.ends_at) {
@@ -129,12 +147,23 @@
       var taken = {};
       (existingNames || []).forEach(function (n) { taken[n.toLowerCase()] = true; });
       var pool = E.shuffle(NAMES.filter(function (n) { return !taken[n.toLowerCase()]; }), bots.rnd);
-      var jobs = [];
-      for (var i = 0; i < count; i++) {
-        var name = pool[i] || "Player " + (i + 1);
-        jobs.push(ctx.api.join(ctx.code, name, "bot-" + B2B.uid(), true));
-      }
-      return Promise.all(jobs);
+      // Each simulated player joins, then sits at the emptiest table (or, after Start, joins the smallest team).
+      return ctx.api.hostState(ctx.code, ctx.pin).then(function (hs) {
+        var seats = {}, lobby = hs.game.phase === "lobby", byTable = lobby ? E.setupOf(hs.game).split === "pick" : hs.game.rules && hs.game.rules.split === "pick";
+        if (lobby) for (var t = 1; t <= E.setupOf(hs.game).teams; t++) seats[t] = (hs.game.tables || {})[t] || 0;
+        else hs.teams.forEach(function (x) { seats[x.no] = E.membersOf(hs.players, x.id).length; });
+        var jobs = [];
+        for (var i = 0; i < count; i++) {
+          (function (name, token) {
+            var table = Object.keys(seats).sort(function (a, b) { return seats[a] - seats[b] || a - b; })[0];
+            if (byTable && table != null) seats[table]++;
+            jobs.push(ctx.api.join(ctx.code, name, token, true).then(function (r) {
+              return byTable && table != null ? ctx.api.pick(ctx.code, token, Number(table)).then(function () { return r; }) : r;
+            }));
+          })(pool[i] || "Player " + (i + 1), "bot-" + B2B.uid());
+        }
+        return Promise.all(jobs);
+      });
     },
 
     // A simulated player's habits. About a third of simulated founders only ever send cold emails; the rest market first.

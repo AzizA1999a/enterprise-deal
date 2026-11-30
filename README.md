@@ -1,7 +1,8 @@
 # The Enterprise Deal
 
 A classroom team game about marketing a start-up to a large company, played in four short rounds. Students
-join on their phones and the app splits the class into teams (the host chooses how many). Each team is one
+join on their phones and tap the number of the table they are sitting at; each table becomes a team, so
+nobody has to move (the app can also split the class at random instead). Each team is one
 start-up going after one large company, and has to get four people there to say yes: a manager, security,
 procurement and an executive. Each round a team spends a small marketing budget on moves (a cold email, a
 case study, proof, a pilot, a partner), and each move has a chance of opening the door the team stands at.
@@ -48,17 +49,22 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
 
 ## How the game is played
 
-- **The split.** Before pressing Start the host sets the number of teams (2 to 8; the panel suggests one for
-  about five people per team). The app spreads the players evenly at random. The projector then lists every
-  team with its members, and each phone shows the team number to go and sit with. A late joiner is added
-  to the smallest team.
+- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on the game slide):
+  - *Students pick their table (the default).* The host sets the number of tables (1 to 8) and numbers them
+    out loud. After typing a name, each phone asks "Which table are you sitting at?" and the projector
+    counts how many have tapped each one. At Start every table becomes a team; nobody moves. Anyone who
+    has not tapped is put at the smallest table, an empty table is skipped, and a late joiner taps the team
+    they are sitting with. A team can be any size.
+  - *App splits at random.* The host sets the number of teams, the app spreads the players evenly, and
+    people move to sit together. The briefing is then one minute longer.
 - **The jobs.** Each team has one founder; the others are networkers and analysts in turn.
   - *Founder:* chooses the company and makes every move. Cannot see the chances.
   - *Analyst:* sees the chance of each move at the current door, and chooses the message the team leads with.
   - *Networker:* knows one person inside one company. Can introduce two other teams to that person, by
     typing their team number. Finds the introductions the team needs at the other tables.
-  - In a team of two the founder also sees the chances; a founder alone does everything. If a founder's
-    phone fails, the host presses **Make founder** next to a team-mate.
+  - In a team of two the founder also sees the chances; a founder alone does everything. In a big team with
+    several analysts, each analyst sees the chances at different doors, so all of them are needed. If a
+    founder's phone fails, the host presses **Make founder** next to a team-mate.
 - **Four doors.** Manager, security, procurement, executive, in that order.
 - **Each round** a team has a budget of 3. The moves:
   - Cold outreach: cheap, and rarely works.
@@ -122,8 +128,8 @@ restart" instead of showing nothing. Reload the host panel and press **Reset gam
 
 ## How the rules work
 
-- When the host presses Start, the laptop draws which message each company cares about, splits the players
-  into the chosen number of teams, deals the jobs and the networkers' contacts (spread evenly over every
+- When the host presses Start, the laptop forms the teams (from the tables the players tapped, or at
+  random), draws which message each company cares about, deals the jobs and the networkers' contacts (spread evenly over every
   door of every company in play), and stores it all.
 - A move is rolled by the referee the moment the founder makes it: this browser in offline mode, the
   database in the live game. The referee also checks the job: only a founder can spend, only an analyst can
@@ -135,10 +141,11 @@ restart" instead of showing nothing. Reload the host panel and press **Reset gam
 ## Checking it works
 
 ```bash
-node test/simulate.js 28 40 6
+node test/simulate.js 28 40 6 pick
 ```
 
-plays 40 offline games of 28 simulated players in 6 teams and checks every rule.
+plays 40 offline games of 28 simulated players at 6 tables and checks every rule (`random` instead of `pick`
+tests the random split).
 
 ```bash
 node test/online.js 26
@@ -150,7 +157,7 @@ probably hung: stop it and run it again.
 ## Database
 
 `supabase/schema.sql`, then `002_face_to_face.sql`, `003_rivals.sql`, `004_tokens.sql`, `005_rounds.sql` and
-`006_campaign.sql`, `007_retire_old_pages.sql` and `008_teams.sql` in `supabase/` is the full database: private tables plus the `sim_*` functions that phones call.
-The game uses the functions in `008_teams.sql` (`sim_team_*`); the earlier files are kept because that file
+`006_campaign.sql`, `007_retire_old_pages.sql`, `008_teams.sql` and `009_tables.sql` in `supabase/` is the full database: private tables plus the `sim_*` functions that phones call.
+The game uses the functions in `008_teams.sql` and `009_tables.sql` (`sim_team_*`); the earlier files are kept because that file
 builds on their tables and helpers.
 Phones can never read a table directly, so hidden card information stays hidden.

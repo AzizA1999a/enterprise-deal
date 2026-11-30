@@ -62,7 +62,14 @@
   }
 
   // ---------- how the class is split ----------
-  // The host chooses the number of teams. These give the limits and a sensible first suggestion.
+  // Two ways, chosen by the host before Start (kept with the game, so every phone knows):
+  //   "pick"    students tap the number of the table they are sitting at; each table becomes a team. Nobody moves.
+  //   "random"  the app spreads everyone evenly over the chosen number of teams, and people move to sit together.
+  function setupOf(game) {
+    var s = (game && game.setup) || {};
+    return { split: s.split === "random" ? "random" : "pick", teams: clamp(Math.round(Number(s.teams)) || 6, 1, 8) };
+  }
+  // The limits and a sensible first suggestion for the random split.
   function maxTeams(nPlayers) { return clamp(Math.floor(nPlayers / 2), 1, 8); }       // at least two people in a team
   function minTeams(nPlayers) { return nPlayers >= 4 ? 2 : 1; }
   function defaultTeams(nPlayers) { return clamp(Math.round(nPlayers / 5), minTeams(nPlayers), maxTeams(nPlayers)); }
@@ -87,11 +94,11 @@
   }
   // Everything the referee (the database, or the offline store) needs: the settings, and for this game which
   // message each giant cares about. Drawn at random every game, so no file gives it away.
-  function makeRules(nTeams, cards, cfg, rnd) {
+  function makeRules(nTeams, cards, cfg, rnd, split) {
     rnd = rnd || makeRng();
     var G = cfg.game, giants = {};
     giantsInPlay(nTeams, cards, cfg).forEach(function (id) { giants[id] = { priority: pick(MESSAGES, rnd) }; });
-    return { mode: "teams", teams: nTeams, rounds: G.rounds, budget: G.budget, slots: G.slots, vouches: G.vouches, awareBoost: G.awareBoost,
+    return { mode: "teams", split: split === "random" ? "random" : "pick", teams: nTeams, rounds: G.rounds, budget: G.budget, slots: G.slots, vouches: G.vouches, awareBoost: G.awareBoost,
              fit: G.fit, misfit: G.misfit, fitDoors: G.fitDoors.slice(), moves: clone(G.moves), giants: giants };
   }
   // A game started by an older version of this site (a host page left open, or a cached copy) is not a
@@ -134,36 +141,78 @@
     if (taken) ctx.queue = shuffle(ctx.slots, rnd).sort(function (a, b) { return (taken[b.giant + ":" + b.door] || 0) - (taken[a.giant + ":" + a.door] || 0); });
     return ctx;
   }
-  // First deal, when the host presses Start. `players` = [{id, name}]. Returns a patch: { teams, players }.
-  function assign(players, nTeams, cards, rules, rnd) {
+  // Who goes with whom. Both return [{ no, members: [player...] }], with no empty team.
+  // Random: everyone spread evenly over nTeams teams.
+  function groupRandom(players, nTeams, rnd) {
+    var order = shuffle(players, rnd), at = 0;
+    return teamSizes(order.length, nTeams).map(function (size, i) { return { no: i + 1, members: order.slice(at, (at += size)) }; })
+      .filter(function (g) { return g.members.length; });
+  }
+  // By table: each player goes to the table number they tapped (p.pick). A table nobody tapped is left out,
+  // so team numbers stay the table numbers. Anyone who did not tap goes to the smallest table.
+  function groupByPick(players, nTables, rnd) {
+    var tables = [], rest = [];
+    for (var i = 1; i <= nTables; i++) tables.push({ no: i, members: [] });
+    shuffle(players, rnd).forEach(function (p) {
+      var n = Number(p.pick);
+      if (p.pick != null && n >= 1 && n <= nTables && n === Math.floor(n)) tables[n - 1].members.push(p); else rest.push(p);
+    });
+    var any = tables.some(function (t) { return t.members.length; });
+    rest.forEach(function (p) {
+      var pool = any ? tables.filter(function (t) { return t.members.length; }) : tables;
+      pool.slice().sort(function (a, b) { return a.members.length - b.members.length || a.no - b.no; })[0].members.push(p);
+    });
+    return tables.filter(function (t) { return t.members.length; });
+  }
+  // Turn the groups into teams with jobs. Returns a patch: { teams, players }.
+  function assignGroups(groups, cards, rules, rnd) {
     rnd = rnd || makeRng();
-    var ctx = makeCtx(cards, rules, rnd, null), order = shuffle(players, rnd), names = shuffle(cards.sellers, rnd);
-    var sizes = teamSizes(order.length, nTeams), teams = [], out = [], at = 0;
-    sizes.forEach(function (size, i) {
-      var t = { id: uid(rnd), no: i + 1, name: names[i % names.length].name, tagline: names[i % names.length].tagline };
+    var ctx = makeCtx(cards, rules, rnd, null), names = shuffle(cards.sellers, rnd), teams = [], out = [];
+    groups.forEach(function (g, i) {
+      var t = { id: uid(rnd), no: g.no, name: names[i % names.length].name, tagline: names[i % names.length].tagline };
       teams.push(t);
-      for (var k = 0; k < size; k++) out.push(memberPatch(ctx, order[at++], t, jobAt(k), size));
+      var made = g.members.map(function (p, k) { return memberPatch(ctx, p, t, jobAt(k), g.members.length); });
+      // A big team has several analysts: each sees the chances at different doors, so every one of them is needed.
+      var analysts = g.members.filter(function (p, k) { return made[k].card.caps.odds; });
+      if (analysts.length > 1) {
+        var cover = [];
+        for (var d = 0; d < DOORS; d++) cover.push(analysts[d % analysts.length]);
+        made.forEach(function (m) {
+          m.card.cover = cover.map(function (a) { return a.name; });                 // who to ask, door by door
+          if (m.card.caps.odds) m.card.doors = cover.map(function (a, d) { return a.id === m.id ? d : -1; }).filter(function (d) { return d >= 0; });
+        });
+      }
+      made.forEach(function (m) { out.push(m); });
     });
     return { teams: teams, players: out };
   }
-  // Late joiners go to the smallest team, in the job it has fewest of. `assigned` = players that hold a card.
+  // The random split in one call. `players` = [{id, name}].
+  function assign(players, nTeams, cards, rules, rnd) {
+    rnd = rnd || makeRng();
+    return assignGroups(groupRandom(players, nTeams, rnd), cards, rules, rnd);
+  }
+  // Late joiners. In a game split by table they go to the table they tapped (and wait until they have tapped one);
+  // otherwise to the smallest team. They take the job that team has fewest of. `assigned` = players that hold a card.
   function assignLate(newcomers, assigned, teams, cards, rules, rnd) {
     rnd = rnd || makeRng();
-    var taken = {}, mates = {};
+    var taken = {}, mates = {}, byPick = rules.split === "pick";
     teams.forEach(function (t) { mates[t.id] = []; });
     assigned.forEach(function (p) {
       var c = p.card || {};
       if (mates[c.team]) mates[c.team].push(c.job);
       if (c.contact) taken[c.contact.giant + ":" + c.contact.door] = (taken[c.contact.giant + ":" + c.contact.door] || 0) + 1;
     });
-    var ctx = makeCtx(cards, rules, rnd, taken);
-    return { players: newcomers.map(function (p) {
-      var t = teams.slice().sort(function (a, b) { return mates[a.id].length - mates[b.id].length || a.no - b.no; })[0], jobs = mates[t.id];
-      var count = function (j) { return jobs.filter(function (x) { return x === j; }).length; };
+    var ctx = makeCtx(cards, rules, rnd, taken), out = [];
+    newcomers.forEach(function (p) {
+      var t = byPick ? teams.filter(function (x) { return x.no === Number(p.pick); })[0]
+                     : teams.slice().sort(function (a, b) { return mates[a.id].length - mates[b.id].length || a.no - b.no; })[0];
+      if (!t) return;                                  // has not tapped a table yet
+      var jobs = mates[t.id], count = function (j) { return jobs.filter(function (x) { return x === j; }).length; };
       var job = !count("founder") ? "founder" : count("networker") <= count("analyst") ? "networker" : "analyst";
       jobs.push(job);
-      return memberPatch(ctx, p, t, job, 3);       // a late joiner takes one job only; the founder keeps what it already covers
-    }) };
+      out.push(memberPatch(ctx, p, t, job, 3));       // a late joiner takes one job only; the founder keeps what it already covers
+    });
+    return { players: out };
   }
   // The host hands the budget to another member (a phone died, or someone left).
   function makeFounder(players, playerId) {
@@ -227,7 +276,7 @@
   B2B.engine = {
     DOORS: DOORS, MESSAGES: MESSAGES, JOBS: JOBS,
     makeRng: makeRng, shuffle: shuffle, pick: pick, clone: clone, clamp: clamp,
-    validateCards: validateCards, maxTeams: maxTeams, minTeams: minTeams, defaultTeams: defaultTeams, teamSizes: teamSizes, capsFor: capsFor,
+    validateCards: validateCards, setupOf: setupOf, groupRandom: groupRandom, groupByPick: groupByPick, assignGroups: assignGroups, maxTeams: maxTeams, minTeams: minTeams, defaultTeams: defaultTeams, teamSizes: teamSizes, capsFor: capsFor,
     giantsInPlay: giantsInPlay, makeRules: makeRules, closedRounds: closedRounds, stale: stale, newState: newState, newMemberState: newMemberState,
     assign: assign, assignLate: assignLate, makeFounder: makeFounder, membersOf: membersOf,
     baseOdds: baseOdds, fitShift: fitShift, odds: odds, spentIn: spentIn, budgetLeft: budgetLeft, knowsPriority: knowsPriority, score: score

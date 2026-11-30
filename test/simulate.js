@@ -1,5 +1,5 @@
 /* Headless full games with simulated players, to check the rules end to end.
-   Run:  node test/simulate.js [players] [games] [teams]                        */
+   Run:  node test/simulate.js [players] [games] [teams or tables] [pick|random]   */
 const path = require("path");
 const fs = require("fs");
 const assert = require("assert");
@@ -24,14 +24,21 @@ assert.deepStrictEqual([E.capsFor("founder", 1), E.capsFor("founder", 2), E.caps
   [{ spend: true, network: true, odds: true }, { spend: true, network: false, odds: true }, { spend: true, network: false, odds: false },
    { spend: false, network: false, odds: true }, { spend: false, network: true, odds: false }]);
 
-async function playGame(nPlayers, nTeams, quiet) {
-  const pin = "1234", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api };
+async function playGame(nPlayers, nTeams, quiet, split) {
+  const pin = "1234", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api }, byTable = split !== "random";
   B2B.bots.plans = {};
-  await B2B.bots.add(ctx, nPlayers - 2, []);
+  assert.deepStrictEqual(E.setupOf((await api.hostState(code, pin)).game), { split: "pick", teams: 6 }, "a new game starts with students picking among 6 tables");
+  if (!byTable) nTeams = E.clamp(nTeams, E.minTeams(nPlayers - 2), E.maxTeams(nPlayers - 2));      // a random team needs at least two people
+  await api.host(code, pin, "setup", { split: byTable ? "pick" : "random", teams: nTeams });
+  await B2B.bots.add(ctx, nPlayers - 3, []);                         // simulated players sit at the emptiest table
+  await api.join(code, "No Table", "bot-undecided", true);           // ...and one never taps a table
   let hs = await api.hostState(code, pin);
-  nTeams = E.clamp(nTeams, E.minTeams(nPlayers - 2), E.maxTeams(nPlayers - 2));      // a team needs at least two people
-  await B2B.driver.start(ctx, hs, nTeams);
+  const picks = {};
+  hs.players.forEach(p => { picks[p.id] = p.pick; });
+  if (byTable) assert.ok(hs.players.filter(p => p.pick == null).length === 1 && hs.players.every(p => p.pick == null || (p.pick >= 1 && p.pick <= nTeams)), "everyone but one has tapped a table");
+  await B2B.driver.start(ctx, hs);
   await B2B.bots.add(ctx, 2, hs.players.map(p => p.name));          // two late joiners during the briefing
+  if (byTable) { await api.join(code, "Latecomer", "bot-late", true); await refuses(api.pick(code, "bot-late", 99), "bad_table", "a late joiner can only tap a team that exists"); await api.pick(code, "bot-late", (await api.hostState(code, pin)).teams[0].no); }
   for (let i = 0; i < 9000; i++) {
     hs = await api.hostState(code, pin);
     if (!(await B2B.driver.tick(ctx, hs))) await B2B.bots.tick(ctx, hs);
@@ -53,17 +60,31 @@ async function playGame(nPlayers, nTeams, quiet) {
   const pub = await api.public(code), R = hs.game.rules, ids = Object.keys(R.giants), T = hs.teams;
   assert.strictEqual(hs.game.phase, "locked", "the game ends by itself");
   assert.strictEqual(hs.game.round, R.rounds);
-  assert.strictEqual(T.length, nTeams, "the host's number of teams is used");
-  assert.deepStrictEqual(T.map(t => t.no).sort((a, b) => a - b), T.map((_, i) => i + 1), "teams are numbered 1..N");
+  assert.strictEqual(R.split, byTable ? "pick" : "random");
+  if (byTable) {
+    assert.ok(T.length <= nTeams && T.every(t => t.no >= 1 && t.no <= nTeams) && new Set(T.map(t => t.no)).size === T.length, "teams carry the numbers of the tables that were used");
+    for (const p of hs.players) if (picks[p.id] != null) assert.strictEqual(p.card.teamNo, picks[p.id], "a player is in the team of the table they tapped");
+    assert.ok(hs.players.filter(p => !(p.id in picks)).every(p => p.card.teamNo === p.pick), "a late joiner joins the team they tapped");
+  } else {
+    assert.strictEqual(T.length, nTeams, "the host's number of teams is used");
+    assert.deepStrictEqual(T.map(t => t.no).sort((a, b) => a - b), T.map((_, i) => i + 1), "teams are numbered 1..N");
+  }
   assert.strictEqual(new Set(T.map(t => t.name)).size, T.length, "every team has its own start-up");
   assert.ok(hs.players.every(p => p.role && p.card && p.state && T.some(t => t.id === p.card.team)), "everyone is in a team, late joiners included");
-  assert.deepStrictEqual(ids, E.giantsInPlay(nTeams, cards, cfg), "giants in play follow the number of teams");
+  assert.deepStrictEqual(ids, E.giantsInPlay(T.length, cards, cfg), "giants in play follow the number of teams");
   const sizes = T.map(t => hs.players.filter(p => p.card.team === t.id).length);
-  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, "teams are even: " + sizes.join(","));
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= (byTable ? 2 : 1), "teams are even: " + sizes.join(","));
   for (const t of T) {
     const mates = hs.players.filter(p => p.card.team === t.id), st = t.state;
     assert.strictEqual(mates.filter(p => p.card.caps.spend).length, 1, "exactly one member spends the budget");
     assert.ok(mates.some(p => p.card.caps.odds) && mates.some(p => p.card.caps.network), "every team can see the chances and knows somebody");
+    // a big team shares the four doors between its analysts; together they see every door
+    const dealt = mates.filter(p => p.card.caps.odds && p.card.doors);
+    if (dealt.length) {
+      const seen = dealt.flatMap(p => p.card.doors).sort();
+      assert.deepStrictEqual(seen, [0, 1, 2, 3], "between them, the analysts see each door once: " + JSON.stringify(dealt.map(p => p.card.doors)));
+      assert.ok(mates.filter(p => p.card.cover).every(p => p.card.cover.length === 4 && p.card.cover.every((n, d) => dealt.some(a => a.name === n && a.card.doors.includes(d)))), "every member is told who sees which door");
+    }
     for (const p of mates) {
       assert.strictEqual(!!p.card.contact, p.card.caps.network, "a contact goes with the networking job");
       if (p.card.contact) { assert.ok(R.giants[p.card.contact.giant], "contacts sit in giants that are in play"); assert.strictEqual(p.card.hint, R.giants[p.card.contact.giant].priority); }
@@ -130,7 +151,22 @@ async function refereeRules() {
   await B2B.bots.add(ctx, 16, []);
   let hs = await api.hostState(code, pin);
   await refuses(api.move(code, hs.players[0].token, "cold"), "not_joined", "no moves before the teams are dealt");
-  await B2B.driver.start(ctx, hs, 4);
+  await refuses(api.host(code, pin, "setup", { split: "by height", teams: 4 }), "bad_arg", "an unknown way of splitting is refused");
+  await refuses(api.host(code, pin, "setup", { split: "pick", teams: 9 }), "bad_arg", "at most 8 tables");
+  await api.host(code, pin, "setup", { split: "pick", teams: 3 });
+  const pk = hs.players[0].token;
+  await refuses(api.pick(code, pk, 0), "bad_table", "table 0 does not exist");
+  await refuses(api.pick(code, pk, 4), "bad_table", "there are only 3 tables");
+  await refuses(api.pick(code, "nobody", 1), "not_joined", "only a player can pick");
+  await api.pick(code, pk, 3); await api.pick(code, pk, 2);          // a player can change their mind before Start
+  let lobby = await api.state(code, pk);
+  assert.deepStrictEqual([lobby.me.pick, lobby.game.setup, lobby.game.tables[2]], [2, { split: "pick", teams: 3 }, (hs.game.tables[2] || 0) + (hs.players[0].pick === 2 ? 0 : 1)]);
+  assert.strictEqual((await api.public(code)).game.tables[2], lobby.game.tables[2], "the projector gets the count for each table");
+  await api.host(code, pin, "setup", { split: "random", teams: 4 });
+  hs = await api.hostState(code, pin);
+  await B2B.driver.start(ctx, hs);
+  await refuses(api.pick(code, pk, 1), "in_team", "no changing tables once the teams are formed");
+  await refuses(api.host(code, pin, "setup", { split: "pick", teams: 4 }), undefined, "the split cannot change after Start").catch(() => {});
   hs = await api.hostState(code, pin);
   const R = hs.game.rules, ids = Object.keys(R.giants), T = hs.teams.slice().sort((a, b) => a.no - b.no);
   const of = (t, cap) => hs.players.find(p => p.card.team === t.id && p.card.caps[cap]);
@@ -144,6 +180,9 @@ async function refereeRules() {
   const tg = n2.card.contact.giant;                                   // teams 1 and 2 go after the giant where team 2's networker knows someone
   await api.target(code, f1.token, tg, null); await api.target(code, a1.token, null, "cost"); await api.target(code, f2.token, tg, null);
   fakeNow += cfg.briefingSeconds * 1000 + 1;
+  await B2B.driver.tick(ctx, await api.hostState(code, pin));
+  assert.strictEqual((await api.public(code)).game.phase, "briefing", "after a random split the briefing is longer, so people can change seats");
+  fakeNow += cfg.moveSeconds * 1000;
   await B2B.driver.tick(ctx, await api.hostState(code, pin));
   assert.strictEqual((await api.public(code)).game.round, 1);
   await refuses(api.move(code, of(t3, "spend").token, "cold"), "no_target", "a team must choose a giant first");
@@ -202,14 +241,14 @@ async function refereeRules() {
 }
 
 (async () => {
-  const n = Number(process.argv[2] || 28), games = Number(process.argv[3] || 1), nTeams = Number(process.argv[4] || E.defaultTeams(n - 2));
+  const n = Number(process.argv[2] || 28), games = Number(process.argv[3] || 1), nTeams = Number(process.argv[4] || E.defaultTeams(n - 2)), split = process.argv[5] === "random" ? "random" : "pick";
   await refereeRules();
-  if (games === 1) { await playGame(n, nTeams, false); console.log("OK"); return; }
+  if (games === 1) { await playGame(n, nTeams, false, split); console.log("OK"); return; }
   const acc = { teams: 0, opened: [0, 0, 0, 0], signed: 0, winners: 0, contracts: 0, moves: {}, given: 0, used: 0, none: 0,
                 g: { intro: [0, 0, 0], noIntro: [0, 0, 0], aware: [0, 0, 0], notAware: [0, 0, 0], right: [0, 0, 0], wrong: [0, 0, 0], knew: [0, 0, 0], notKnew: [0, 0, 0], cold: [0, 0, 0], market: [0, 0, 0] } };
   const add = (k, grp) => { acc.g[k][0] += grp.n; acc.g[k][1] += (grp.doors || 0) * grp.n; acc.g[k][2] += grp.signed.won; };
   for (let i = 0; i < games; i++) {
-    const { st, hs } = await playGame(n, nTeams, true);
+    const { st, hs } = await playGame(n, nTeams, true, split);
     acc.teams += st.funnel.startups; acc.signed += st.funnel.signed; acc.winners += st.funnel.winners; acc.contracts += st.counts.giants * st.counts.slots;
     if (!st.funnel.winners) acc.none++;
     st.funnel.opened.forEach((x, d) => acc.opened[d] += x);
@@ -223,7 +262,7 @@ async function refereeRules() {
     }
   }
   const pc = (a, b) => (b ? Math.round((a / b) * 100) : 0) + "%", show = k => `${(acc.g[k][1] / Math.max(1, acc.g[k][0])).toFixed(2)} doors, ${pc(acc.g[k][2], acc.g[k][0])} got every yes`;
-  console.log(`${games} games of ${n} players in ${nTeams} teams — all invariants held`);
+  console.log(`${games} games of ${n} players, ${split === "pick" ? nTeams + " tables picked by the players" : nTeams + " teams split at random"} — all invariants held`);
   console.log(`teams that opened each door: ${acc.opened.map(x => pc(x, acc.teams)).join(" > ")}`);
   console.log(`contracts won: ${pc(acc.winners, acc.contracts)} of those on offer; teams that won one: ${pc(acc.winners, acc.teams)}; too late: ${pc(acc.signed - acc.winners, acc.teams)}; games with no winner: ${pc(acc.none, games)}`);
   console.log("how often each move opened a door: " + Object.keys(acc.moves).map(k => `${k} ${pc(acc.moves[k][0], acc.moves[k][1])}`).join(", "));

@@ -70,13 +70,14 @@
     }
     var controls = "", split = "";
     if (g.phase === "lobby") {
-      controls = btn("start", "Start: split into teams", "primary", "", Pl.length < 2);
-      if (Pl.length >= 2) {
-        var n = B2B.groups.chosen(H.sess.code, Pl.length);
-        split = '<div class="card note stack"><div class="row"><div><div class="label">Number of teams</div><div class="inline">' +
-          btn("teams", "−", "small", "-1", n <= E.minTeams(Pl.length)) + '<span class="phase num" style="min-width:1.4em;text-align:center">' + n + "</span>" + btn("teams", "+", "small", "1", n >= E.maxTeams(Pl.length)) +
-          "</div></div><div style=\"text-align:right\"><b>" + esc(B2B.groups.describe(Pl.length, n, H.cards, cfg)) + '</b><br><span class="muted">Split evenly at random when you press Start.</span></div></div></div>';
-      }
+      var setup = E.setupOf(g), byTable = setup.split === "pick", n = B2B.groups.count(g, Pl.length), lim = B2B.groups.limits(g, Pl.length);
+      controls = btn("start", byTable ? "Start: tables become teams" : "Start: split into teams", "primary", "", Pl.length < 2);
+      split = '<div class="card note stack"><div class="label">How teams are formed</div><div class="inline">' +
+        btn("split", "Students pick their table", "small" + (byTable ? " on" : ""), "pick") + btn("split", "App splits at random", "small" + (byTable ? "" : " on"), "random") + "</div>" +
+        '<div class="row"><div><div class="label">' + (byTable ? "Number of tables" : "Number of teams") + '</div><div class="inline">' +
+        btn("teams", "−", "small", "-1", n <= lim[0]) + '<span class="phase num" style="min-width:1.4em;text-align:center">' + n + "</span>" + btn("teams", "+", "small", "1", n >= lim[1]) +
+        '</div></div><div style="text-align:right"><b>' + esc(B2B.groups.describe(g, Pl.length, H.cards, cfg)) + '</b><br><span class="muted">' +
+        (byTable ? "Number the tables out loud. Nobody has to move." : "Split evenly at random when you press Start. People move to sit together.") + "</span></div></div></div>";
     }
     else if (g.phase === "briefing") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("open", "Start round 1 now", "primary");
     else if (g.phase === "open") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("close", "Close the round now", "primary");
@@ -85,8 +86,8 @@
       controls = [["closed", "What opened the doors"], ["quick", "The room in one look"], ["full1", "Dashboard 1: what worked"], ["full2", "Dashboard 2: who got in"]]
         .map(function (v) { return btn("view", v[1], g.view === v[0] ? "on" : "", v[0]); }).join("");
     }
-    var hint = g.phase === "lobby" ? (Pl.length < 2 ? "Waiting for players. At least 2 are needed." : "Choose the number of teams, then press Start when everyone has joined. Late joiners are added to the smallest team.") :
-      g.phase === "briefing" ? "The projector shows who is in which team. People move to their team, read their job and choose a company. Round 1 starts by itself at zero; add time if they are still finding seats." :
+    var hint = g.phase === "lobby" ? (E.setupOf(g).split === "pick" ? "Set the number of tables before people join. Each student taps their table number; anyone who has not is put at the smallest table when you press Start." : "Choose the number of teams, then press Start when everyone has joined. Late joiners are added to the smallest team.") + (Pl.length < 2 ? " At least 2 players are needed." : "") :
+      g.phase === "briefing" ? "The projector shows who is in which team. People read their job and choose a company. Round 1 starts by itself at zero; add time if they need it." :
       g.phase === "open" ? "The round closes by itself at zero. Budget that is not spent is lost." :
       g.phase === "reveal" ? (g.ends_at ? "The projector shows which moves worked. The next round starts by itself at zero; press Hold if you need longer." : "On hold. Press the button when you are ready for the next round.") :
       "These buttons set the stand-alone projector screen. The slides show results on their own.";
@@ -109,6 +110,15 @@
     var g = hs.game, R = g.rules, T = (hs.teams || []).slice().sort(function (a, b) { return a.no - b.no; });
     function who(p) { return esc(p.name) + (p.is_bot ? ' <span class="chip grey">sim</span>' : ""); }
     if (!R || !T.length) {
+      if (E.setupOf(g).split === "pick") {
+        var out = "<h2>Players, by table</h2>", nt = E.setupOf(g).teams;
+        for (var t = 1; t <= nt; t++) {
+          var at = hs.players.filter(function (p) { return p.pick === t; });
+          out += '<p><span class="deskpill num">' + t + "</span> " + (at.length ? at.map(who).join(" · ") : '<span class="muted">nobody yet</span>') + "</p>";
+        }
+        var none = hs.players.filter(function (p) { return !(p.pick >= 1 && p.pick <= nt); });
+        return out + (none.length ? '<p class="muted">Have not picked a table: ' + none.map(who).join(" · ") + "</p>" : "");
+      }
       return "<h2>Players</h2><p>" + hs.players.map(who).join(" · ") + "</p>";
     }
     var jobs = H.cards.jobs || {}, html = "<h2>Teams</h2>" + '<p class="muted">This table shows who knows whom and which message is the right one. Keep this panel off the projector.</p>';
@@ -128,7 +138,7 @@
         }).join("") + "</table></div>";
     });
     var waiting = hs.players.filter(function (p) { return !p.role; });
-    if (waiting.length) html += '<p class="muted">Waiting for a team: ' + waiting.map(who).join(" · ") + "</p>";
+    if (waiting.length) html += '<p class="muted">' + (R.split === "pick" ? "Joined late and has not tapped a table yet: " : "Waiting for a team: ") + waiting.map(who).join(" · ") + "</p>";
     return html;
   }
 
@@ -137,7 +147,7 @@
     if (!H.shell) { root.innerHTML = shellView(); H.shell = true; H.key = ""; }
     var hs = H.hs;
     if (!hs) return;
-    var key = JSON.stringify([hs.game, hs.players, hs.teams, hs.moves.length, hs.intros, H.msg, hs.game.phase === "lobby" ? B2B.groups.chosen(H.sess.code, hs.players.length) : 0]);
+    var key = JSON.stringify([hs.game, hs.players, hs.teams, hs.moves.length, hs.intros, H.msg]);
     if (key === H.key) return;
     H.key = key;
     var old = E.stale(hs.game);
@@ -192,10 +202,11 @@
       return;
     } else if (a === "start") {
       if (H.problems.length) { H.msg = "Fix data/cards.json first."; H.key = ""; return render(); }
-      run(B2B.driver.start(ctx(), H.hs, B2B.groups.chosen(H.sess.code, H.hs.players.length)));
+      run(B2B.driver.start(ctx(), H.hs));
     } else if (a === "teams") {
-      B2B.groups.set(H.sess.code, B2B.groups.chosen(H.sess.code, H.hs.players.length) + Number(id));
-      H.key = ""; render();
+      run(B2B.groups.change(ctx(), H.hs.game, H.hs.players.length, Number(id)));
+    } else if (a === "split") {
+      run(B2B.groups.mode(ctx(), H.hs.game, id));
     } else if (a === "founder") {
       if (window.confirm("Give this team's budget to this player? The current founder becomes an analyst or networker.")) run(B2B.driver.makeFounder(ctx(), H.hs, id));
     } else if (a === "open") {

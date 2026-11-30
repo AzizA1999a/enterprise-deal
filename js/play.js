@@ -50,6 +50,9 @@
     if (st.helped) parts.push({ label: st.helped + (st.helped === 1 ? " team you introduced got every yes" : " teams you introduced got every yes"), value: st.helped * P.vouch });
     return { total: parts.reduce(function (a, x) { return a + x.value; }, 0), parts: parts };
   }
+  // Does this phone show the chances at this door? (A big team shares the doors between its analysts.)
+  function seesOdds(card, door) { return !!card.caps.odds && (!card.doors || card.doors.indexOf(door) >= 0); }
+  function byTable(st) { var g = st.game; return (g.rules ? g.rules.split : E.setupOf(g).split) === "pick"; }
   function sectionLabel(text) { return '<div class="label" style="margin:18px 0 8px">' + esc(text) + "</div>"; }
   // The introductions the founder could use right now: from other teams, and the people team-mates know.
   function usable(st) {
@@ -76,7 +79,7 @@
     var me = st.me, c = me.card, T = st.team, j = job(c.job), html = "";
     html += '<div class="badge seller"><div class="strip">Your team</div><div class="desk" style="border:0;margin:6px 14px"><div class="d num">' + T.no +
       '</div><div class="bigname">' + esc(T.name) + '</div><p class="muted">' + esc(T.tagline) + "</p></div></div>";
-    if (st.game.phase === "briefing") html += '<div class="banner paused" style="margin:0 0 14px;border-radius:14px">Go and sit with team ' + T.no + ". Hold this screen up so they can find you.</div>";
+    if (st.game.phase === "briefing") html += '<div class="banner paused" style="margin:0 0 14px;border-radius:14px">' + (byTable(st) ? "Your table is team " + T.no + ". Read your job to your table, out loud." : "Go and sit with team " + T.no + ". Hold this screen up so they can find you.") + "</div>";
     html += '<div class="card stack"><div class="label">Your job</div><div class="bigname">' + esc(j.title) + "</div><p>" + esc(j.does) + '</p><p class="muted">' + esc(j.cannot) + "</p>" +
       (c.caps.odds && c.job === "founder" ? '<p class="muted">Your team is small, so you also see the chances.</p>' : "") +
       (c.caps.network && c.job === "founder" ? '<p class="muted">Your team is small, so you also do the networking.</p>' : "") + "</div>";
@@ -124,7 +127,7 @@
     var off = S.busy || st.game.phase !== "open" || def.cost > left || once, chance;
     if (key === "content") chance = s.aware ? "done" : "+" + R.awareBoost + "%";
     else if (key === "research") chance = once ? "known" : "info";
-    else if (!me.card.caps.odds) chance = "?";                             // the founder has to ask the analyst
+    else if (!seesOdds(me.card, door)) chance = "?";                        // someone else in the team sees this chance
     else chance = E.odds(R, key, door, s, st.priority) + "%";
     return '<button class="mv' + (opts.strong ? " strong" : "") + '" data-act="move" data-id="' + key + '"' + (opts.intro ? ' data-intro="' + esc(opts.intro) + '"' : "") + (off ? " disabled" : "") + '><span class="tx"><b>' +
       esc(opts.title || t.title) + '</b><br><span class="muted">' + esc(opts.sub || (key === "content" ? "Every later move is " + R.awareBoost + "% more likely to work" : t.sub)) + '</span></span><span class="od num">' + chance +
@@ -143,7 +146,7 @@
       html += moveButton(st, "intro", { strong: true, intro: i.id, title: "Use an introduction", sub: who.name + " hears about you from " + i.by });
     });
     ["content", "research", "proof", "pilot", "partner", "cold"].forEach(function (k) { html += moveButton(st, k); });
-    if (!st.me.card.caps.odds) html += '<p class="muted" style="margin-top:10px">You cannot see the chances. Ask your analyst what is worth it at this door.</p>';
+    if (!seesOdds(st.me.card, s.progress)) html += '<p class="muted" style="margin-top:10px">You cannot see the chances at this door. Ask ' + esc((st.me.card.cover || [])[s.progress] || "your analyst") + " what is worth it.</p>";
     if (!left) html += '<p class="muted" style="text-align:center;margin-top:10px">Budget spent. Plan the next round with your team.</p>';
     else if (!moved) html += '<p style="text-align:center;margin-top:10px"><button class="btn small" data-act="pick">Change company</button></p>';
     return html;
@@ -162,6 +165,11 @@
       : '<div class="check no">✗ ' + esc(G.name) + " cares most about “" + esc(msg(st.priority)) + "”. Change your message.</div>";
     if (s.progress >= E.DOORS) return html;
     var door = s.progress, who = person(s.giant, door);
+    if (!seesOdds(st.me.card, door)) {
+      return html + sectionLabel("Analyst · chances with " + who.name + " (" + doorName(door).toLowerCase() + ")") +
+        '<div class="card hint"><p><b>' + esc((st.me.card.cover || [])[door] || "A team-mate") + " sees the chances at this door.</b> You see them at: " +
+        esc((st.me.card.doors || []).map(function (d) { return doorName(d).toLowerCase(); }).join(", ")) + ". Make sure your founder asks the right person.</p></div>";
+    }
     var rows = ["proof", "pilot", "partner", "cold"].map(function (k) { return { key: k, title: moveText(k).title, cost: R.moves[k].cost, odds: E.odds(R, k, door, s, st.priority) }; });
     rows.push({ key: "intro", title: "An introduction", cost: R.moves.intro.cost, odds: R.moves.intro.odds, note: usable(st).length ? "your team has one" : "your team has none for this door" });
     rows.sort(function (a, b) { return b.odds - a.odds; });
@@ -218,7 +226,7 @@
   // ---------- the job tab ----------
   function jobTab(st) {
     var caps = st.me.card.caps, g = st.game, html = "";
-    if (g.phase === "briefing") html += '<div class="banner paused" style="margin:0 0 14px;border-radius:14px">Sit with team ' + st.team.no + ". Before round 1: choose a company and a message.</div>";
+    if (g.phase === "briefing") html += '<div class="banner paused" style="margin:0 0 14px;border-radius:14px">' + (byTable(st) ? "With your table" : "Sit with team " + st.team.no) + ". Before round 1: choose a company and a message.</div>";
     html += statusCard(st) + (g.phase === "open" ? lastResult(st) : "");
     if (caps.spend) html += founder(st);
     if (caps.odds) html += analyst(st);
@@ -243,6 +251,20 @@
     return html;
   }
 
+  // "Which table are you sitting at?" Before Start: every table the host set up. After Start (a late joiner): the teams that exist.
+  function tablePicker(st) {
+    var g = st.game, me = st.me, lobby = g.phase === "lobby", n = E.setupOf(g).teams, counts = g.tables || {};
+    var options = lobby ? Array.apply(null, { length: n }).map(function (_, i) { return { no: i + 1, name: "" }; }) : st.teams;
+    var mine = options.some(function (o) { return o.no === me.pick; }) ? me.pick : null;
+    return '<div class="hero" style="padding-bottom:10px"><div class="label">You are in, ' + esc(me.name) + '</div><h1 style="font-size:2em">Which table are you sitting at?</h1><p class="muted">' +
+      (lobby ? "Your table is your team. The presenter tells you its number." : "The game has started. Tap the team you are sitting with.") + "</p></div>" +
+      '<div class="tablegrid">' + options.map(function (o) {
+        return '<button class="tablebtn' + (mine === o.no ? " on" : "") + '" data-act="table" data-id="' + o.no + '"' + (S.busy ? " disabled" : "") + '><span class="n num">' + o.no + "</span>" +
+          '<span class="c">' + (o.name ? esc(o.name) : (counts[o.no] || 0) + " here") + "</span></button>";
+      }).join("") + "</div>" +
+      '<p class="muted" style="text-align:center;margin-top:14px">' + (mine ? (lobby ? "You are at table " + mine + ". You can change it until the game starts. Keep this page open." : "Joining team " + mine + "…") : "Tap a number.") + "</p>";
+  }
+
   function view() {
     var st = S.st;
     if (!S.code || st === null) {
@@ -265,6 +287,7 @@
         "Ask the host to reload their page and press Reset game. Then scan the code again.</p></div>";
     }
     if (!me.role) {
+      if (byTable(st) && g.phase !== "locked") return tablePicker(st);
       return '<div class="hero-art"><img src="art/hero-s.jpg" alt=""></div><div class="hero"><div class="label">You are in</div><h1>' + esc(me.name) + '</h1><p class="muted">' +
         (g.phase === "lobby" ? st.n_players + " joined so far. Keep this page open: your team and your job appear when the host starts." : "Finding you a team…") + "</p></div>";
     }
@@ -323,6 +346,8 @@
       act(function () { return api.join(S.code, name, S.token, false); });
     } else if (a === "tab") {
       S.tab = id; render(true); window.scrollTo(0, 0);
+    } else if (a === "table") {
+      act(function () { return api.pick(S.code, S.token, Number(id)); });
     } else if (a === "pick") {
       S.pick = true; render(true); window.scrollTo(0, 0);
     } else if (a === "giant") {

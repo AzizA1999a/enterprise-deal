@@ -59,11 +59,14 @@
     return r;
   }
   function gameView(g, secret) {
+    // setup: how the class is split (the host's choice). tables: how many players have tapped each table number.
+    var tables = {};
+    g.players.forEach(function (p) { if (p.pick != null) tables[p.pick] = (tables[p.pick] || 0) + 1; });
     return { code: g.code, phase: g.phase, round: g.round || 0, rounds: g.rules ? g.rules.rounds : 0, rules: secret ? g.rules : publicRules(g),
-             briefing_ends_at: g.briefing_ends_at, ends_at: g.ends_at, total_ms: g.total_ms, view: g.view };
+             briefing_ends_at: g.briefing_ends_at, ends_at: g.ends_at, total_ms: g.total_ms, view: g.view, setup: g.setup || null, tables: tables };
   }
   function playerRow(p, withToken) {
-    var r = { id: p.id, name: p.name, role: p.role, card: p.card, pub: p.pub, state: p.state, is_bot: p.is_bot, joined_at: p.joined_at };
+    var r = { id: p.id, name: p.name, role: p.role, card: p.card, pub: p.pub, state: p.state, pick: p.pick == null ? null : p.pick, is_bot: p.is_bot, joined_at: p.joined_at };
     if (withToken) r.token = p.token;
     return r;
   }
@@ -101,7 +104,7 @@
       if (!name) throw fail("bad_name");
       var base = name, n = 1;
       while (g.players.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) name = base + " " + ++n;
-      me = { id: uid(), name: name, token: token, role: null, card: null, pub: null, state: null, is_bot: !!bot, joined_at: Date.now() };
+      me = { id: uid(), name: name, token: token, role: null, card: null, pub: null, state: null, pick: null, is_bot: !!bot, joined_at: Date.now() };
       g.players.push(me);
       log(g, "join", me.id, { name: name });
       save(g);
@@ -167,6 +170,21 @@
         full: g.phase === "locked" ? { players: g.players.map(function (p) { return playerRow(p); }), teams: g.teams.map(teamRow), moves: g.moves.map(moveView),
                                        intros: g.intros.map(introView), rules: g.rules } : null
       };
+    },
+
+    // A player taps the number of the table they are sitting at. Before Start: any table the host has set up.
+    // After Start (a late joiner): one of the teams that exist. Once in a team, the choice is fixed.
+    pick: function (code, token, table) {
+      var g = need(code), me = byToken(g, token), n = Number(table);
+      if (!me) throw fail("not_joined");
+      if (me.role) throw fail("in_team");
+      if (g.phase === "locked") throw fail("closed");
+      var ok = g.phase === "lobby" ? n >= 1 && n <= B2B.engine.setupOf(g).teams && n === Math.floor(n) : g.teams.some(function (t) { return t.no === n; });
+      if (!ok) throw fail("bad_table");
+      me.pick = n;
+      log(g, "pick", me.id, { table: n });
+      save(g);
+      return { ok: true, table: n };
     },
 
     // Choose (or change) the giant the team goes after (the founder), and the message it leads with (an analyst).
@@ -274,7 +292,11 @@
     host: function (code, pin, action, arg) {
       var g = needHost(code, pin), now = Date.now(), changed = false, rounds = g.rules ? g.rules.rounds : 0;
       arg = arg || {};
-      if (action === "start" && g.phase === "lobby") {
+      if (action === "setup" && g.phase === "lobby") {
+        // how the class will be split: by the table each student taps, or at random; and how many tables or teams
+        if ((arg.split !== "pick" && arg.split !== "random") || !(arg.teams >= 1 && arg.teams <= 8)) throw fail("bad_arg");
+        g.setup = { split: arg.split, teams: Math.round(arg.teams) }; changed = true;
+      } else if (action === "start" && g.phase === "lobby") {
         if (!arg.rules || !arg.rules.giants || arg.rules.mode !== "teams") throw fail("bad_arg");
         g.phase = "briefing"; g.round = 0; g.rules = arg.rules; g.briefing_ends_at = now + (arg.briefing_ms || 0); changed = true;
       } else if (action === "open" && (g.phase === "briefing" || g.phase === "reveal") && g.round < rounds) {
@@ -369,6 +391,7 @@
     public: function (code) { return rpc("sim_team_public", { p_code: code }); },
     target: function (code, token, giant, message) { return rpc("sim_team_target", { p_code: code, p_token: token, p_giant: giant == null ? null : giant, p_message: message == null ? null : message }); },
     move: function (code, token, move, introId) { return rpc("sim_team_move", { p_code: code, p_token: token, p_move: move, p_intro: introId == null ? null : String(introId) }); },
+    pick: function (code, token, table) { return rpc("sim_team_pick", { p_code: code, p_token: token, p_table: Number(table) }); },
     vouch: function (code, token, teamNumber) { return rpc("sim_team_vouch", { p_code: code, p_token: token, p_team: String(teamNumber == null ? "" : teamNumber) }); },
     hostState: function (code, pin) { return rpc("sim_team_host_state", { p_code: code, p_pin: String(pin) }); },
     hostEvents: function (code, pin) { return rpc("sim_host_events", { p_code: code, p_pin: String(pin) }); },
@@ -405,6 +428,8 @@
       done: "Your team already has every yes.",
       no_intro: "That introduction cannot be used here.",
       bad_code: "There is no team with that number.",
+      bad_table: "There is no table with that number.",
+      in_team: "You are already in a team.",
       own_team: "That is your own team. Your founder can already use the person you know.",
       no_vouches: "You have no introductions left to give.",
       already_vouched: "You have already introduced that team.",

@@ -1,9 +1,9 @@
 {
   "_readme": "DRAFT wording for the game. Rewrite freely. Every company and person here is invented as a placeholder. 'giants' are the large companies the teams try to get into: each needs an id, a name, a need, and four 'people' in door order (manager, security, procurement, executive). 'doors' are the short labels for those four doors. 'messages' are the three things a team can lead with; which one each giant cares about is drawn at random every game. 'moves' holds the name and one-line description of each marketing move (what a move costs and how often it works is in js/config.js). 'jobs' are the three jobs inside a team. 'sellers' are the start-ups: one is drawn for each team (id, name, tagline).",
   "rules": [
-    "Find your team. Together you are one start-up, and you must get four people at one large company to say yes.",
+    "Your team is one start-up. Together you must get four people at one large company to say yes.",
     "Everyone has a job. The founder spends the budget, the analyst sees the chances, the networker knows people. Talk to each other.",
-    "Each company signs only the first team to get every yes. Networkers: the introductions you need are at the other tables."
+    "Each company signs only the first team to get every yes. Networkers: the introductions you need are with the other teams."
   ],
   "jobs": {
     "founder": {
