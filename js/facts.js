@@ -60,7 +60,7 @@ window.B2B_FACTS = {
   trust: [
     { n: "~90%", t: "of B2B buyers end up buying from a vendor that was already on their list on day one.",
       src: "Dave et al., Bain and Company, June 2026. Survey of 750 buyers. Measures familiarity, not introductions." },
-    { t: "We found no rigorous public study that compares warm introductions with cold outreach in B2B. The popular \"84% start with a referral\" traces back to a vendor's marketing page. Our room is a small test of exactly that.",
+    { t: "We found no rigorous public study that compares warm introductions with cold outreach in B2B. The popular \"84% start with a referral\" traces back to a vendor's marketing page. Our game cannot settle it either: we set its chances ourselves.",
       src: "Our own source check." }
   ],
   proof: [

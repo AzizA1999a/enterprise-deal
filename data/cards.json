@@ -1,10 +1,27 @@
 {
-  "_readme": "DRAFT wording for the game. Rewrite freely. Every company and person here is invented as a placeholder. 'giants' are the large companies the start-ups try to get into: each needs an id, a name, a need, and four 'people' in door order (manager, security, procurement, executive). 'doors' are the short labels for those four doors. 'messages' are the three things a start-up can lead with; which one each giant cares about is drawn at random every game. 'moves' holds the name and one-line description of each marketing move (what a move costs and how often it works is in js/config.js). 'sellers' are the start-ups: id, name, tagline.",
+  "_readme": "DRAFT wording for the game. Rewrite freely. Every company and person here is invented as a placeholder. 'giants' are the large companies the teams try to get into: each needs an id, a name, a need, and four 'people' in door order (manager, security, procurement, executive). 'doors' are the short labels for those four doors. 'messages' are the three things a team can lead with; which one each giant cares about is drawn at random every game. 'moves' holds the name and one-line description of each marketing move (what a move costs and how often it works is in js/config.js). 'jobs' are the three jobs inside a team. 'sellers' are the start-ups: one is drawn for each team (id, name, tagline).",
   "rules": [
-    "You run a start-up. Pick one large company and get inside it: four people have to say yes.",
-    "Each round you have a small marketing budget. Every move shows what it costs and its chance of opening the next door.",
-    "Your network is in this room. Everyone knows one person inside one company. Find the classmate who knows yours."
+    "Find your team. Together you are one start-up, and you must get four people at one large company to say yes.",
+    "Everyone has a job. The founder spends the budget, the analyst sees the chances, the networker knows people. Talk to each other.",
+    "Each company signs only the first team to get every yes. Networkers: the introductions you need are at the other tables."
   ],
+  "jobs": {
+    "founder": {
+      "title": "Founder",
+      "does": "You spend the team's budget. You pick the company and make every move.",
+      "cannot": "You cannot see the chance of a move. Ask your analyst before you spend."
+    },
+    "networker": {
+      "title": "Networker",
+      "does": "You know one person inside a company. You can introduce other teams to that person, and you find the introductions your team needs.",
+      "cannot": "You cannot spend the budget. Walk to the other tables and trade."
+    },
+    "analyst": {
+      "title": "Analyst",
+      "does": "You see the chance of every move at the door your team is standing at, and you choose the message your team leads with.",
+      "cannot": "You cannot spend the budget. Tell your founder what is worth it."
+    }
+  },
   "doors": [
     "Manager",
     "Security",

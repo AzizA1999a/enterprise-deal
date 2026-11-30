@@ -123,9 +123,10 @@
     var html = "";
     if (!D.code || D.pub === null) html = b("create", "Create game", true);
     else if (!has) html = "<span>Game " + esc(D.code) + " · controls are on the host panel</span>";
-    else if (p === "lobby") html = b("start", "Start: deal the start-up cards", true) + b("bots", "+24 simulated players") +
+    else if (p === "lobby") html = (D.pub.players.length >= 2 ? b("fewer", "−") + "<span>" + esc(B2B.groups.describe(D.pub.players.length, B2B.groups.chosen(D.code, D.pub.players.length), D.cards, cfg)) + "</span>" + b("more", "+") : "") +
+      b("start", "Start: split into teams", true) + b("bots", "+24 simulated players") +
       (D.pub.players.some(function (x) { return x.is_bot; }) ? b("speed", "Test speed " + B2B.speed.chosen(D.code) + "×") : "");
-    else if (p === "briefing") html = b("open", "Start round 1 now", true);
+    else if (p === "briefing") html = b("open", "Start round 1 now", true) + b("extend", "+" + cfg.extendSeconds + " s");
     else if (p === "open") html = b("extend", "+" + cfg.extendSeconds + " s") + b("close", "Close the round");
     else if (p === "reveal") html = b("open", "Start round " + (D.pub.game.round + 1) + " now", true) + (D.pub.game.ends_at ? b("hold", "Hold") + b("extend", "+" + cfg.extendSeconds + " s") : "<span>on hold</span>");
     else if (p === "locked") html = "<span>Game over · next slide for the results</span>";
@@ -135,7 +136,7 @@
 
   function renderLive() {
     var s = slides[D.i], pub = D.pub;
-    var key = JSON.stringify(pub ? [pub.game, pub.players, pub.moves.length, pub.intros.length, !!pub.full] : pub) + D.code;
+    var key = JSON.stringify(pub ? [pub.game, pub.players, pub.teams, pub.moves.length, pub.intros.length, !!pub.full] : pub) + D.code;
     var kind = s.getAttribute("data-live");
     if (kind) setHtml(s.querySelector(".body"), kind + key, liveHtml(kind));
     Array.prototype.forEach.call(s.querySelectorAll("[data-panel]"), function (el) {
@@ -143,7 +144,7 @@
       setHtml(el, name + key, D.st && V.panels[name] ? V.panels[name](D.st) : empty("Our room's result appears here after the game."));
     });
     var pr = s.querySelector(".presenter");
-    if (pr) setHtml(pr, key + pin() + D.msg + B2B.speed.chosen(D.code), presenterHtml());
+    if (pr) setHtml(pr, key + pin() + D.msg + B2B.speed.chosen(D.code) + (pub ? B2B.groups.chosen(D.code, pub.players.length) : ""), presenterHtml());
     var bots = pub ? pub.players.filter(function (p) { return p.is_bot; }).length : 0;
     var chip = s.querySelector(".simchip");
     if (chip) setHtml(chip, "sim" + bots, bots ? '<span class="chip sim" style="text-transform:none;letter-spacing:0">Simulated run · ' + bots + " simulated players</span>" : "");
@@ -168,7 +169,11 @@
         refresh();
       }, function (e) { D.msg = B2B.errorText(e); renderLive(); });
     } else if (a === "start") {
-      run(api.hostState(c.code, c.pin).then(function (hs) { return B2B.driver.start(c, hs); }));
+      run(api.hostState(c.code, c.pin).then(function (hs) { return B2B.driver.start(c, hs, B2B.groups.chosen(c.code, hs.players.length)); }));
+    } else if (a === "fewer" || a === "more") {
+      var np = D.pub ? D.pub.players.length : 0;
+      B2B.groups.set(c.code, B2B.groups.chosen(c.code, np) + (a === "more" ? 1 : -1));
+      renderLive();
     } else if (a === "speed") {
       var opts = B2B.speed.options;
       B2B.speed.set(c.code, opts[(opts.indexOf(B2B.speed.chosen(c.code)) + 1) % opts.length]);

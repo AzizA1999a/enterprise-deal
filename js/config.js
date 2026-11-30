@@ -13,24 +13,25 @@ window.B2B_CONFIG = {
   team: ["Aziz", "Speaker 2", "Speaker 3", "Speaker 4"],
 
   // ---------------------------------------------------------------- the game
-  // Every player runs a start-up's marketing campaign to get inside one large company ("giant").
-  // A giant is four doors, one person behind each: the manager with the problem, security,
-  // procurement, and the executive who signs. Each round a start-up has a small budget and
-  // spends it on marketing moves. Each move shows its cost and its chance of opening the door
-  // the start-up is standing at. The network is the room: every player knows one person inside
-  // one giant, and can introduce a few classmates to them.
+  // The class is split into teams (the host chooses how many). Each team is one start-up running a
+  // marketing campaign to get inside one large company ("giant"). A giant is four doors, one person
+  // behind each: the manager with the problem, security, procurement, and the executive who signs.
+  // Each round a team has a small budget and spends it on marketing moves; each move has a cost and a
+  // chance of opening the door the team is standing at. A giant signs only the first team to open all four.
+  // Inside a team every member has a job: the founder spends the budget, analysts see the chances,
+  // networkers know one person inside a giant and trade introductions with the other teams.
   // Every number here is a game setting, not a measured fact.
-  briefingSeconds: 60,       // time to read the card and choose a target before round 1
+  briefingSeconds: 120,      // time to find your team, read your job and choose a target before round 1
   roundSeconds: 100,         // each round
   revealSeconds: 30,         // each reveal, before the next round starts by itself
   extendSeconds: 30,         // the "+30 s" button
 
   game: {
     rounds: 4,
-    budget: 2,               // marketing budget per round (it does not carry over)
-    startupsPerGiant: 7,     // about this many start-ups per giant; a small class plays with fewer giants
-    slots: 2,                // each giant signs only its first two start-ups
-    vouches: 2,              // classmates each player can introduce to the person they know
+    budget: 3,               // a team's marketing budget per round (it does not carry over)
+    teamsPerGiant: 2,        // about this many teams per giant, so every contract is contested
+    slots: 1,                // each giant signs only the first team that gets every yes
+    vouches: 2,              // other teams each networker can introduce to the person they know
     awareBoost: 10,          // after "content": every later move is this much more likely to work
     fit: 10,                 // the right message for this giant: this much more likely, at the doors below
     misfit: 10,              // the wrong message: this much less likely
@@ -42,18 +43,18 @@ window.B2B_CONFIG = {
       content:  { cost: 1, once: true },                 // publish a case study: makes you known inside the giant
       research: { cost: 1, once: true },                 // find out which message this giant cares about
       intro:    { cost: 1, odds: 70 },                   // a warm introduction; only for the door your contact sits behind
-      proof:    { cost: 1, odds: [10, 70, 25, 15] },    // a reference customer and a security certificate
-      pilot:    { cost: 2, odds: [25, 15, 15, 60] },    // a small first step the executive can point to
-      partner:  { cost: 2, odds: [15, 15, 75, 15] }     // go in beside a supplier the giant already approved
+      proof:    { cost: 1, odds: [10, 60, 25, 15] },    // a reference customer and a security certificate
+      pilot:    { cost: 2, odds: [25, 15, 15, 50] },    // a small first step the executive can point to
+      partner:  { cost: 2, odds: [15, 15, 65, 15] }     // go in beside a supplier the giant already approved
     }
   },
 
   // Points.
   points: {
     door: 1,                 // each door opened
-    win: 6,                  // signed, among the giant's first start-ups
-    late: 2,                 // reached the executive's signature after the giant's slots were taken
-    vouch: 2                 // for each classmate you introduced who went on to sign
+    win: 6,                  // won the contract
+    late: 2,                 // got every yes after another team had already signed
+    vouch: 2                 // for each other team your networkers introduced that went on to get every yes
   },
 
   // An optional short clip for the slides. Leave url empty and nothing shows.

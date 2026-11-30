@@ -1,5 +1,5 @@
-/* Results and CSV export. Everything is computed from the raw players, moves and introductions
-   of one game; nothing here is estimated or invented. */
+/* Results and CSV export. Everything is computed from the raw teams, moves and introductions
+   of one game; nothing here is estimated or invented. The unit is the team: each team is one start-up. */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -10,12 +10,12 @@
   function avg(nums) { return nums.length ? nums.reduce(function (a, b) { return a + b; }, 0) / nums.length : null; }
   function tries(moves) { return moves.filter(function (m) { return m.success != null; }); }
 
-  // How far the room has got: how many start-ups have opened each door. Works on public data.
-  // players: [{giant, progress, rank}]
+  // How far the room has got: how many teams have opened each door. Works on public data.
+  // players: the teams, as [{giant, progress, rank}]
   function funnel(players, slots) {
     var inGame = players.filter(function (p) { return p.giant; }), E = B2B.engine, opened = [];
     for (var d = 0; d < E.DOORS; d++) opened.push(inGame.filter(function (p) { return p.progress > d; }).length);
-    return { startups: players.filter(function (p) { return p.role; }).length, targeting: inGame.length, opened: opened,
+    return { startups: players.length, targeting: inGame.length, opened: opened,
              signed: opened[E.DOORS - 1], winners: inGame.filter(function (p) { return p.rank != null && p.rank <= slots; }).length };
   }
   // The same, giant by giant.
@@ -27,7 +27,7 @@
       var signed = mine.filter(function (p) { return p.rank != null; }).sort(function (a, b) { return a.rank - b.rank; });
       return { id: id, name: (names[id] || {}).name || id, need: (names[id] || {}).need || "", startups: mine.length, opened: f.opened,
                at: [0, 1, 2, 3].map(function (d) { return mine.filter(function (p) { return p.progress === d; }).length; }),
-               winners: signed.filter(function (p) { return p.rank <= slots; }).map(function (p) { return { name: p.name, org: p.org }; }),
+               winners: signed.filter(function (p) { return p.rank <= slots; }).map(function (p) { return { name: p.name, no: p.no }; }),
                late: signed.filter(function (p) { return p.rank > slots; }).length };
     });
   }
@@ -37,17 +37,23 @@
     return DOOR_MOVES.map(function (k) { return { key: k, rate: rateOf(list.filter(function (m) { return m.move === k; })) }; });
   }
 
-  // full = { players: [rows with card and state], moves, intros, rules }
+  // full = { players: [rows with card], teams: [rows with state], moves, intros, rules }
   function compute(full, cards) {
     var cfg = root.B2B_CONFIG, E = B2B.engine, R = full.rules || {};
     var slots = R.slots || cfg.game.slots, ids = Object.keys(R.giants || {});
-    var startups = full.players.filter(function (p) { return p.role; });
+    var people = full.players.filter(function (p) { return p.role; });
+    // Each team as one unit: its campaign, and the people its members know.
+    var startups = (full.teams || []).slice().sort(function (a, b) { return a.no - b.no; }).map(function (t) {
+      var mates = people.filter(function (p) { return p.card.team === t.id; });
+      return { id: t.id, no: t.no, name: t.name, state: t.state, size: mates.length, is_bot: mates.length > 0 && mates.every(function (p) { return p.is_bot; }),
+               contacts: mates.filter(function (p) { return p.card.contact; }).map(function (p) { return p.card.contact; }) };
+    });
     var byId = {};
     startups.forEach(function (p) { byId[p.id] = p; });
-    var pub = startups.map(function (p) { return { id: p.id, name: p.name, org: p.card.org, role: p.role, giant: p.state.giant, progress: p.state.progress, rank: p.state.rank }; });
-    var moves = full.moves.filter(function (m) { return byId[m.player_id]; });
+    var pub = startups.map(function (p) { return { id: p.id, no: p.no, name: p.name, giant: p.state.giant, progress: p.state.progress, rank: p.state.rank }; });
+    var moves = full.moves.filter(function (m) { return byId[m.team_id]; });
     var intros = full.intros || [];
-    function mine(p) { return moves.filter(function (m) { return m.player_id === p.id; }); }
+    function mine(p) { return moves.filter(function (m) { return m.team_id === p.id; }); }
     function group(list) {
       return { n: list.length, doors: avg(list.map(function (p) { return p.state.progress; })),
                signed: rate(list.filter(function (p) { return p.state.rank != null; }).length, list.length) };
@@ -70,7 +76,7 @@
     var message = { right: group(withMsg.filter(fits)), wrong: group(withMsg.filter(function (p) { return !fits(p); })),
                     researched: startups.filter(function (p) { return p.state.researched; }).length };
     // --- targeting: going where you know someone, and how crowded each giant was ---
-    var targeting = split(function (p) { return p.card.contact && p.card.contact.giant === p.state.giant; });
+    var targeting = split(function (p) { return p.contacts.some(function (c) { return c.giant === p.state.giant; }); });
     // --- where campaigns ended ---
     var stuck = [0, 1, 2, 3, 4].map(function (d) { return startups.filter(function (p) { return p.state.giant && p.state.progress === d; }).length; });
     // --- the first thing each start-up did ---
@@ -82,17 +88,20 @@
     });
     var first = Object.keys(firsts).map(function (k) { return { key: k, n: firsts[k].length, doors: avg(firsts[k].map(function (p) { return p.state.progress; })) }; })
       .sort(function (a, b) { return b.n - a.n; });
-    // --- points ---
+    // --- points: the teams, and the networkers whose introductions got another team to every yes ---
     var board = startups.map(function (p) {
-      var sc = E.score(p, startups, intros, cfg, slots);
       var helped = {};
-      intros.forEach(function (i) { if (i.from_id === p.id && byId[i.to_id] && byId[i.to_id].state.rank != null) helped[i.to_id] = true; });
-      return { name: p.name, org: p.card.org, points: sc.total, doors: p.state.progress, rank: p.state.rank, giant: p.state.giant,
-               gave: intros.filter(function (i) { return i.from_id === p.id; }).length, helped: Object.keys(helped).length, is_bot: p.is_bot };
+      intros.forEach(function (i) { if (i.from_team === p.id && byId[i.to_team] && byId[i.to_team].state.rank != null) helped[i.to_team] = true; });
+      return { name: p.name, no: p.no, points: E.score(p, startups, intros, cfg, slots).total, doors: p.state.progress, rank: p.state.rank, giant: p.state.giant,
+               gave: intros.filter(function (i) { return i.from_team === p.id; }).length, helped: Object.keys(helped).length, is_bot: p.is_bot };
+    });
+    var connectors = people.filter(function (p) { return intros.some(function (i) { return i.from_id === p.id; }); }).map(function (p) {
+      var gave = intros.filter(function (i) { return i.from_id === p.id; });
+      return { name: p.name, no: p.card.teamNo, gave: gave.length, helped: gave.filter(function (i) { return byId[i.to_team] && byId[i.to_team].state.rank != null; }).length };
     });
     var leaders = {
-      startups: board.slice().sort(function (a, b) { return b.points - a.points || a.name.localeCompare(b.name); }),
-      connectors: board.filter(function (x) { return x.gave > 0; }).sort(function (a, b) { return b.helped - a.helped || b.gave - a.gave || a.name.localeCompare(b.name); })
+      startups: board.slice().sort(function (a, b) { return b.points - a.points || a.no - b.no; }),
+      connectors: connectors.sort(function (a, b) { return b.helped - a.helped || b.gave - a.gave || a.name.localeCompare(b.name); })
     };
     // --- what the winners did that the others did not ---
     var won = startups.filter(function (p) { return p.state.rank != null; }), rest = startups.filter(function (p) { return p.state.rank == null; });
@@ -113,7 +122,7 @@
     }
     return {
       simulated: full.players.filter(function (p) { return p.is_bot; }).length,
-      counts: { startups: startups.length, giants: ids.length, moves: moves.length, slots: slots, rounds: R.rounds || 0 },
+      counts: { startups: startups.length, players: people.length, giants: ids.length, moves: moves.length, slots: slots, rounds: R.rounds || 0 },
       funnel: funnel(pub, slots), giants: byGiant(pub, ids, cards, slots),
       moves: moveRates(moves), doors: [0, 1, 2, 3].map(function (d) { return moveRates(moves, null, d); }),
       network: network, content: content, message: message, targeting: targeting, stuck: stuck, first: first,
@@ -135,33 +144,32 @@
 
   // One line per marketing move.
   function movesCsv(full, cards) {
-    var byId = {}, giants = {}, doors = cards.doors || [];
+    var byId = {}, teams = {}, giants = {}, doors = cards.doors || [];
     full.players.forEach(function (p) { byId[p.id] = p; });
+    (full.teams || []).forEach(function (t) { teams[t.id] = t; });
     (cards.giants || []).forEach(function (g) { giants[g.id] = g.name; });
-    var header = ["round", "seconds_into_round", "player", "startup", "target", "door", "move", "chance_pct", "opened_the_door", "introduced_by", "player_simulated"];
+    var header = ["round", "seconds_into_round", "team", "startup", "made_by", "target", "door", "move", "chance_pct", "opened_the_door", "introduced_by", "introducer_team"];
     return toCsv(header, full.moves.slice().sort(function (a, b) { return a.at - b.at; }).map(function (m) {
-      var p = byId[m.player_id] || {}, via = m.via ? byId[m.via] : null;
-      return [m.round, m.t, p.name, p.card ? p.card.org : "", giants[m.giant] || m.giant, doors[m.door] || m.door, m.move, m.odds == null ? "" : m.odds,
-        yn(m.success), via ? (via.id === m.player_id ? "own contact" : via.name) : "", yn(p.is_bot)];
+      var p = byId[m.player_id] || {}, t = teams[m.team_id] || {}, via = m.via ? byId[m.via] : null;
+      return [m.round, m.t, t.no, t.name, p.name, giants[m.giant] || m.giant, doors[m.door] || m.door, m.move, m.odds == null ? "" : m.odds,
+        yn(m.success), via ? via.name : "", via && via.card ? via.card.teamNo : ""];
     }));
   }
 
+  // One line per player, with their team's result.
   function playersCsv(full, cards, cfg) {
-    var E = B2B.engine, giants = {}, R = full.rules || {}, slots = R.slots || cfg.game.slots;
+    var E = B2B.engine, giants = {}, teams = {}, R = full.rules || {}, slots = R.slots || cfg.game.slots, all = full.teams || [];
     (cards.giants || []).forEach(function (g) { giants[g.id] = g.name; });
-    var startups = full.players.filter(function (p) { return p.role; });
-    var header = ["name", "simulated", "startup", "code", "knows", "knows_at", "target", "knew_someone_at_target", "message", "right_message", "published_case_study",
-      "researched", "doors_opened", "signed", "signing_order", "moves_made", "introductions_given", "introductions_received", "points", "joined_at"];
+    all.forEach(function (t) { teams[t.id] = t; });
+    var header = ["name", "simulated", "team", "startup", "job", "knows", "knows_at", "introductions_given", "team_target", "team_message", "team_right_message",
+      "team_doors_opened", "team_got_every_yes", "team_signing_order", "team_points", "joined_at"];
     return toCsv(header, full.players.map(function (p) {
-      var c = p.card || {}, s = p.state || {}, k = c.contact || {};
+      var c = p.card || {}, k = c.contact || {}, t = teams[c.team], s = t ? t.state : {};
       var pr = s.giant && R.giants && R.giants[s.giant] ? R.giants[s.giant].priority : null;
-      return [p.name, yn(p.is_bot), c.org || "", c.code || "", k.name ? k.name + ", " + k.title : "", giants[k.giant] || "", giants[s.giant] || "",
-        s.giant ? yn(k.giant === s.giant) : "", s.message || "", s.giant && s.message ? yn(pr === s.message) : "", yn(s.aware), yn(s.researched),
-        p.role ? s.progress : "", p.role ? yn(s.rank != null) : "", s.rank == null ? "" : s.rank,
-        p.role ? full.moves.filter(function (m) { return m.player_id === p.id; }).length : "",
+      return [p.name, yn(p.is_bot), c.teamNo || "", c.org || "", c.job || "", k.name ? k.name + ", " + k.title : "", giants[k.giant] || "",
         p.role ? full.intros.filter(function (i) { return i.from_id === p.id; }).length : "",
-        p.role ? full.intros.filter(function (i) { return i.to_id === p.id; }).length : "",
-        p.role ? E.score(p, startups, full.intros, cfg, slots).total : "", iso(p.joined_at)];
+        giants[s.giant] || "", s.message || "", s.giant && s.message ? yn(pr === s.message) : "", t ? s.progress : "", t ? yn(s.rank != null) : "",
+        s.rank == null ? "" : s.rank, t ? E.score(t, all, full.intros, cfg, slots).total : "", iso(p.joined_at)];
     }));
   }
 

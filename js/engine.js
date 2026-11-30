@@ -1,12 +1,14 @@
-/* Game rules: role cards, what a marketing move is worth, and the score.
+/* Game rules: teams, jobs, what a marketing move is worth, and the score.
    Pure functions with no network or page access, so the same code runs on the
    host laptop, on phones and in the offline demo.
 
-   The game in one paragraph: every player runs a start-up's marketing campaign to get inside
-   one large company (a "giant"). A giant is four doors with one person behind each. Each round a
-   start-up spends a small budget on moves; each move has a cost and a chance of opening the door
-   the start-up is standing at. Every player also knows one person inside one giant, and can
-   introduce a few classmates to them: the network is the room. */
+   The game in one paragraph: the class is split into teams, and each team is one start-up trying to
+   get inside one large company (a "giant"). A giant is four doors with one person behind each. Each
+   round a team spends a small budget on marketing moves; each move has a cost and a chance of opening
+   the door the team is standing at. A giant signs only the first team that opens all four doors.
+   Inside a team every member has a job and holds a different piece: the founder spends the budget,
+   an analyst sees the chances, and a networker knows one person inside a giant and trades
+   introductions with the other teams. */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -32,15 +34,21 @@
   function pick(arr, rnd) { return arr[Math.floor(rnd() * arr.length)]; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  var ROMAN = ["", "", " II", " III", " IV", " V", " VI"];
+  function uid(rnd) {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (rnd() * 16) | 0;
+      return (c === "x" ? r : (r & 3) | 8).toString(16);
+    });
+  }
   var DOORS = 4;
   var MESSAGES = ["cost", "risk", "speed"];
+  var JOBS = ["founder", "networker", "analyst"];
 
   // ---------- card file checks ----------
   function validateCards(cards) {
     var problems = [];
     if (!cards || !Array.isArray(cards.sellers) || !Array.isArray(cards.giants)) return ["cards.json must contain sellers (the start-ups) and giants."];
-    if (!cards.sellers.length) problems.push("cards.json has no start-up cards.");
+    if (cards.sellers.length < 8) problems.push("cards.json needs at least 8 start-ups, one for each team.");
     if (!cards.giants.length) problems.push("cards.json has no giants.");
     cards.sellers.forEach(function (s) { if (!s.id || !s.name || !s.tagline) problems.push("A start-up card needs id, name and tagline: " + JSON.stringify(s.id || s.name || "?")); });
     cards.giants.forEach(function (g) {
@@ -49,87 +57,130 @@
     });
     if (!Array.isArray(cards.doors) || cards.doors.length !== DOORS) problems.push('cards.json needs "doors": ' + DOORS + " short labels.");
     MESSAGES.forEach(function (m) { if (!cards.messages || !cards.messages[m]) problems.push('cards.json "messages" needs "' + m + '".'); });
+    JOBS.forEach(function (j) { if (!cards.jobs || !cards.jobs[j] || !cards.jobs[j].title) problems.push('cards.json "jobs" needs "' + j + '".'); });
     return problems;
   }
 
+  // ---------- how the class is split ----------
+  // The host chooses the number of teams. These give the limits and a sensible first suggestion.
+  function maxTeams(nPlayers) { return clamp(Math.floor(nPlayers / 2), 1, 8); }       // at least two people in a team
+  function minTeams(nPlayers) { return nPlayers >= 4 ? 2 : 1; }
+  function defaultTeams(nPlayers) { return clamp(Math.round(nPlayers / 5), minTeams(nPlayers), maxTeams(nPlayers)); }
+  // Sizes of the teams, as even as possible: 28 players in 6 teams -> [5, 5, 5, 5, 4, 4].
+  function teamSizes(nPlayers, nTeams) {
+    var out = [], base = Math.floor(nPlayers / nTeams), extra = nPlayers % nTeams;
+    for (var i = 0; i < nTeams; i++) out.push(base + (i < extra ? 1 : 0));
+    return out;
+  }
+  // The job of the k-th member of a team: one founder, then networkers and analysts in turn.
+  function jobAt(k) { return k === 0 ? "founder" : k % 2 === 1 ? "networker" : "analyst"; }
+  // What a member's phone can do. A small team has no one for some jobs, so its founder covers them.
+  function capsFor(job, size) {
+    return { spend: job === "founder", network: job === "networker" || (job === "founder" && size < 2), odds: job === "analyst" || (job === "founder" && size < 3) };
+  }
+
   // ---------- the set-up of one game ----------
-  // How many giants a class of this size plays with, so each one is contested.
-  function giantsInPlay(nPlayers, cards, cfg) {
-    var n = clamp(Math.round(nPlayers / (cfg.game.startupsPerGiant || 7)), nPlayers >= 6 ? 2 : 1, cards.giants.length);
+  // How many giants this many teams play for, so that every contract is contested.
+  function giantsInPlay(nTeams, cards, cfg) {
+    var n = clamp(Math.ceil(nTeams / (cfg.game.teamsPerGiant || 2)), 1, cards.giants.length);
     return cards.giants.slice(0, n).map(function (g) { return g.id; });
   }
   // Everything the referee (the database, or the offline store) needs: the settings, and for this game which
   // message each giant cares about. Drawn at random every game, so no file gives it away.
-  function makeRules(nPlayers, cards, cfg, rnd) {
+  function makeRules(nTeams, cards, cfg, rnd) {
     rnd = rnd || makeRng();
     var G = cfg.game, giants = {};
-    giantsInPlay(nPlayers, cards, cfg).forEach(function (id) { giants[id] = { priority: pick(MESSAGES, rnd) }; });
-    return { rounds: G.rounds, budget: G.budget, slots: G.slots, vouches: G.vouches, awareBoost: G.awareBoost,
+    giantsInPlay(nTeams, cards, cfg).forEach(function (id) { giants[id] = { priority: pick(MESSAGES, rnd) }; });
+    return { mode: "teams", teams: nTeams, rounds: G.rounds, budget: G.budget, slots: G.slots, vouches: G.vouches, awareBoost: G.awareBoost,
              fit: G.fit, misfit: G.misfit, fitDoors: G.fitDoors.slice(), moves: clone(G.moves), giants: giants };
   }
-  // Rounds whose results are in.
-  // A game started by an older version of this site (a host page left open, or a cached copy) has no
-  // companies in its rules. Every page checks this and says so, instead of failing on data it cannot read.
+  // A game started by an older version of this site (a host page left open, or a cached copy) is not a
+  // team game. Every page checks this and says so, instead of failing on data it cannot read.
   function stale(game) {
     if (!game || game.phase === "lobby") return false;
-    var gs = game.rules && game.rules.giants;             // an object for the host, a list of ids for everyone else
-    return !(gs && (Array.isArray(gs) ? gs.length : Object.keys(gs).length));
+    var R = game.rules, gs = R && R.giants;                 // an object for the host, a list of ids for everyone else
+    return !(R && R.mode === "teams" && gs && (Array.isArray(gs) ? gs.length : Object.keys(gs).length));
   }
+  // Rounds whose results are in.
   function closedRounds(game) {
     if (!game) return 0;
     if (game.phase === "open") return Math.max(0, (game.round || 0) - 1);
     if (game.phase === "reveal" || game.phase === "locked") return game.round || 0;
     return 0;
   }
-  function newState() { return { giant: null, message: null, progress: 0, aware: false, researched: false, self_used: false, spent: {}, rank: null, signed_round: null, vouched: 0 }; }
+  // A team's campaign, and what a single member has used up.
+  function newState() { return { giant: null, message: null, progress: 0, aware: false, researched: false, spent: {}, rank: null, signed_round: null }; }
+  function newMemberState() { return { vouched: 0, self_used: false }; }
 
-  // ---------- role cards ----------
-  function deal(ctx, p) {
-    var pool = ctx.cards.sellers;
-    var least = Math.min.apply(null, pool.map(function (t) { return ctx.used[t.id] || 0; }));
-    var t = pick(pool.filter(function (x) { return (ctx.used[x.id] || 0) === least; }), ctx.rnd);
-    var uses = (ctx.used[t.id] = (ctx.used[t.id] || 0) + 1);
-    // A two-digit code. A classmate types it to introduce this start-up to the person they know.
-    var code;
-    do { code = String(10 + Math.floor(ctx.rnd() * 90)); } while (ctx.codes[code] && Object.keys(ctx.codes).length < 90);
-    ctx.codes[code] = true;
-    // The person this player knows: spread evenly over every door of every giant in play.
+  // ---------- dealing teams and jobs ----------
+  function contactQueue(ctx) {
     if (!ctx.queue.length) ctx.queue = shuffle(ctx.slots, ctx.rnd);
     var slot = ctx.queue.pop(), giant = ctx.byId[slot.giant], who = giant.people[slot.door];
-    var card = { templateId: t.id, org: t.name + (ROMAN[uses] != null ? ROMAN[uses] : " " + uses), tagline: t.tagline, code: code,
-                 contact: { giant: giant.id, giantName: giant.name, door: slot.door, name: who.name, title: who.title },
-                 hint: ctx.rules.giants[giant.id].priority };     // they also know what that giant cares about
-    return { id: p.id, role: "startup", card: card, pub: { org: card.org, tagline: card.tagline } };
+    return { giant: giant.id, giantName: giant.name, door: slot.door, name: who.name, title: who.title };
   }
-  function makeCtx(assigned, cards, rules, rnd) {
-    var ids = Object.keys(rules.giants), ctx = { cards: cards, rules: rules, rnd: rnd, used: {}, codes: {}, byId: {}, slots: [], queue: [] };
-    cards.giants.forEach(function (g) { ctx.byId[g.id] = g; });
-    ids.forEach(function (id) { for (var d = 0; d < DOORS; d++) ctx.slots.push({ giant: id, door: d }); });
-    var taken = {};
-    (assigned || []).forEach(function (p) {
-      var c = p.card || {};
-      if (c.code) ctx.codes[c.code] = true;
-      if (c.templateId) ctx.used[c.templateId] = (ctx.used[c.templateId] || 0) + 1;
-      if (c.contact) taken[c.contact.giant + ":" + c.contact.door] = (taken[c.contact.giant + ":" + c.contact.door] || 0) + 1;
-    });
-    // late joiners first fill the doors that the fewest players know
-    if (assigned && assigned.length) {
-      ctx.queue = shuffle(ctx.slots, rnd).sort(function (a, b) { return (taken[b.giant + ":" + b.door] || 0) - (taken[a.giant + ":" + a.door] || 0); });
+  function memberPatch(ctx, p, team, job, size) {
+    var caps = capsFor(job, size), card = { team: team.id, teamNo: team.no, org: team.name, tagline: team.tagline, job: job, caps: caps };
+    if (caps.network) {
+      card.contact = contactQueue(ctx);                              // the person this member knows
+      card.hint = ctx.rules.giants[card.contact.giant].priority;     // ...who told them what that giant cares about
     }
+    return { id: p.id, role: "member", card: card, pub: { org: team.name, team: team.no, job: job } };
+  }
+  function makeCtx(cards, rules, rnd, taken) {
+    var ctx = { cards: cards, rules: rules, rnd: rnd, byId: {}, slots: [], queue: [] };
+    cards.giants.forEach(function (g) { ctx.byId[g.id] = g; });
+    Object.keys(rules.giants).forEach(function (id) { for (var d = 0; d < DOORS; d++) ctx.slots.push({ giant: id, door: d }); });
+    // late joiners first get the people that the fewest players know
+    if (taken) ctx.queue = shuffle(ctx.slots, rnd).sort(function (a, b) { return (taken[b.giant + ":" + b.door] || 0) - (taken[a.giant + ":" + a.door] || 0); });
     return ctx;
   }
-  // First deal, when the host presses Start. `players` = [{id, name}]. Returns a patch.
-  function assign(players, cards, rules, rnd) {
+  // First deal, when the host presses Start. `players` = [{id, name}]. Returns a patch: { teams, players }.
+  function assign(players, nTeams, cards, rules, rnd) {
     rnd = rnd || makeRng();
-    var ctx = makeCtx([], cards, rules, rnd);
-    return { players: shuffle(players, rnd).map(function (p) { return deal(ctx, p); }) };
+    var ctx = makeCtx(cards, rules, rnd, null), order = shuffle(players, rnd), names = shuffle(cards.sellers, rnd);
+    var sizes = teamSizes(order.length, nTeams), teams = [], out = [], at = 0;
+    sizes.forEach(function (size, i) {
+      var t = { id: uid(rnd), no: i + 1, name: names[i % names.length].name, tagline: names[i % names.length].tagline };
+      teams.push(t);
+      for (var k = 0; k < size; k++) out.push(memberPatch(ctx, order[at++], t, jobAt(k), size));
+    });
+    return { teams: teams, players: out };
   }
-  // Late joiners. `assigned` = players that already hold a card.
-  function assignLate(newcomers, assigned, cards, rules, rnd) {
+  // Late joiners go to the smallest team, in the job it has fewest of. `assigned` = players that hold a card.
+  function assignLate(newcomers, assigned, teams, cards, rules, rnd) {
     rnd = rnd || makeRng();
-    var ctx = makeCtx(assigned, cards, rules, rnd);
-    return { players: newcomers.map(function (p) { return deal(ctx, p); }) };
+    var taken = {}, mates = {};
+    teams.forEach(function (t) { mates[t.id] = []; });
+    assigned.forEach(function (p) {
+      var c = p.card || {};
+      if (mates[c.team]) mates[c.team].push(c.job);
+      if (c.contact) taken[c.contact.giant + ":" + c.contact.door] = (taken[c.contact.giant + ":" + c.contact.door] || 0) + 1;
+    });
+    var ctx = makeCtx(cards, rules, rnd, taken);
+    return { players: newcomers.map(function (p) {
+      var t = teams.slice().sort(function (a, b) { return mates[a.id].length - mates[b.id].length || a.no - b.no; })[0], jobs = mates[t.id];
+      var count = function (j) { return jobs.filter(function (x) { return x === j; }).length; };
+      var job = !count("founder") ? "founder" : count("networker") <= count("analyst") ? "networker" : "analyst";
+      jobs.push(job);
+      return memberPatch(ctx, p, t, job, 3);       // a late joiner takes one job only; the founder keeps what it already covers
+    }) };
   }
+  // The host hands the budget to another member (a phone died, or someone left).
+  function makeFounder(players, playerId) {
+    var who = players.filter(function (p) { return p.id === playerId; })[0];
+    if (!who || !who.card) return { players: [] };
+    var out = [];
+    players.forEach(function (p) {
+      if (!p.card || p.card.team !== who.card.team) return;
+      var c = clone(p.card);
+      if (p.id === who.id) { c.job = "founder"; c.caps.spend = true; }
+      else if (c.caps.spend) { c.caps.spend = false; c.job = c.contact ? "networker" : "analyst"; c.caps.odds = c.caps.odds || !c.contact; }
+      else return;
+      out.push({ id: p.id, card: c, pub: { org: c.org, team: c.teamNo, job: c.job } });
+    });
+    return { players: out };
+  }
+  function membersOf(players, teamId) { return players.filter(function (p) { return p.card && p.card.team === teamId; }); }
 
   // ---------- what a move is worth ----------
   // The chance (%) that `move` opens door `door`, before the message is counted. null: this move opens no door.
@@ -139,7 +190,7 @@
     if (move === "intro") return m.odds;                                   // an introduction is worth the same to anyone
     return clamp((Array.isArray(m.odds) ? m.odds[door] : m.odds) + (aware ? rules.awareBoost : 0), 2, 95);
   }
-  // What the start-up's message adds or takes away at this door.
+  // What the team's message adds or takes away at this door.
   function fitShift(rules, move, door, message, priority) {
     if (move === "intro" || rules.fitDoors.indexOf(door) < 0 || !message || !priority) return 0;
     return message === priority ? rules.fit : -rules.misfit;
@@ -150,32 +201,35 @@
   }
   function spentIn(state, round) { return (state.spent && state.spent[round]) || 0; }
   function budgetLeft(rules, state, round) { return rules.budget - spentIn(state, round); }
-  // Does this player know which message their target cares about?
-  function knowsPriority(card, state) { return !!(state.researched || (card.contact && state.giant && card.contact.giant === state.giant)); }
+  // Does this team know which message its target cares about? (It researched, or a member knows someone there.)
+  function knowsPriority(state, members) {
+    return !!(state.researched || (state.giant && (members || []).some(function (p) { return p.card && p.card.contact && p.card.contact.giant === state.giant; })));
+  }
 
-  // ---------- the score ----------
-  // intros: [{from_id, to_id}] ; players: every player row (with state).
-  function score(player, players, intros, cfg, slots) {
-    var P = cfg.points, st = player.state || newState(), parts = [];
+  // ---------- the score (per team) ----------
+  // intros: [{from_team, to_team}] ; teams: every team row (with state).
+  function score(team, teams, intros, cfg, slots) {
+    var P = cfg.points, st = team.state || newState(), parts = [];
     if (st.progress) parts.push({ label: st.progress + (st.progress === 1 ? " door opened" : " doors opened"), value: st.progress * P.door });
-    if (st.rank != null) parts.push(st.rank <= slots ? { label: "Signed, among the first " + slots, value: P.win } : { label: "Got the signature, but too late", value: P.late });
+    if (st.rank != null) parts.push(st.rank <= slots ? { label: "Won the contract", value: P.win } : { label: "Got every yes, but too late", value: P.late });
     var byId = {};
-    players.forEach(function (p) { byId[p.id] = p; });
+    teams.forEach(function (t) { byId[t.id] = t; });
     var helped = {};
     (intros || []).forEach(function (i) {
-      var to = byId[i.to_id];
-      if (i.from_id === player.id && to && to.state && to.state.rank != null) helped[i.to_id] = true;
+      var to = byId[i.to_team];
+      if (i.from_team === team.id && to && to.state && to.state.rank != null) helped[i.to_team] = true;
     });
     var n = Object.keys(helped).length;
-    if (n) parts.push({ label: n + (n === 1 ? " start-up you introduced signed" : " start-ups you introduced signed"), value: n * P.vouch });
+    if (n) parts.push({ label: n + (n === 1 ? " team you introduced got every yes" : " teams you introduced got every yes"), value: n * P.vouch });
     return { total: parts.reduce(function (s, x) { return s + x.value; }, 0), parts: parts };
   }
 
   B2B.engine = {
-    DOORS: DOORS, MESSAGES: MESSAGES,
+    DOORS: DOORS, MESSAGES: MESSAGES, JOBS: JOBS,
     makeRng: makeRng, shuffle: shuffle, pick: pick, clone: clone, clamp: clamp,
-    validateCards: validateCards, giantsInPlay: giantsInPlay, makeRules: makeRules, closedRounds: closedRounds, stale: stale, newState: newState,
-    assign: assign, assignLate: assignLate,
+    validateCards: validateCards, maxTeams: maxTeams, minTeams: minTeams, defaultTeams: defaultTeams, teamSizes: teamSizes, capsFor: capsFor,
+    giantsInPlay: giantsInPlay, makeRules: makeRules, closedRounds: closedRounds, stale: stale, newState: newState, newMemberState: newMemberState,
+    assign: assign, assignLate: assignLate, makeFounder: makeFounder, membersOf: membersOf,
     baseOdds: baseOdds, fitShift: fitShift, odds: odds, spentIn: spentIn, budgetLeft: budgetLeft, knowsPriority: knowsPriority, score: score
   };
 })(typeof window !== "undefined" ? window : globalThis);
