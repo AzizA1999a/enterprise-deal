@@ -191,26 +191,63 @@
 
   // ---------- an optional clip (config.js "video"), opened over the slide ----------
   var vid = cfg.video && cfg.video.url ? cfg.video : null, vidBox = null;
+  function ytId(v) {
+    var u = v.url, m;
+    if ((m = u.match(/youtu\.be\/([\w-]{6,})/)) || (m = u.match(/[?&]v=([\w-]{6,})/)) || (m = u.match(/\/embed\/([\w-]{6,})/))) return m[1];
+    return null;
+  }
   function embedUrl(v) {
-    var u = v.url, id = null, m;
-    if ((m = u.match(/youtu\.be\/([\w-]{6,})/)) || (m = u.match(/[?&]v=([\w-]{6,})/)) || (m = u.match(/\/embed\/([\w-]{6,})/))) id = m[1];
+    var id = ytId(v);
     if (!id) return null;
-    return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1" +
+    // enablejsapi lets the player tell this page that it is alive, so a player that never loads can be noticed
+    return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1&enablejsapi=1" +
+      (/^https?:/.test(location.protocol) ? "&origin=" + encodeURIComponent(location.origin) : "") +
       (v.start ? "&start=" + Math.floor(v.start) : "") + (v.end ? "&end=" + Math.floor(v.end) : "");
   }
+  function watchUrl(v) { return "https://www.youtube.com/watch?v=" + ytId(v) + (v.start ? "&t=" + Math.floor(v.start) + "s" : ""); }
+  function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
   function openClip() {
     if (!vid || vidBox) return;
     var yt = embedUrl(vid), media;
-    if (yt) media = '<iframe src="' + esc(yt) + '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    var link = yt ? watchUrl(vid) : null;
+    if (yt) media = '<div class="d-vid-box"><iframe src="' + esc(yt) + '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>' +
+      '<div class="d-vid-fail"><div>The clip did not load in this browser.</div>' +
+      '<a href="' + esc(link) + '" target="_blank" rel="noopener">Open it on YouTube</a>' +
+      '<div class="d-vid-how">' + (vid.start ? "It opens at " + clock(vid.start) + "." : "") + (vid.end ? " Stop it at " + clock(vid.end) + "." : "") + '</div></div></div>';
     else media = '<video src="' + esc(vid.url) + (vid.start ? "#t=" + vid.start + (vid.end ? "," + vid.end : "") : "") + '" controls autoplay></video>';
     vidBox = document.createElement("div");
     vidBox.className = "d-vid";
     vidBox.innerHTML = '<div class="d-vid-in">' + media + '<div class="d-vid-cap"><span>' + esc(vid.title || "") + (vid.src ? ' <span class="d-src">' + esc(vid.src) + "</span>" : "") +
-      '</span><button type="button" data-vid="close">Close (Esc)</button></div></div>';
+      '</span>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">Open on YouTube</a>' : "") +
+      '<button type="button" data-vid="close">Close (Esc)</button></div></div>';
     vidBox.addEventListener("click", function (ev) { if (ev.target === vidBox || ev.target.getAttribute("data-vid") === "close") closeClip(); });
     document.body.appendChild(vidBox);
+    if (yt) watchClip(vidBox);
   }
-  function closeClip() { if (vidBox) { vidBox.remove(); vidBox = null; } }
+  // A YouTube player that is alive answers messages from this page. One that never answers (blocked by the network,
+  // an ad blocker, or a browser that does not show embedded players) leaves a black box, so say so and offer the link.
+  var clipWatch = null;
+  function watchClip(box) {
+    var frame = box.querySelector("iframe"), fail = box.querySelector(".d-vid-fail"), alive = false, broken = false, tries = 0;
+    function onMsg(ev) {
+      if (ev.source !== frame.contentWindow || !/youtube/.test(ev.origin)) return;
+      var d = ev.data;
+      try { if (typeof d === "string") d = JSON.parse(d); } catch (e) { return; }
+      if (d && d.event === "onError") { broken = true; fail.classList.add("on"); return; }
+      alive = true;
+      if (!broken) fail.classList.remove("on");      // a slow player that answers late is still a working player
+    }
+    function say(o) { try { frame.contentWindow.postMessage(JSON.stringify(o), "*"); } catch (e) {} }
+    window.addEventListener("message", onMsg);
+    var ping = setInterval(function () {
+      say({ event: "listening", id: 1, channel: "widget" });
+      say({ event: "command", func: "addEventListener", args: ["onError"], id: 1, channel: "widget" });
+      if (alive || ++tries > 40) clearInterval(ping);
+    }, 500);
+    var late = setTimeout(function () { if (!alive) fail.classList.add("on"); }, 7000);
+    clipWatch = function () { window.removeEventListener("message", onMsg); clearInterval(ping); clearTimeout(late); };
+  }
+  function closeClip() { if (clipWatch) { clipWatch(); clipWatch = null; } if (vidBox) { vidBox.remove(); vidBox = null; } }
   if (vid) {
     var clipSlide = slides[(Number(vid.slide) || 8) - 1];
     if (clipSlide) {
