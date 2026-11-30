@@ -201,7 +201,7 @@
   function openClip() {
     if (!vid || vidBox) return;
     var yt = embedUrl(vid), media;
-    if (yt) media = '<iframe src="' + esc(yt) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    if (yt) media = '<iframe src="' + esc(yt) + '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
     else media = '<video src="' + esc(vid.url) + (vid.start ? "#t=" + vid.start + (vid.end ? "," + vid.end : "") : "") + '" controls autoplay></video>';
     vidBox = document.createElement("div");
     vidBox.className = "d-vid";

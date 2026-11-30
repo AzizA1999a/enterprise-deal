@@ -63,7 +63,9 @@ window.B2B_CONFIG = {
   // url: a YouTube link (watch, youtu.be or embed) or a direct .mp4 file.
   // start / end: seconds into the clip; 0 = from the beginning / to the end.
   // src: the source note shown under the clip (the brief asks for one on every slide with outside material).
-  video: { url: "", start: 0, end: 0, title: "", src: "", slide: 9 },
+  video: { url: "https://www.youtube.com/watch?v=vYWwfdb2A88", start: 181, end: 256,
+           title: "The Office (US): a small paper company goes after a county contract",
+           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 21 },
 
   // How often phones and screens ask the server for news (milliseconds).
   pollMs: { market: 1500, idle: 3000 }
