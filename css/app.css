@@ -486,3 +486,39 @@ html.deck { font-size: 20.8px; }
 .tables .tb .ct { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; }
 .tables .tb.empty { border-style: dashed; box-shadow: none; }
 .tables .tb.empty .ct { color: var(--muted); }
+/* slides: a small column chart inside a fact card (js/facts-render.js) */
+.d-chart { display: flex; gap: 1.6rem; height: 11rem; margin-bottom: 0.7rem; }
+.d-chart .grp { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.d-chart .cols { flex: 1; min-height: 0; display: flex; gap: 0.5rem; border-bottom: 0.14rem solid var(--ink); }
+.d-chart .col { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.d-chart .well { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.d-chart .v { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1.3; }
+.d-chart .b { width: 100%; max-width: 5.5rem; background: var(--chart-1); border-radius: 0.3rem 0.3rem 0 0; min-height: 2px; }
+.d-chart .col.base .b { background: var(--chart-base); }
+.d-chart .x { position: absolute; left: 0; right: 0; top: 100%; margin-top: 0.3rem; font-size: 0.9rem; font-weight: 700; text-align: center; line-height: 1.15; }
+.d-chart .gl { margin-top: 2.4rem; font-size: 0.95rem; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.2; }
+.d-chart .grp:only-child .cols { margin-bottom: 1.6rem; }
+.d-fact.charted .t { margin-top: 0.3rem; }
+.d-grid3.tall .d-fact.charted .d-chart { height: 13rem; }
+.d-grid3.tall .d-fact.charted .d-chart .v { font-size: 2.6rem; }
+.d-grid3.tall .d-fact.charted .d-chart .b { max-width: 8rem; }
+.d-grid3.tall .d-fact.charted .d-chart .x { font-size: 1.15rem; }
+.d-grid3.tall .d-fact.charted .d-chart .grp:only-child .cols { margin-bottom: 2.2rem; }
+/* slides: named fit cases, and failures side by side */
+.d-ex.poor { background: var(--bad-soft); border-color: var(--bad); box-shadow: 0.3rem 0.3rem 0 var(--bad); }
+.d-ex.poor .yr { background: var(--bad); }
+.d-ex.poor .way { background: var(--surface); color: var(--bad); }
+.d-grid3.tall.four { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.d-grid3.tall.four .d-ex { padding: 1.1rem 1.1rem; }
+.d-grid3.tall.four .d-ex .nm { font-size: 1.75rem; }
+.d-grid3.tall.four .d-ex .how { font-size: 1.12rem; }
+.d-grid3.tall.four .d-ex .way { font-size: 1rem; }
+.d-fails { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.d-fail { background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1rem; padding: 1.2rem 1.4rem; box-shadow: 0.3rem 0.3rem 0 var(--bad); display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
+.d-fail .nm { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1.05; }
+.d-fail ol { margin: 0.3rem 0 0; padding: 0; list-style: none; counter-reset: f; display: grid; gap: 0.7rem; }
+.d-fail li { counter-increment: f; display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.8rem; font-size: 1.15rem; line-height: 1.22; }
+.d-fail li::before { content: counter(f); grid-row: span 2; font-family: var(--display); font-weight: 800; background: var(--bad); color: #fff; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; }
+.d-fail li b { font-weight: 700; }
+.d-fail li span { grid-column: 2; font-size: 1rem; color: var(--muted); font-weight: 500; }
+.d-fail .lesson { background: var(--brand); color: var(--brand-ink); border-radius: 0.7rem; padding: 0.6rem 0.9rem; font-weight: 700; font-size: 1.1rem; line-height: 1.25; }

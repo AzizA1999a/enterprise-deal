@@ -6,8 +6,22 @@
   function $(id) { return document.getElementById(id); }
   var EMPTY = '<div class="d-empty">Research for this slide has not been added yet.</div>';
 
+  // A small column chart. chart = { unit, max, bars: [{label, value, base}] }  or  { unit, max, groups: [{label, bars}] }.
+  // Every bar carries its own value and label, so no axis or legend is needed. "base" marks the comparison bar.
+  function chart(c) {
+    var groups = c.groups || [{ label: "", bars: c.bars || [] }], all = [];
+    groups.forEach(function (g) { g.bars.forEach(function (b) { all.push(b.value); }); });
+    var max = c.max || Math.max.apply(null, all.concat(1)), unit = c.unit || "";
+    var alt = groups.map(function (g) { return (g.label ? g.label + ": " : "") + g.bars.map(function (b) { return b.label + " " + b.value + unit; }).join(", "); }).join("; ");
+    return '<div class="d-chart" role="img" aria-label="' + esc(alt) + '">' + groups.map(function (g) {
+      return '<div class="grp"><div class="cols">' + g.bars.map(function (b) {
+        return '<div class="col' + (b.base ? " base" : "") + '"><div class="well"><div class="v num">' + esc(b.value + unit) + '</div><div class="b" style="height:calc((100% - 2.6rem) * ' + (b.value / max).toFixed(4) + ')"></div></div>' +
+          '<div class="x">' + esc(b.label) + "</div></div>";
+      }).join("") + "</div>" + (g.label ? '<div class="gl">' + esc(g.label) + "</div>" : "") + "</div>";
+    }).join("") + "</div>";
+  }
   function fact(f) {
-    return '<div class="d-fact">' + (f.n ? '<div class="n num">' + esc(f.n) + "</div>" : "") + '<div class="t">' + esc(f.t) + "</div>" +
+    return '<div class="d-fact' + (f.chart ? " charted" : "") + '">' + (f.n ? '<div class="n num">' + esc(f.n) + "</div>" : "") + (f.chart ? chart(f.chart) : "") + '<div class="t">' + esc(f.t) + "</div>" +
       (f.src ? '<div class="d-src">' + esc(f.src) + "</div>" : "") + "</div>";
   }
   // every <div id="fact-KEY"> is filled from F.KEY
@@ -25,6 +39,23 @@
     $("examples").innerHTML = !(F.examples || []).length ? EMPTY : F.examples.map(function (x) {
       return '<div class="d-ex step"><span class="yr">' + esc(x.year) + '</span><div class="nm">' + esc(x.name) + '</div><div class="how">' + esc(x.how) + "</div>" +
         '<div class="grow"></div><div class="way">' + esc(x.way) + '</div><div class="d-src">' + esc(x.src) + "</div></div>";
+    }).join("");
+  }
+
+  // Named cases for "who is it best for": one card per company, with the test it illustrates. fit: "good" or "poor".
+  if ($("fitcases")) {
+    $("fitcases").innerHTML = !(F.fitcases || []).length ? EMPTY : F.fitcases.map(function (x) {
+      return '<div class="d-ex step' + (x.fit === "poor" ? " poor" : "") + '"><span class="yr">' + esc(x.tag || (x.fit === "poor" ? "Not a fit" : "Good fit")) + '</span><div class="nm">' + esc(x.name) +
+        '</div><div class="how">' + esc(x.how) + '</div><div class="grow"></div><div class="way">' + esc(x.test) + '</div><div class="d-src">' + esc(x.src) + "</div></div>";
+    }).join("");
+  }
+
+  // Failures side by side: each a title, three dated steps and the lesson.
+  if ($("failures")) {
+    $("failures").innerHTML = !(F.failures || []).length ? EMPTY : F.failures.map(function (cs) {
+      return '<div class="d-fail step"><div class="nm">' + esc(cs.title) + '</div><ol>' + cs.points.map(function (p) {
+        return "<li><b>" + esc(p.t) + "</b>" + (p.s ? "<span>" + esc(p.s) + "</span>" : "") + "</li>";
+      }).join("") + '</ol><div class="grow"></div><div class="lesson">' + esc(cs.lesson) + '</div><div class="d-src">' + esc(cs.src) + "</div></div>";
     }).join("");
   }
 
