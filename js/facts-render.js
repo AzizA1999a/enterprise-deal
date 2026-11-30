@@ -34,6 +34,7 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-step-each] > .d-fact"), function (el) { el.classList.add("step"); });
 
   if ($("def-note")) $("def-note").textContent = F.defNote || "";
+  if ($("terms-src")) $("terms-src").textContent = F.termsSrc || "";
 
   if ($("examples")) {
     $("examples").innerHTML = !(F.examples || []).length ? EMPTY : F.examples.map(function (x) {
@@ -69,9 +70,11 @@
   if ($("fit")) {
     $("fit").innerHTML = !(F.fit || []).length ? EMPTY :
       '<table class="d-fit"><tr><th>Ask yourself</th><th>Go after enterprises when</th><th>Think twice when</th></tr>' + F.fit.map(function (x) {
-        return '<tr class="step"><td><div class="q">' + esc(x.test) + "</div>" + (x.src ? '<div class="d-src" style="margin-top:0.3rem">' + esc(x.src) + "</div>" : "") +
+        return '<tr class="step"><td>' + (x.crit ? '<div class="crit">' + esc(x.crit) + "</div>" : "") + '<div class="q">' + esc(x.test) + "</div>" +
           '</td><td class="yes"><b>Yes: </b>' + esc(x.yes) + '</td><td class="no"><b>No: </b>' + esc(x.no) + "</td></tr>";
-      }).join("") + "</table>";
+      }).join("") + "</table>" +
+      // one source line for the whole table, test by test
+      '<div class="d-src" style="margin-top:0.2rem">Sources. ' + F.fit.map(function (x, i) { return x.src ? "Test " + (i + 1) + ": " + esc(x.src) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>";
   }
 
   function story(el, cs, art) {
@@ -87,7 +90,7 @@
 
   if ($("playbook")) {
     $("playbook").innerHTML = !(F.playbook || []).length ? EMPTY : '<div class="d-play">' + F.playbook.map(function (x, i) {
-      return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + "</b><span><em>Watch out: </em>" + esc(x.watch) + "</span></div>";
+      return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + (x.src ? '<small class="d-src">' + esc(x.src) + "</small>" : "") + "</b><span><em>Watch out: </em>" + esc(x.watch) + "</span></div>";
     }).join("") + "</div>";
   }
 

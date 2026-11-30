@@ -31,6 +31,9 @@ window.B2B_FACTS = {
       way: "Got in, then: land and expand", src: "Snowflake Inc., Form S-1, 2020." }
   ],
 
+  // The marketing terms on the bridge slide after the game.
+  termsSrc: "Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 2021. Social proof: Cialdini, Influence, 2021 (first published 1984).",
+
   // ================= 2. How and why does it work? =================
   chain: [
     { t: "A new, unknown supplier", s: "The liability of newness", src: "Stinchcombe, 1965" },
@@ -40,8 +43,8 @@ window.B2B_FACTS = {
     { t: "The deal stalls", s: "40-60% of deals are lost to no decision", src: "Dixon and McKenna, 2022" }
   ],
   risk: [
-    { n: "2x", t: "Personal value to the buyer has twice the impact of business value. One fear buyers named: losing their job over a failed purchase.",
-      src: "CEB Marketing Leadership Council, From Promotion to Emotion, 2013. Survey of 3,000 B2B buyers. Dated." }
+    { n: "43%", t: "of B2B buyers admit they buy defensively more than 70% of the time: the safest choice, not the best one.",
+      src: "Forrester (Bruce and Stone), Jan 2024, from its Business Trust Survey 2023. Sample size not published." }
   ],
   incumbent: [
     { n: "40-60%", t: "of deals are lost to nobody. The customer says they want to buy, then does nothing.",
@@ -54,8 +57,8 @@ window.B2B_FACTS = {
   committee: [
     { n: "5 to 16", t: "people sit in a B2B buying group, across as many as four functions.",
       src: "Gartner press release, 7 May 2025." },
-    { n: "17%", t: "of buying time is spent meeting suppliers. That is all suppliers combined, not each one.",
-      src: "Gartner press release, 15 Sept 2020. The underlying data is from before 2019." },
+    { n: "13", t: "people inside the company, and nine outside it, influence a typical buying decision.",
+      src: "Forrester (Winters), The State of Business Buying 2026, Jan 2026. Survey of nearly 18,000 business buyers." },
     { t: "Marketing has called this the buying center since 1972: buying is a group decision.",
       src: "Webster and Wind, Journal of Marketing, 1972." }
   ],
@@ -68,18 +71,18 @@ window.B2B_FACTS = {
   proof: [
     { n: "80%", t: "of organisations require a security or privacy assessment before they buy software.",
       src: "G2, 2024 Buyer Behavior Report. Over 1,900 software buyers. G2 sells related products." },
-    { t: "Why buyers insist: Walgreens put Theranos blood tests in its stores. It later closed 40 sites, sued for $140 million, and paid $44 million to patients.",
-      src: "Reuters, Nov 2016; Axios (Rubin), Sept 2023." },
+    { t: "Why buyers insist: Walgreens put Theranos blood tests in 40 of its stores. It later sued for $140 million, and paid $44 million to patients.",
+      src: "Fortune (Kokalitcheva), Nov 2016; Axios (Rubin), Sept 2023." },
     { t: "Proof is a signal: a costly action that shows what the seller knows. Mainstream buyers want references from buyers like themselves.",
       src: "Spence, Quarterly Journal of Economics, 1973; Moore, Crossing the Chasm, 1991." }
   ],
   pilot: [
-    { n: "81%", t: "of corporate programmes say fewer than a quarter of their start-up pilots turned into commercial deals. A pilot gets you in the door, not through it.",
+    { n: "50%+", t: "of generative-AI projects were abandoned after the proof of concept, Gartner finds.",
+      src: "Gartner (Chandrasekaran), Jan 2026. All generative-AI projects, not only those with start-ups." },
+    { n: "81%", t: "of corporate programmes say fewer than a quarter of their start-up pilots became commercial deals.",
       src: "500 Startups survey of 100 corporate innovation programmes, reported by Fortune (Griffith), June 2017. Dated." },
     { t: "Palantir told investors it wins large accounts with short pilots \"at no or low cost\" to the customer, and runs them at a loss.",
-      src: "Palantir Technologies, Form S-1, 2020." },
-    { t: "\"Pilots need to be sufficiently sized to be relevant.\"",
-      src: "D\u00f6rner et al., McKinsey, 2020. Germany, Austria and Switzerland." }
+      src: "Palantir Technologies, Form S-1, 2020." }
   ],
   partner: [
     { chart: { unit: "%", max: 100, groups: [
@@ -110,22 +113,22 @@ window.B2B_FACTS = {
 
   // ================= 3. Who is it best for? =================
   fit: [
-    { test: "Is one deal worth months of selling?",
+    { crit: "Deal size and margin", test: "Is one deal worth months of selling?",
       yes: "A contract is large and recurring enough to pay for a long, staffed sale.",
       no: "The price is low enough that customers should simply buy it online.",
-      src: "Rule of thumb: about $10k a year per account rarely funds field sales (Janz, 2014). Learn how to sell before hiring a sales force (Leslie and Holloway, 2006)." },
-    { test: "How big a leap is it for the buyer?",
+      src: "Janz, 2014; Leslie and Holloway, 2006" },
+    { crit: "Product type", test: "How big a leap is it for the buyer?",
       yes: "It solves a contained problem that one department owns.",
       no: "It replaces a core system the whole company runs on, from day one.",
-      src: "A start-up is a \"new task\" purchase, the most scrutinised buy class (Robinson, Faris and Wind, 1967; Anderson, Chu and Weitz, 1987)." },
-    { test: "Can you prove it works?",
+      src: "Robinson, Faris and Wind, 1967; Anderson, Chu and Weitz, 1987" },
+    { crit: "Proof", test: "Can you prove it works?",
       yes: "You have a reference customer, a certification, or a result the buyer can measure.",
       no: "Proof only arrives after years of use.",
-      src: "Signalling (Spence, 1973). 80% of organisations require a security assessment (G2, 2024)." },
-    { test: "Does it grow after the first sale?",
+      src: "Spence, 1973; G2, 2024" },
+    { crit: "Purchase frequency and relationship", test: "Does it grow after the first sale?",
       yes: "Users and usage can spread from one unit to the next.",
       no: "It is a one-off purchase with nothing to expand into.",
-      src: "Top-quartile revenue retention: 109% for larger accounts, 65% for the smallest (Jain, ChartMogul, 2023)." }
+      src: "Jain, ChartMogul, 2023" }
   ],
   // Named cases for the four tests. fit: "good" or "poor"; tag is the small label on the card.
   fitcases: [
@@ -187,11 +190,16 @@ window.B2B_FACTS = {
       src: "Forrester, 2027 B2B predictions, Oct 2026." }
   ],
   playbook: [
-    { t: "Pick one kind of buyer and one problem they already feel.", watch: "chasing every famous logo at once." },
-    { t: "Find a warm path in: investors, advisers, former colleagues, their current suppliers.", watch: "a cold pitch to a committee that has never heard of you." },
-    { t: "Get your proof ready before the first meeting.", watch: "the security review arriving before you are ready for it." },
-    { t: "Offer a small first step in one business unit, with the next step agreed in writing.", watch: "a free pilot with no path to a contract." },
-    { t: "Expand from that unit, and keep selling to others.", watch: "one giant customer becoming most of your revenue." }
+    { t: "Pick one kind of buyer and one problem they already feel.", watch: "chasing every famous logo at once.",
+      src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020: one unit, one topic." },
+    { t: "Find a warm path in: investors, advisers, former colleagues, their current suppliers.", watch: "a cold pitch to a committee that has never heard of you.",
+      src: "Dave et al., Bain, 2026: about 90% buy from a vendor already on their list." },
+    { t: "Get your proof ready before the first meeting.", watch: "the security review arriving before you are ready for it.",
+      src: "G2, 2024: 80% require a security assessment; Spence, 1973." },
+    { t: "Offer a small first step in one business unit, with the next step agreed in writing.", watch: "a free pilot with no path to a contract.",
+      src: "D\u00f6rner et al., McKinsey, 2020; Powa, 2016: letters of intent are not contracts." },
+    { t: "Expand from that unit, and keep selling to others.", watch: "one giant customer becoming most of your revenue.",
+      src: "Irvine, Park and Y\u0131ld\u0131zhan, 2016; GT Advanced, 2014." }
   ],
 
   // ================= References (APA 7) =================
@@ -201,9 +209,12 @@ window.B2B_FACTS = {
     "Anderson, E., Chu, W., & Weitz, B. (1987). Industrial purchasing: An empirical exploration of the buyclass framework. *Journal of Marketing, 51*(3), 71-86. https://doi.org/10.1177/002224298705100305",
     "Atlassian Corporation Plc. (2015, November 9). *Form F-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1650372/000104746915008450/a2226437zf-1.htm",
     "Boston Consulting Group. (2019, June 13). *After the honeymoon ends: Making corporate-startup relationships work*. https://www.bcg.com/publications/2019/corporate-startup-relationships-work-after-honeymoon-ends",
+    "Bruce, I., & Stone, Z. (2024, January 24). *Are B2B buyers cowards? The importance of trust*. Forrester. https://www.forrester.com/blogs/are-b2b-buyers-cowards/",
     "CEB Marketing Leadership Council. (2013). *From promotion to emotion: Connecting B2B customers to brands*. The Corporate Executive Board Company.",
     "Cellan-Jones, R. (2016, March 21). Powa: The start-up that fell to earth. *BBC News*. https://www.bbc.co.uk/news/technology-35860814",
     "Celonis. (n.d.). *Siemens + Celonis*. https://www.celonis.com/solutions/stories/siemens-digital-transformation-process-mining",
+    "Chandrasekaran, A. (2026, January 26). *Why half of GenAI projects fail: Avoid these 5 common mistakes*. Gartner. https://www.gartner.com/en/articles/genai-project-failure",
+    "Cialdini, R. B. (2021). *Influence, new and expanded: The psychology of persuasion*. Harper Business. (Original work published 1984)",
     "CrowdStrike Holdings, Inc. (2019, May 14). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1535527/000104746919003095/a2238800zs-1.htm",
     "Datadog, Inc. (2019, August 23). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1561550/000119312519227783/d745413ds1.htm",
     "Dave, R., Prauer, Z., Carikcioglu, I., Whitley, M., Nazander, E., & Cleghorn, J. (2026, June 19). *Raising the odds on a deal: How likelihood to buy rewires B2B growth*. Bain & Company. https://www.bain.com/insights/raising-the-odds-on-a-deal-how-likelihood-to-buy-rewires-b2b-growth/",
@@ -214,7 +225,6 @@ window.B2B_FACTS = {
     "Forrester. (2024, December 4). *Forrester: The state of business buying, 2024* [Press release]. https://www.forrester.com/press-newsroom/forrester-the-state-of-business-buying-2024/",
     "Forrester. (2026, October 21). *Forrester's 2027 B2B go-to-market predictions* [Press release]. https://www.forrester.com/press-newsroom/forresters-2027-b2b-go-to-market-predictions-ai-agents-will-influence-75-of-b2b-purchase-decisions/",
     "G2. (2024). *2024 buyer behavior report: Proving value in the age of AI*. https://research.g2.com/2024-buyer-behavior-report",
-    "Gartner. (2020, September 15). *Gartner says 80% of B2B sales interactions between suppliers and buyers will occur in digital channels by 2025* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2020-09-15-gartner-says-80--of-b2b-sales-interactions-between-su",
     "Gartner. (2025a, May 7). *Gartner sales survey finds 74% of B2B buyer teams demonstrate \"unhealthy conflict\" during the decision process* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-05-07-gartner-sales-survey-finds-74-percent-of-b2b-buyer-teams-demonstrate-unhealthy-conflict-during-the-decision-process",
     "Gartner. (2025b, June 25). *Gartner sales survey finds 61% of B2B buyers prefer a rep-free buying experience* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-sales-survey-finds-61-percent-of-b2b-buyers-prefer-a-rep-free-buying-experience",
     "Gartner. (2025c, August 25). *Gartner says by 2030 that 75% of B2B buyers will prefer sales experiences that prioritize human interaction over AI* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-08-25-gartner-says-by-2030-that-75-percent-of-b2b-buyers-will-prefer-sales-experiences-that-prioritize-human-interaction-over-ai",
@@ -226,11 +236,12 @@ window.B2B_FACTS = {
     "Irvine, P. J., Park, S. S., & Y\u0131ld\u0131zhan, \u00c7. (2016). Customer-base concentration, profitability, and the relationship life cycle. *The Accounting Review, 91*(3), 883-906. https://doi.org/10.2308/accr-51246",
     "Jain, S. (2023, November 1). *SaaS retention report 2023*. ChartMogul. https://chartmogul.com/reports/saas-retention-report/",
     "Janz, C. (2014, October 27). *Five ways to build a $100 million business*. Point Nine. https://writing.pointnine.com/p/five-ways-to-build-a-100-million",
+    "Kokalitcheva, K. (2016, November 8). Walgreens sues Theranos for $140 million for breach of contract. *Fortune*. https://fortune.com/2016/11/08/walgreens-theranos-lawsuit/",
+    "Kotler, P., Keller, K. L., & Chernev, A. (2021). *Marketing management* (16th ed.). Pearson.",
     "Kurpjuweit, S., & Wagner, S. M. (2020). Startup supplier programs: A new model for managing corporate-startup partnerships. *California Management Review, 62*(3). https://doi.org/10.1177/0008125620914995",
     "Leslie, M., & Holloway, C. A. (2006, July-August). The sales learning curve. *Harvard Business Review*. https://hbr.org/2006/07/the-sales-learning-curve",
     "Moore, G. A. (1991). *Crossing the chasm*. HarperBusiness.",
     "Palantir Technologies Inc. (2020). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1321655/000119312520230013/d904406ds1.htm",
-    "Reuters. (2016, November 9). Walgreens sues Theranos for breach of contract, seeks $140 million. *Fox News*. https://www.foxnews.com/health/walgreens-sues-theranos-for-breach-of-contract-seeks-140-million",
     "Ring, K. (2025, November 6). *The Celonis story: Almost too good to be true*. Munich Startup. https://www.munich-startup.de/en/132216/the-celonis-story-almost-too-good-to-be-true/",
     "Robinson, P. J., Faris, C. W., & Wind, Y. (1967). *Industrial buying and creative marketing*. Allyn & Bacon.",
     "Rubin, A. (2023, September 11). Walgreens settles lawsuit with Theranos patients for $44 million. *Axios*. https://www.axios.com/2023/09/11/walgreens-theranos-class-action-settlement-44-million",
@@ -246,5 +257,6 @@ window.B2B_FACTS = {
     "Warmoll, C. (2016, March 1). Deloitte announce redundancies at Powa Technologies. *Accountancy Age*. https://accountancyage.com/2016/03/01/deloitte-announce-redundancies-at-powa-technologies/",
     "Webster, F. E., Jr., & Wind, Y. (1972). A general model for understanding organizational buying behavior. *Journal of Marketing, 36*(2), 12-19. https://doi.org/10.1177/002224297203600204",
     "Weiblen, T., & Chesbrough, H. W. (2015). Engaging with startups to enhance corporate innovation. *California Management Review, 57*(2), 66-90. https://doi.org/10.1525/cmr.2015.57.2.66",
+    "Winters, B. (2026, January 21). *The state of business buying, 2026*. Forrester. https://www.forrester.com/blogs/state-of-business-buying-2026/",
   ]
 };
