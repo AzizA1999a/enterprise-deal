@@ -277,7 +277,7 @@
   function howShow(i) {
     if (!howBox) return;
     howI = Math.max(0, Math.min(how.scenes.length - 1, i));
-    var sc = how.scenes[howI], v = howBox.querySelector("video"), bars = howBox.querySelectorAll(".d-how-bars i");
+    var sc = how.scenes[howI], vids = howBox.querySelectorAll("video"), v = vids[howI], bars = howBox.querySelectorAll(".d-how-bars i");
     howBox.querySelector(".d-how-no").textContent = (howI + 1) + " / " + how.scenes.length;
     howBox.querySelector(".d-how-big").textContent = howWords(sc.big);
     howBox.querySelector(".d-how-small").textContent = howWords(sc.small);
@@ -286,9 +286,12 @@
       b.style.animationDuration = howSecs() + "s";
       if (k === howI) { b.style.animationName = "none"; void b.offsetWidth; b.style.animationName = ""; }   // restart the bar
     });
-    v.poster = sc.clip + ".jpg";
-    v.src = sc.clip + ".mp4";
-    v.currentTime = 0;
+    Array.prototype.forEach.call(vids, function (x, k) { x.classList.toggle("on", k === howI); if (k !== howI) x.pause(); });
+    try { v.currentTime = 0; } catch (e) {}
+    // only the clip on screen and the one after it are downloaded, so a slow network is not asked for all six at once
+    var nx = vids[howI + 1];
+    if (nx && nx.preload !== "auto") { nx.preload = "auto"; nx.load(); }
+    v.preload = "auto";
     howPaused = false;
     howBox.classList.remove("paused", "ended");
     howBox.querySelector('[data-how="pause"]').textContent = "Pause";
@@ -304,7 +307,7 @@
   }
   function howPause() {
     if (!howBox) return;
-    var v = howBox.querySelector("video");
+    var v = howBox.querySelectorAll("video")[howI];
     if (howBox.classList.contains("ended")) { howShow(0); return; }
     if (!howPaused) {
       howPaused = true; clearTimeout(howTimer); howLeft = Math.max(300, howLeft - (Date.now() - howSince)); v.pause();
@@ -319,7 +322,9 @@
     if (!how || howBox || vidBox) return;
     howBox = document.createElement("div");
     howBox.className = "d-vid d-how";
-    howBox.innerHTML = '<div class="d-how-in"><div class="d-how-media"><video muted playsinline preload="auto"></video></div>' +
+    howBox.innerHTML = '<div class="d-how-in"><div class="d-how-media">' + how.scenes.map(function (sc) {
+        return '<video muted playsinline preload="none" poster="' + esc(sc.clip) + '.jpg" src="' + esc(sc.clip) + '.mp4"></video>';
+      }).join("") + "</div>" +
       '<div class="d-how-side"><div class="d-how-no"></div><div class="d-how-big"></div><div class="d-how-small"></div>' +
       '<div class="d-how-bars">' + how.scenes.map(function () { return "<i></i>"; }).join("") + "</div>" +
       '<div class="d-how-ctl"><button type="button" data-how="prev" aria-label="Back">\u2190</button><button type="button" data-how="pause">Pause</button>' +
