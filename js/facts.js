@@ -32,7 +32,7 @@ window.B2B_FACTS = {
   ],
 
   // The marketing terms on the bridge slide after the game.
-  termsSrc: "Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 2021. Social proof: Cialdini, Influence, 2021 (first published 1984).",
+  termsSrc: "Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 16th ed., 2022. Social proof: Cialdini, Influence, 2021.",
 
   // ================= 2. How and why does it work? =================
   chain: [
@@ -214,7 +214,7 @@ window.B2B_FACTS = {
     "Cellan-Jones, R. (2016, March 21). Powa: The start-up that fell to earth. *BBC News*. https://www.bbc.co.uk/news/technology-35860814",
     "Celonis. (n.d.). *Siemens + Celonis*. https://www.celonis.com/solutions/stories/siemens-digital-transformation-process-mining",
     "Chandrasekaran, A. (2026, January 26). *Why half of GenAI projects fail: Avoid these 5 common mistakes*. Gartner. https://www.gartner.com/en/articles/genai-project-failure",
-    "Cialdini, R. B. (2021). *Influence, new and expanded: The psychology of persuasion*. Harper Business. (Original work published 1984)",
+    "Cialdini, R. B. (2021). *Influence, new and expanded: The psychology of persuasion*. Harper Business.",
     "CrowdStrike Holdings, Inc. (2019, May 14). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1535527/000104746919003095/a2238800zs-1.htm",
     "Datadog, Inc. (2019, August 23). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1561550/000119312519227783/d745413ds1.htm",
     "Dave, R., Prauer, Z., Carikcioglu, I., Whitley, M., Nazander, E., & Cleghorn, J. (2026, June 19). *Raising the odds on a deal: How likelihood to buy rewires B2B growth*. Bain & Company. https://www.bain.com/insights/raising-the-odds-on-a-deal-how-likelihood-to-buy-rewires-b2b-growth/",
@@ -237,7 +237,7 @@ window.B2B_FACTS = {
     "Jain, S. (2023, November 1). *SaaS retention report 2023*. ChartMogul. https://chartmogul.com/reports/saas-retention-report/",
     "Janz, C. (2014, October 27). *Five ways to build a $100 million business*. Point Nine. https://writing.pointnine.com/p/five-ways-to-build-a-100-million",
     "Kokalitcheva, K. (2016, November 8). Walgreens sues Theranos for $140 million for breach of contract. *Fortune*. https://fortune.com/2016/11/08/walgreens-theranos-lawsuit/",
-    "Kotler, P., Keller, K. L., & Chernev, A. (2021). *Marketing management* (16th ed.). Pearson.",
+    "Kotler, P., Keller, K. L., & Chernev, A. (2022). *Marketing management* (16th ed.). Pearson.",
     "Kurpjuweit, S., & Wagner, S. M. (2020). Startup supplier programs: A new model for managing corporate-startup partnerships. *California Management Review, 62*(3). https://doi.org/10.1177/0008125620914995",
     "Leslie, M., & Holloway, C. A. (2006, July-August). The sales learning curve. *Harvard Business Review*. https://hbr.org/2006/07/the-sales-learning-curve",
     "Moore, G. A. (1991). *Crossing the chasm*. HarperBusiness.",
