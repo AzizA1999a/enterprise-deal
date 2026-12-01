@@ -121,7 +121,8 @@
       }
       return "<h2>Players</h2><p>" + hs.players.map(who).join(" · ") + "</p>";
     }
-    var jobs = H.cards.jobs || {}, html = "<h2>Teams</h2>" + '<p class="muted">This table shows who knows whom and which message is the right one. Keep this panel off the projector.</p>';
+    var jobs = H.cards.jobs || {}, html = "<h2>Teams</h2>" + '<p class="muted">This table shows who knows whom and which message is the right one. Keep this panel off the projector.</p>' +
+      '<p class="muted">To change a player\'s job, press the job you want next to their name. Each team keeps exactly one founder: the new founder swaps jobs with the old one.</p>';
     T.forEach(function (t) {
       var s = t.state, mates = hs.players.filter(function (p) { return p.card && p.card.team === t.id; });
       var right = s.giant && s.message ? R.giants[s.giant].priority === s.message : null;
@@ -132,9 +133,13 @@
         "</div><div>" + doors + ' <b class="num">' + (g.round ? E.score(t, T, hs.intros, cfg, R.slots).total + " pts" : "") + "</b></div></div>" +
         "<table>" + mates.map(function (p) {
           var c = p.card, k = c.contact, gave = hs.intros.filter(function (i) { return i.from_id === p.id; }).length;
-          return "<tr><td style=\"width:26%\">" + who(p) + '</td><td style="width:18%">' + esc((jobs[c.job] || {}).title || c.job) + '</td><td style="width:38%">' +
+          return "<tr><td style=\"width:24%\">" + who(p) + '</td><td style="width:38%">' +
             (k ? "knows " + esc(k.name) + ", " + esc(doorName(k.door).toLowerCase()) + " at " + esc(k.giantName || giantName(k.giant)) + (gave ? ' <span class="muted">· introduced ' + gave + "</span>" : "") : "") +
-            '</td><td style="text-align:right">' + (c.caps.spend ? "" : '<button class="btn small" data-act="founder" data-id="' + esc(p.id) + '">Make founder</button>') + "</td></tr>";
+            '</td><td style="text-align:right;white-space:nowrap">' + E.JOBS.map(function (j) {
+              var on = c.job === j, alone = mates.length < 2;
+              return '<button class="btn small jobbtn' + (on ? " on" : "") + '" data-act="job" data-id="' + esc(p.id) + '" data-job="' + j + '"' + (on || alone ? " disabled" : "") +
+                (alone ? ' title="A team of one: its founder does every job"' : "") + ">" + esc((jobs[j] || {}).title || j) + "</button>";
+            }).join(" ") + "</td></tr>";
         }).join("") + "</table></div>";
     });
     var waiting = hs.players.filter(function (p) { return !p.role; });
@@ -207,8 +212,8 @@
       run(B2B.groups.change(ctx(), H.hs.game, H.hs.players.length, Number(id)));
     } else if (a === "split") {
       run(B2B.groups.mode(ctx(), H.hs.game, id));
-    } else if (a === "founder") {
-      if (window.confirm("Give this team's budget to this player? The current founder becomes an analyst or networker.")) run(B2B.driver.makeFounder(ctx(), H.hs, id));
+    } else if (a === "job") {
+      run(B2B.driver.setJob(ctx(), H.hs, id, el.getAttribute("data-job")));
     } else if (a === "open") {
       run(B2B.driver.openRound(ctx(), H.hs));
     } else if (a === "close") {

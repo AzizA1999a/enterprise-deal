@@ -229,6 +229,57 @@
     });
     return { players: out };
   }
+  // The host gives a member another job: to let someone try each job, or to move the budget when a phone dies.
+  // A team always has exactly one founder. A new founder swaps jobs with the old one. A founder who takes another
+  // job hands the budget to a team-mate (one who already has that job, if there is one). The founder also covers
+  // any job that nobody else on the team has, so no job is ever left empty.
+  // A networker who changes job keeps their contact aside (card.kept) and gets it back on becoming a networker again.
+  var JOBS = ["founder", "analyst", "networker"];
+  function setJob(players, playerId, job, cards, rules, rnd) {
+    rnd = rnd || makeRng();
+    var who = players.filter(function (p) { return p.id === playerId; })[0];
+    if (!who || !who.card || JOBS.indexOf(job) < 0 || who.card.job === job) return { players: [] };
+    var mates = players.filter(function (p) { return p.card && p.card.team === who.card.team; }), jobs = {}, old = who.card.job;
+    mates.forEach(function (p) { jobs[p.id] = p.card.job; });
+    if (job === "founder") {
+      mates.forEach(function (p) { if (jobs[p.id] === "founder") jobs[p.id] = old; });
+    } else if (old === "founder") {
+      var others = mates.filter(function (p) { return p.id !== who.id; });
+      var next = others.filter(function (p) { return jobs[p.id] === job; })[0] || others[0];
+      if (!next) return { players: [], alone: true };        // a team of one: its founder already does every job
+      jobs[next.id] = "founder";
+    }
+    jobs[who.id] = job;
+    function has(j) { return mates.some(function (p) { return jobs[p.id] === j; }); }
+    var taken = {};
+    players.forEach(function (p) { var k = p.card && p.card.contact; if (k) taken[k.giant + ":" + k.door] = (taken[k.giant + ":" + k.door] || 0) + 1; });
+    var ctx = makeCtx(cards, rules, rnd, taken);
+    var made = mates.map(function (p) {
+      var c = clone(p.card), j = jobs[p.id], f = j === "founder";
+      c.job = j;
+      c.caps = { spend: f, network: j === "networker" || (f && !has("networker")), odds: j === "analyst" || (f && !has("analyst")) };
+      if (c.caps.network) {
+        if (!c.contact) c.contact = c.kept || contactQueue(ctx);
+        delete c.kept;
+        c.hint = rules.giants[c.contact.giant].priority;
+      } else {
+        if (c.contact) c.kept = c.contact;
+        delete c.contact; delete c.hint;
+      }
+      delete c.cover; delete c.doors;
+      return { id: p.id, name: p.name, card: c };
+    });
+    var analysts = made.filter(function (m) { return m.card.caps.odds; });
+    if (analysts.length > 1) {
+      var cover = [];
+      for (var d = 0; d < DOORS; d++) cover.push(analysts[d % analysts.length]);
+      made.forEach(function (m) {
+        m.card.cover = cover.map(function (a) { return a.name; });
+        if (m.card.caps.odds) m.card.doors = cover.map(function (a, d) { return a.id === m.id ? d : -1; }).filter(function (d) { return d >= 0; });
+      });
+    }
+    return { players: made.map(function (m) { return { id: m.id, card: m.card, pub: { org: m.card.org, team: m.card.teamNo, job: m.card.job } }; }) };
+  }
   function membersOf(players, teamId) { return players.filter(function (p) { return p.card && p.card.team === teamId; }); }
 
   // ---------- what a move is worth ----------
@@ -278,7 +329,7 @@
     makeRng: makeRng, shuffle: shuffle, pick: pick, clone: clone, clamp: clamp,
     validateCards: validateCards, setupOf: setupOf, groupRandom: groupRandom, groupByPick: groupByPick, assignGroups: assignGroups, maxTeams: maxTeams, minTeams: minTeams, defaultTeams: defaultTeams, teamSizes: teamSizes, capsFor: capsFor,
     giantsInPlay: giantsInPlay, makeRules: makeRules, closedRounds: closedRounds, stale: stale, newState: newState, newMemberState: newMemberState,
-    assign: assign, assignLate: assignLate, makeFounder: makeFounder, membersOf: membersOf,
+    assign: assign, assignLate: assignLate, makeFounder: makeFounder, setJob: setJob, JOBS: JOBS, membersOf: membersOf,
     baseOdds: baseOdds, fitShift: fitShift, odds: odds, spentIn: spentIn, budgetLeft: budgetLeft, knowsPriority: knowsPriority, score: score
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -237,6 +237,43 @@ async function refereeRules() {
   assert.strictEqual(E.odds(R, "cold", 0, st, "risk"), Math.max(2, R.moves.cold.odds[0] + R.awareBoost - R.misfit));
   assert.strictEqual(E.odds(R, "proof", 1, st, "risk"), Math.min(95, R.moves.proof.odds[1] + R.awareBoost), "the message does not matter at the security door");
   assert.strictEqual(E.odds(R, "intro", 0, st, "risk"), R.moves.intro.odds, "an introduction is worth the same to anyone");
+  // the host can give any member any job: the team keeps exactly one founder and no job is left empty
+  hs = await api.hostState(code, pin);
+  const team1 = () => hs.players.filter(p => p.card && p.card.team === t1.id);
+  const sound = (label) => {
+    const m = team1();
+    assert.strictEqual(m.filter(p => p.card.caps.spend).length, 1, label + ": exactly one founder");
+    assert.strictEqual(m.filter(p => p.card.job === "founder").length, 1, label + ": exactly one member is called founder");
+    assert.ok(m.some(p => p.card.caps.odds), label + ": someone sees the chances");
+    assert.ok(m.some(p => p.card.caps.network), label + ": someone knows a person");
+    m.forEach(p => {
+      assert.strictEqual(!!p.card.contact, !!p.card.caps.network, label + ": only a member who networks holds a contact");
+      if (p.card.contact) assert.strictEqual(p.card.hint, R.giants[p.card.contact.giant].priority, label + ": the contact's tip is the right one");
+      if (p.pub) assert.strictEqual(p.pub.job, p.card.job, label + ": the public job matches");
+    });
+  };
+  const one = team1()[0];
+  for (const j of ["networker", "analyst", "founder", "analyst", "networker", "founder", "networker"]) {
+    await B2B.driver.setJob(ctx, hs, one.id, j);
+    hs = await api.hostState(code, pin);
+    assert.strictEqual(hs.players.find(p => p.id === one.id).card.job, j, "the member now has the job " + j);
+    sound("after making a member " + j);
+  }
+  // a networker who tries another job gets the same contact back
+  const knew = JSON.stringify(hs.players.find(p => p.id === one.id).card.contact);
+  await B2B.driver.setJob(ctx, hs, one.id, "analyst");
+  hs = await api.hostState(code, pin);
+  assert.ok(!hs.players.find(p => p.id === one.id).card.contact, "an analyst holds no contact");
+  await B2B.driver.setJob(ctx, hs, one.id, "networker");
+  hs = await api.hostState(code, pin);
+  assert.strictEqual(JSON.stringify(hs.players.find(p => p.id === one.id).card.contact), knew, "back as a networker, the same contact");
+  // the new job is enforced by the referee at once
+  await B2B.driver.setJob(ctx, hs, one.id, "analyst");
+  if ((await api.public(code)).game.phase === "open") await refuses(api.move(code, hs.players.find(p => p.id === one.id).token, "cold"), "not_your_job", "an analyst cannot spend");
+  // a team of one: its founder already does every job, so nothing changes
+  const solo = [{ id: "x", name: "X", card: { team: "T", teamNo: 9, org: "Solo", job: "founder", caps: E.capsFor("founder", 1), contact: { giant: ids[0], door: 0 } } }];
+  assert.deepStrictEqual(E.setJob(solo, "x", "analyst", cards, R).players, []);
+  assert.deepStrictEqual(E.setJob(solo, "x", "founder", cards, R).players, []);
   return true;
 }
 

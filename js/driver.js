@@ -110,6 +110,11 @@
     closeRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "close", { reveal_ms: driver.revealMs(ctx, hs) }); },
     // The host hands a team's budget to another member.
     makeFounder: function (ctx, hs, playerId) { return ctx.api.hostApply(ctx.code, ctx.pin, E.makeFounder(hs.players, playerId)); },
+    // The host gives a member another job; the rest of that team is adjusted so it still has one founder.
+    setJob: function (ctx, hs, playerId, job) {
+      var patch = E.setJob(hs.players, playerId, job, ctx.cards, hs.game.rules);
+      return patch.players.length ? ctx.api.hostApply(ctx.code, ctx.pin, patch) : Promise.resolve({ changed: false });
+    },
 
     // Call on every host refresh. Does at most one automatic step.
     tick: function (ctx, hs) {

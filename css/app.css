@@ -27,6 +27,8 @@ input { font: inherit; color: inherit; }
 .btn.danger { color: var(--bad); border-color: var(--bad); box-shadow: 3px 3px 0 var(--bad); }
 .btn.block { display: flex; width: 100%; }
 .btn.small { min-height: 36px; padding: 0.35em 0.8em; font-size: 0.9em; box-shadow: 2px 2px 0 var(--ink); }
+.btn.small.jobbtn { min-height: 30px; padding: 0.2em 0.6em; font-size: 0.8em; }
+.btn.small.jobbtn.on { background: var(--ink); color: #fff; opacity: 1; cursor: default; }
 .btn.small.primary { box-shadow: 2px 2px 0 var(--accent); }
 .btn.on { background: var(--brand); color: var(--brand-ink); }
 
@@ -239,6 +241,9 @@ html.deck { font-size: 20.8px; }
 .d-fact .n + .t { margin-top: 0.45rem; }
 .d-fact .t:first-child { margin-top: 0; }
 .d-fact .d-src { margin-top: 0.4rem; }
+.d-goal { display: flex; align-items: baseline; gap: 0.8rem; margin: 0 0 1.1rem; padding: 0.7rem 1.1rem; border: 2.5px solid var(--ink); border-radius: 14px;
+  background: var(--accent-soft); box-shadow: var(--shadow); font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+.d-goal b { flex: none; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.25em 0.8em; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
 .d-tag { display: inline-block; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 999px; padding: 0.2em 0.9em; }
 .d-tag.room { background: var(--accent); color: var(--accent-ink); }
 .d-tag.world { background: var(--brand); color: var(--brand-ink); }

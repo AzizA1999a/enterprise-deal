@@ -67,7 +67,8 @@ window.B2B_CONFIG = {
            title: "The Office (US): a small paper company goes after a county contract",
            src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 21 },
 
-  // "How to play": one narrated film over the rules slide. Leave file empty and nothing shows.
+  // "How to play": one narrated film over the rules slide, kept as a backup: the presenter explains the game
+  // and plays this only if the room looks lost. Leave file empty and the button disappears.
   // A "How to play" button appears on the slide numbered below (press V there too).
   // The film says "three rounds" and "four coins" out loud: if you change rounds or budget above, record it again.
   howto: { slide: 2, file: "art/how/howto.mp4", poster: "art/how/howto.jpg", title: "How to play", note: "Space pauses. Esc closes." },
