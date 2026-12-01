@@ -52,16 +52,23 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
 - **The split.** Two ways, chosen in the lobby (host panel, or the − and + on the game slide): students tap
   their table number and each table becomes a team (the default), or the app splits everyone evenly at random
   and people move to sit together. A late joiner is asked which table they are at.
-- **A round has three steps**, each on a clock (`writeSeconds`, `voteSeconds`, `revealSeconds` in `js/config.js`):
+- **The goal.** The three buyers are one company's buying group (`company` in `data/cards.json`). The table
+  whose pitch wins a round gets that buyer's yes. The table with the most yeses signs the company.
+- **A round has four steps.** The first three run on a clock (`writeSeconds`, `defendSeconds`, `voteSeconds`
+  in `js/config.js`); the fourth waits for the host:
   1. *Write.* The buyer and their worry are on the screen. Any member of a table can type the pitch (up to
      140 characters), pick a label and press Save; the last save is the table's pitch. A phone that holds a
      typed pitch with a label saves it by itself in the last seconds.
-  2. *Vote.* Every pitch is shown without a table name or label. Each player has one vote, cannot vote for
-     their own table, and can change the vote until the clock ends.
-  3. *Result.* The winning pitch, every pitch's votes, and the table of teams so far.
+  2. *Defend.* Every pitch goes on the screen with its table. Each table gets `defendSeconds` to say out loud
+     why its pitch should win; the screen shows whose turn it is. The order starts one table later each round.
+     "Next table now" moves on when a table finishes early.
+  3. *Vote.* Each player has one vote, cannot vote for their own table, and can change the vote until the
+     clock ends.
+  4. *Result.* Who got the buyer's yes, the contract with its signatures so far, and a question to discuss
+     (`ask` on each buyer in `data/cards.json`). It stays until the host presses Next buyer.
 - **The host can hide a pitch** from the host panel while tables write or vote; it leaves the screen and the vote.
-- **The score** is the number of votes a table's pitches drew over the three rounds. Tables level on votes are
-  ordered by rounds won.
+- **The score** is the number of yeses (rounds won). Tables level on yeses are ordered by their votes over
+  the three rounds.
 - **After the last vote** the game is over and the next slides show the room's results: which labels drew the
   votes, the pitch that won each buyer, and the table of teams.
 
@@ -112,8 +119,10 @@ restart" instead of showing nothing. Reload the host panel and press **Reset gam
 - The referee (this browser in offline mode, the database in the live game) stores each table's pitch and
   each player's vote, and refuses a pitch outside writing time, a vote outside voting time, a vote for one's
   own table, and a vote for a hidden pitch.
-- While tables write, no pitch is sent to another table or to the projector. While the class votes, pitches
-  are sent without table names, labels or counts. Votes are counted only when the vote closes.
+- While tables write, no pitch is sent to another table or to the projector. From the defend step on, pitches
+  are sent with their table but without labels or counts. Votes are counted only when the vote closes.
+- Who is speaking in the defend step is worked out from the clock (one slot per table), so nothing is stored
+  per speaker.
 - The score is worked out from the pitches and votes; nothing else is stored.
 
 ## Checking it works
@@ -136,5 +145,5 @@ probably hung: stop it and run it again.
 
 `supabase/schema.sql`, then `002_face_to_face.sql`, `003_rivals.sql`, `004_tokens.sql`, `005_rounds.sql` and
 `006_campaign.sql`, `007_retire_old_pages.sql`, `008_teams.sql` and `009_tables.sql` in `supabase/` is the full database: private tables plus the `sim_*` functions that phones call.
-Then `010_pitch.sql`. The game uses the functions in `010_pitch.sql` (`sim_pitch_*`), plus joining, table picking and team storage from the earlier files (`sim_create_game`, `sim_join`, `sim_team_pick`, `sim_team_apply`), which is why those files are kept.
+Then `010_pitch.sql`, `011_retire_team_pages.sql` and `012_sign_the_company.sql`. The game uses the `sim_pitch_*` functions of 010 and 012, plus joining, table picking and team storage from the earlier files (`sim_create_game`, `sim_join`, `sim_team_pick`, `sim_team_apply`), which is why those files are kept.
 Phones can never read a table directly, so nobody sees another table's pitch early or who voted for what.

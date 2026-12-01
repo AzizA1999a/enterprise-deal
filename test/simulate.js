@@ -83,13 +83,28 @@ async function refereeRules() {
   assert.ok(!JSON.stringify(await api.state(code, fay.token)).includes("vouch for us"), "another team's pitch is not on a phone while teams write");
   await refuses(api.vote(code, fay.token, "x"), "not_voting", "no vote while teams write");
 
-  // round 1: voting
+  // round 1: each table defends its pitch out loud
   await advance(ctx, cfg.writeSeconds * 1000 + 1);
+  pub = await api.public(code);
+  assert.deepStrictEqual([pub.game.phase, pub.game.slot_ms, pub.game.total_ms], ["defend", cfg.defendSeconds * 1000, 2 * cfg.defendSeconds * 1000], "every table with a pitch gets one slot");
+  assert.deepStrictEqual(pub.ballot.map(b => b.team_no), [1, 2], "tables speak in table order in round 1");
+  assert.deepStrictEqual(Object.keys(pub.ballot[0]).sort(), ["id", "team_name", "team_no", "text"], "the pitch is shown with its table, but not its label");
+  await refuses(api.write(code, fay.token, "Too late", "trust"), "not_open", "no pitch once writing is over");
+  await refuses(api.vote(code, fay.token, pub.ballot[0].id), "not_voting", "no vote while tables speak");
+  assert.strictEqual(E.speakerIndex(pub.game, 2, Date.now()), 0, "the first table speaks first");
+  fakeNow += 4000;
+  await B2B.driver.nextSpeaker(ctx);                                  // the first table has finished early
+  pub = await api.public(code);
+  assert.strictEqual(E.speakerIndex(pub.game, 2, Date.now()), 1, "Next table now moves on at once");
+  assert.strictEqual(Math.round((pub.game.ends_at - Date.now()) / 1000), cfg.defendSeconds, "and the next table gets its full time");
+  assert.strictEqual((await api.host(code, pin, "extend", { ms: 30000 })).changed, false, "no extra time while tables speak");
+  // round 1: voting
+  await advance(ctx, cfg.defendSeconds * 1000 + 1);
   assert.strictEqual((await api.public(code)).game.phase, "vote");
   await refuses(api.write(code, fay.token, "Too late", "trust"), "not_open", "no pitch once the vote is open");
   let st = await api.state(code, ann.token);
   assert.strictEqual(st.ballot.length, 2);
-  assert.deepStrictEqual(Object.keys(st.ballot[0]).sort(), ["id", "own", "text"], "a ballot line carries no team and no label");
+  assert.deepStrictEqual(Object.keys(st.ballot[0]).sort(), ["id", "own", "team_name", "team_no", "text"], "a ballot line carries the table but no label");
   const mine = st.ballot.find(b => b.own), theirs = st.ballot.find(b => !b.own);
   assert.ok(mine && mine.text.startsWith("Ben's better") && theirs.text.startsWith("Start with one team"));
   await refuses(api.vote(code, ann.token, mine.id), "own_pitch", "nobody votes for their own team");
@@ -103,7 +118,7 @@ async function refereeRules() {
   await api.vote(code, gus.token, mine.id);
   pub = await api.public(code);
   assert.strictEqual(pub.cast, 5, "one vote per player, however often they tap");
-  assert.deepStrictEqual(pub.ballot.map(b => Object.keys(b).sort().join()), ["id,text", "id,text"], "the projector shows the pitches without teams, labels or counts");
+  assert.deepStrictEqual(pub.ballot.map(b => Object.keys(b).sort().join()), ["id,team_name,team_no,text", "id,team_name,team_no,text"], "the projector shows the pitches without labels or counts");
   assert.ok(!pub.results.length, "no counts before the vote closes");
   // the host takes a pitch off the screen
   await B2B.driver.hide(ctx, mine.id, true);
@@ -116,9 +131,12 @@ async function refereeRules() {
   // round 1: result
   await advance(ctx, cfg.voteSeconds * 1000 + 1);
   pub = await api.public(code);
-  assert.strictEqual(pub.game.phase, "reveal");
-  assert.deepStrictEqual(pub.results.map(r => [r.team_no, r.votes, r.win, r.tag]), [[2, 3, true, "step"], [1, 2, false, "trust"]], "votes are counted and the best pitch wins the round");
-  assert.deepStrictEqual(pub.standings.map(s => [s.no, s.votes, s.place]), [[2, 3, 1], [1, 2, 2], [3, 0, 3]]);
+  assert.deepStrictEqual([pub.game.phase, pub.game.ends_at], ["reveal", null], "the result has no clock: it waits for the host");
+  assert.deepStrictEqual(pub.results.map(r => [r.team_no, r.votes, r.win, r.tag]), [[2, 3, true, "step"], [1, 2, false, "trust"]], "votes are counted and the best pitch gets the buyer's yes");
+  assert.deepStrictEqual(pub.standings.map(s => [s.no, s.wins, s.votes, s.place]), [[2, 1, 3, 1], [1, 0, 2, 2], [3, 0, 0, 3]]);
+  assert.deepStrictEqual(pub.signed.map(x => [x.round, x.team_no]), [[1, 2]], "the contract shows who has this buyer's yes");
+  await advance(ctx, 10 * 60 * 1000);
+  assert.strictEqual((await api.public(code)).game.phase, "reveal", "however long the room talks, nothing moves until the host presses Next buyer");
   st = await api.state(code, cy.token);
   assert.ok(st.results.find(r => r.own).team_no === 1 && st.standings.length === 3, "a phone sees the result and the table");
   await refuses(api.vote(code, eli.token, mine.id), "not_voting", "no vote after it closes");
@@ -132,19 +150,21 @@ async function refereeRules() {
   st = await api.state(code, ann.token);
   assert.strictEqual(st.ballot.length, 1);
   await api.vote(code, ann.token, st.ballot[0].id);
-  await B2B.driver.closeRound(ctx, await api.hostState(code, pin));
+  await B2B.driver.closeRound(ctx);
+  assert.deepStrictEqual((await api.public(code)).signed.map(x => [x.round, x.team_no]), [[1, 2], [2, 3]]);
   for (let r = 3; r <= R.rounds; r++) {
-    await advance(ctx, cfg.revealSeconds * 1000 + 1);
+    await B2B.driver.openRound(ctx, await api.hostState(code, pin));
     assert.deepStrictEqual([(await api.public(code)).game.phase, (await api.public(code)).game.round], ["open", r]);
     assert.strictEqual((await api.public(code)).full, null, "the full data is not public before the end");
     await advance(ctx, cfg.writeSeconds * 1000 + 1);
+    assert.strictEqual((await api.public(code)).game.phase, "vote", "with no pitch to defend, the vote opens at once");
     await advance(ctx, cfg.voteSeconds * 1000 + 1);
   }
   pub = await api.public(code);
   assert.strictEqual(pub.game.phase, "locked", "the last vote ends the game");
   assert.ok(pub.full && pub.full.pitches.length === 3 && pub.full.votes.length === 6);
   const stats = B2B.stats.compute(pub.full, cards);
-  assert.deepStrictEqual(stats.standings.map(s => [s.no, s.votes, s.wins]), [[2, 3, 1], [1, 2, 0], [3, 1, 1]]);
+  assert.deepStrictEqual(stats.standings.map(s => [s.no, s.wins, s.votes, s.place]), [[2, 1, 3, 1], [3, 1, 1, 2], [1, 0, 2, 3]], "yeses come first, votes break a tie");
   assert.deepStrictEqual(stats.tags.filter(t => t.pitches).map(t => [t.key, t.pitches, t.votes]), [["trust", 1, 2], ["proof", 1, 1], ["step", 1, 3]]);
   assert.strictEqual(stats.counts.votes, 6);
   assert.ok(B2B.exporter.pitchesCsv(pub.full, cards).split("\r\n").length === 5 && B2B.exporter.votesCsv(pub.full, cards).split("\r\n").length === 8);
@@ -168,6 +188,7 @@ async function playGame(nPlayers, nTeams, quiet, split) {
   for (let i = 0; i < 4000; i++) {
     hs = await B2B.hostRound(ctx, true);
     if (hs.game.phase === "locked") break;
+    if (hs.game.phase === "reveal") { assert.strictEqual(hs.game.ends_at, null); await B2B.driver.openRound(ctx, hs); }   // the host ends each discussion
     fakeNow += 1500;
   }
   hs = await api.hostState(code, pin);
@@ -188,6 +209,8 @@ async function playGame(nPlayers, nTeams, quiet, split) {
   }
   const pub = await api.public(code), stats = B2B.stats.compute(pub.full, cards);
   assert.strictEqual(stats.standings.reduce((a, s) => a + s.votes, 0), hs.votes.length, "every vote is in the final table");
+  assert.ok(stats.standings.reduce((a, s) => a + s.wins, 0) >= R.rounds && pub.signed.length >= R.rounds, "every buyer said yes to at least one table");
+  assert.ok(stats.standings.every((s, i, a) => !i || a[i - 1].wins > s.wins || (a[i - 1].wins === s.wins && a[i - 1].votes >= s.votes)), "the table is ordered by yeses, then votes");
   assert.strictEqual(stats.tags.reduce((a, t) => a + t.votes, 0), hs.votes.length, "every vote is counted under a label");
   assert.strictEqual(stats.rounds.length, R.rounds);
   if (!quiet) console.log(JSON.stringify({ teams: T.length, sizes: T.map(t => hs.players.filter(p => p.card.team === t.id).length), votes: hs.votes.length,

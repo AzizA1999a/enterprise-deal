@@ -1,8 +1,9 @@
 /* The player's phone. The class is split into teams (tables); each team is one start-up.
-   Each round has three steps, and a phone shows the one that is on:
+   Each round has four steps, and a phone shows the one that is on:
      write   the buyer and their worry; the team writes one sentence and picks its label (any member can save it)
-     vote    every pitch of the round, without team names; the player votes for the best one that is not their own
-     result  the winning pitch, how the team did, and the table of teams */
+     defend  each table in turn reads its pitch out loud and says why it should win
+     vote    every pitch of the round; the player votes for the best one that is not their own table's
+     result  who got this buyer's yes, how the team did, and the table of teams; it stays until the host moves on */
 (function () {
   "use strict";
   var B2B = window.B2B, ui = B2B.ui, E = B2B.engine, api = B2B.api, cfg = window.B2B_CONFIG, store = B2B.store;
@@ -40,7 +41,7 @@
   function standingsTable(st) {
     if (!st.standings.length) return "";
     return '<div class="card stack"><div class="label">' + (st.game.phase === "locked" ? "The final table" : "The tables so far") + '</div><table class="breakdown">' + st.standings.map(function (s) {
-      return "<tr" + (s.no === st.team.no ? ' class="me"' : "") + "><td>" + s.place + ". Table " + s.no + ' <span class="muted">' + esc(s.name) + "</span></td><td>" + plural(s.votes, "vote") + "</td></tr>";
+      return "<tr" + (s.no === st.team.no ? ' class="me"' : "") + "><td>" + s.place + ". Table " + s.no + ' <span class="muted">' + esc(s.name) + "</span></td><td>" + s.wins + " yes · " + plural(s.votes, "vote") + "</td></tr>";
     }).join("") + "</table></div>";
   }
 
@@ -72,7 +73,20 @@
     return html;
   }
 
-  // ---------- step 2: vote ----------
+  // ---------- step 2: defend it out loud ----------
+  function defending(st) {
+    var list = st.ballot, mine = list.filter(function (b) { return b.own; })[0];
+    var html = buyerCard(st, true) + '<div class="label" style="margin:14px 0 8px">Each table defends its pitch out loud · listen as the buyer</div>';
+    if (!list.length) return html + '<div class="card note"><p>No table has a pitch this round.</p></div>';
+    html += '<div data-speakers="' + list.length + '">' + list.map(function (b, i) {
+      return '<div class="card spk' + (b.own ? " own" : "") + '" data-speaker="' + i + '"><div class="row"><div class="label">Table ' + b.team_no + " · " + esc(b.team_name) + (b.own ? " · your table" : "") +
+        '</div><div class="slot num" data-slot></div></div><p>“' + esc(b.text) + "”</p>" +
+        (b.own ? '<p class="cue">Your table is up. One of you reads it out loud and says why it wins.</p>' : "") + "</div>";
+    }).join("") + "</div>";
+    return html + (mine ? "" : '<p class="muted" style="text-align:center;margin-top:10px">Your table has no pitch this round, so it does not speak.</p>');
+  }
+
+  // ---------- step 3: vote ----------
   function voting(st) {
     var others = st.ballot.filter(function (b) { return !b.own; });
     var html = buyerCard(st, true) + '<div class="label" style="margin:14px 0 8px">You are the buyer now · which pitch wins you over?</div>';
@@ -80,26 +94,29 @@
     html += st.ballot.map(function (b) {
       var on = st.voted === b.id;
       return '<button class="option tall ballot' + (on ? " on" : "") + '" data-act="vote" data-id="' + esc(b.id) + '"' + (b.own || S.busy ? " disabled" : "") + '><span class="box">' + (on ? "✓" : "") +
-        '</span><span style="flex:1">“' + esc(b.text) + "”" + (b.own ? '<br><span class="chip grey">your own table</span>' : "") + "</span></button>";
+        '</span><span style="flex:1"><span class="label">Table ' + b.team_no + (b.own ? " · your own table" : "") + "</span><br>“" + esc(b.text) + "”</span></button>";
     }).join("");
     if (others.length) html += '<p class="muted" style="text-align:center;margin-top:12px">' + (st.voted ? "Voted. You can change it until the clock runs out." : "Tap one. You cannot vote for your own table.") + "</p>";
     return html;
   }
 
-  // ---------- step 3: the result of the round, and the end ----------
+  // ---------- step 4: the result of the round, and the end ----------
   function result(st) {
     var g = st.game, final = g.phase === "locked", rows = st.results, mine = rows.filter(function (r) { return r.own; })[0], top = rows.filter(function (r) { return r.win; });
-    var me = st.standings.filter(function (s) { return s.no === st.team.no; })[0], html = "";
+    var me = st.standings.filter(function (s) { return s.no === st.team.no; })[0], lead = st.standings.filter(function (s) { return s.place === 1; }), b = buyer(g.round), html = "";
+    var company = S.cards.company || "the company";
     if (final && me) {
       html += '<div class="card stack" style="text-align:center"><div class="label">Final result · table ' + st.team.no + '</div><div class="bigname">' +
-        (me.place === 1 ? "Your table won." : "Your table finished " + me.place + ["", "st", "nd", "rd"][me.place > 3 ? 0 : me.place] + (me.place > 3 ? "th" : "") + ".") +
-        '</div><div class="points num">' + me.votes + '</div><div class="label">votes from the other tables</div></div>';
+        (me.place === 1 ? (lead.length > 1 ? "Your table shares the contract with " + esc(company) + "." : "Your table signed " + esc(company) + ".")
+                        : "Table " + lead.map(function (s) { return s.no; }).join(" and ") + " signed " + esc(company) + ".") +
+        '</div><div class="points num">' + me.wins + '</div><div class="label">of ' + g.rounds + " buyers said yes to your table · " + plural(me.votes, "vote") + "</div></div>";
     }
-    html += '<div class="card stack"><div class="label">' + (final ? "The last buyer" : "Round " + g.round + " of " + g.rounds) + " · " + esc(buyer(g.round).who) + "</div>" +
+    html += '<div class="card stack"><div class="label">' + (final ? "The last buyer" : "Buyer " + g.round + " of " + g.rounds) + " · " + esc(b.who) + "</div>" +
       (top.length ? top.map(function (r) {
-        return '<div class="winner"><div class="label">' + (r.own ? "Your table won this round" : "Winning pitch · table " + r.team_no) + " · " + plural(r.votes, "vote") + " · " + esc(tag(r.tag).title) + "</div><p>“" + esc(r.text) + "”</p></div>";
-      }).join("") : "<p>Nobody voted this round.</p>") +
+        return '<div class="winner"><div class="label">' + (r.own ? esc(b.who) + " says yes to your table" : esc(b.who) + " says yes to table " + r.team_no) + " · " + plural(r.votes, "vote") + " · " + esc(tag(r.tag).title) + "</div><p>“" + esc(r.text) + "”</p></div>";
+      }).join("") : "<p>Nobody voted, so this buyer said yes to nobody.</p>") +
       (mine ? (mine.win ? "" : "<p>Your table's pitch got <b>" + plural(mine.votes, "vote") + "</b>.</p>") : st.pitch && st.pitch.hidden ? '<p class="muted">Your table\'s pitch was taken off the screen by the host.</p>' : '<p class="muted">Your table did not pitch this round.</p>') + "</div>";
+    if (!final && b.ask) html += '<div class="card note"><div class="label">Talk about it</div><p><b>' + esc(b.ask) + '</b></p><p class="muted">The next buyer appears when the presenter moves on.</p></div>';
     html += standingsTable(st);
     if (final) html += '<div class="card note" style="text-align:center"><div class="bigname">Eyes on the big screen.</div><p>Which kind of pitch won this room over?</p></div>';
     return html;
@@ -148,8 +165,9 @@
     var sub = "Table " + st.team.no;
     if (g.phase === "briefing") return header(sub, st.team.name, "First buyer in") + briefing(st);
     if (g.phase === "open") return header(sub, st.team.name, "Time to write") + writing(st);
+    if (g.phase === "defend") return header(sub, st.team.name, "Voting opens in") + defending(st);
     if (g.phase === "vote") return header(sub, st.team.name, "Time to vote") + voting(st);
-    if (g.phase === "reveal") return header(sub, st.team.name, g.ends_at ? "Next buyer in" : "") + result(st);
+    if (g.phase === "reveal") return header(sub, st.team.name, "") + result(st);
     return header(sub, st.team.name, "") + result(st);
   }
 
@@ -264,7 +282,7 @@
           if (before !== st.game.phase + st.game.round) {
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
             window.scrollTo(0, 0);
-            if (before && navigator.vibrate && (st.game.phase === "open" || st.game.phase === "vote")) navigator.vibrate(120);
+            if (before && navigator.vibrate && (st.game.phase === "open" || st.game.phase === "defend" || st.game.phase === "vote")) navigator.vibrate(120);
             render(true);
           }
         }

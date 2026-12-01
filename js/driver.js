@@ -1,6 +1,6 @@
 /* Runs on the host laptop only.
    driver: the automatic steps (split the class into teams, late joiners, and each round on the clock:
-           write -> vote -> result -> next round).
+           write -> defend out loud -> vote -> result). The result waits for the host, so the room can discuss.
    bots:   simulated players for demo mode. They use the same calls as phones.
    speed:  a test speed (2x to 16x) for rehearsing alone. It only ever applies to a
            game that has simulated players in it; a real class runs at normal speed.
@@ -92,7 +92,9 @@
     busy: false,
     writeMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.writeSeconds * 1000); },
     voteMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.voteSeconds * 1000); },
-    revealMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.revealSeconds * 1000); },
+    slotMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, (ctx.cfg.defendSeconds || 0) * 1000); },
+    // How many teams will speak this round: those with a pitch that is not hidden.
+    speakers: function (hs) { return hs.pitches.filter(function (p) { return p.round === hs.game.round && !p.hidden; }).length; },
 
     // The host pressed Start: form the teams (by table, or at random), then begin the briefing.
     start: function (ctx, hs) {
@@ -109,10 +111,19 @@
     },
     // The next buyer appears and the teams write.
     openRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "open", { ms: driver.writeMs(ctx, hs) }); },
-    // Writing is over: everyone votes.
+    // Writing is over: each team defends its pitch out loud, one after the other. (With no pitches, or with
+    // defendSeconds set to 0, the vote opens at once.)
+    openDefend: function (ctx, hs) {
+      var n = driver.speakers(hs), slot = driver.slotMs(ctx, hs);
+      if (!n || !(slot > 0)) return driver.openVote(ctx, hs);
+      return ctx.api.host(ctx.code, ctx.pin, "defend", { ms: n * slot, slot_ms: slot });
+    },
+    // The team that is speaking has finished: the next one starts now.
+    nextSpeaker: function (ctx) { return ctx.api.host(ctx.code, ctx.pin, "skip"); },
+    // Everyone votes.
     openVote: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "vote", { ms: driver.voteMs(ctx, hs) }); },
-    // Voting is over: the result (or, after the last round, the end of the game).
-    closeRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "close", { reveal_ms: driver.revealMs(ctx, hs) }); },
+    // Voting is over: the result stays on the screen until the host opens the next round (after the last round, the game is over).
+    closeRound: function (ctx) { return ctx.api.host(ctx.code, ctx.pin, "close", { reveal_ms: 0 }); },
     // The host takes a pitch off the screen and out of the vote, or puts it back.
     hide: function (ctx, pitchId, hidden) { return ctx.api.host(ctx.code, ctx.pin, "hide", { id: pitchId, hidden: !!hidden }); },
 
@@ -128,6 +139,8 @@
       } else if (g.phase === "briefing" && hs.now >= g.briefing_ends_at) {
         step = function () { return driver.openRound(ctx, hs); };
       } else if (g.phase === "open" && hs.now >= g.ends_at) {
+        step = function () { return driver.openDefend(ctx, hs); };
+      } else if (g.phase === "defend" && hs.now >= g.ends_at) {
         step = function () { return driver.openVote(ctx, hs); };
       } else if (g.phase === "vote" && hs.now >= g.ends_at) {
         step = function () { return driver.closeRound(ctx, hs); };

@@ -25,7 +25,7 @@
     left: function (game) {
       if (!game) return null;
       if (game.phase === "briefing") return Math.max(0, game.briefing_ends_at - ui.now());
-      if (game.phase === "open" || game.phase === "vote") return Math.max(0, game.ends_at - ui.now());
+      if (game.phase === "open" || game.phase === "defend" || game.phase === "vote") return Math.max(0, game.ends_at - ui.now());
       if (game.phase === "reveal" && game.ends_at) return Math.max(0, game.ends_at - ui.now());   // until the next round starts by itself
       return null;
     },
@@ -58,9 +58,22 @@
     tickClocks: function (getGame) {
       setInterval(function () {
         var game = getGame(), left = ui.left(game);
+        // While tables defend their pitches: mark the one speaking now, and show the time left in its slot.
+        document.querySelectorAll("[data-speakers]").forEach(function (box) {
+          var n = Number(box.getAttribute("data-speakers")) || 0, i = B2B.engine.speakerIndex(game, n, ui.now());
+          box.querySelectorAll("[data-speaker]").forEach(function (el) {
+            var k = Number(el.getAttribute("data-speaker"));
+            el.classList.toggle("now", k === i); el.classList.toggle("done", k < i);
+          });
+        });
+        document.querySelectorAll("[data-slot]").forEach(function (el) {
+          var slot = game && game.slot_ms, l = left == null || !slot ? null : left - (Math.ceil(left / slot) - 1) * slot;
+          el.textContent = l == null ? "" : ui.mmss(l);
+          el.classList.toggle("low", l != null && l <= 5000);
+        });
         document.querySelectorAll("[data-clock]").forEach(function (el) {
           el.textContent = left == null ? "" : ui.mmss(left);
-          el.classList.toggle("low", !!game && (game.phase === "open" || game.phase === "vote") && left <= 15000);
+          el.classList.toggle("low", !!game && (game.phase === "open" || game.phase === "vote") && left <= 10000);
         });
       }, 250);
     },

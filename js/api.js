@@ -3,9 +3,10 @@
      B2B.remoteApi  Supabase database functions (the live class game)
    Every call returns a Promise. Failures reject with an Error whose .code is a short keyword.
 
-   The game: lobby -> briefing -> round 1: write ("open") -> vote -> reveal -> round 2 ... -> last vote -> locked.
+   The game: lobby -> briefing -> round 1: write ("open") -> defend -> vote -> reveal -> round 2 ... -> last vote -> locked.
    The class is split into teams; each team is one start-up. In a round every team writes one pitch for the
-   buyer on the screen and labels it; then every player votes for the best pitch of another team.
+   buyer on the screen and labels it; each team defends its pitch out loud; then every player votes for the
+   best pitch of another team. The result stays on the screen until the host opens the next round.
    The referee (this file offline, the database online) stores the pitches and the votes and counts them. */
 (function (root) {
   "use strict";
@@ -45,7 +46,7 @@
   function teamOf(g, p) { return p && p.card ? byId(g.teams, p.card.team) : null; }
   function membersOf(g, teamId) { return g.players.filter(function (p) { return p.card && p.card.team === teamId; }); }
   // Seconds into the current step (writing or voting); null outside one.
-  function clock(g, now) { return g.phase === "open" || g.phase === "vote" ? Math.max(0, Math.round(((g.total_ms || 0) - Math.max(0, g.ends_at - now)) / 1000)) : null; }
+  function clock(g, now) { return g.phase === "open" || g.phase === "defend" || g.phase === "vote" ? Math.max(0, Math.round(((g.total_ms || 0) - Math.max(0, g.ends_at - now)) / 1000)) : null; }
   function log(g, type, actor, data) {
     var now = Date.now();
     g.events.push({ at: now, round: g.round || 0, t: clock(g, now), type: type, actor: actor || null, data: data || null });
@@ -55,7 +56,7 @@
     var tables = {};
     g.players.forEach(function (p) { if (p.pick != null) tables[p.pick] = (tables[p.pick] || 0) + 1; });
     return { code: g.code, phase: g.phase, round: g.round || 0, rounds: g.rules ? g.rules.rounds : 0, rules: g.rules,
-             briefing_ends_at: g.briefing_ends_at, ends_at: g.ends_at, total_ms: g.total_ms, view: g.view, setup: g.setup || null, tables: tables };
+             briefing_ends_at: g.briefing_ends_at, ends_at: g.ends_at, total_ms: g.total_ms, slot_ms: g.slot_ms || null, view: g.view, setup: g.setup || null, tables: tables };
   }
   function playerRow(p, withToken) {
     var r = { id: p.id, name: p.name, role: p.role, card: p.card, pub: p.pub, pick: p.pick == null ? null : p.pick, is_bot: p.is_bot, joined_at: p.joined_at };
@@ -80,10 +81,22 @@
       return { no: s.no, name: s.name, votes: s.votes, wins: s.wins, place: s.place, byRound: s.byRound };
     });
   }
-  // The pitches of this round as voters see them: no team, no label, in an order that says nothing.
+  // The pitches of this round in speaking order, with the team on each but not the label.
+  // Shown while teams defend them out loud, and while the class votes.
   function ballot(g) {
-    return g.pitches.filter(function (p) { return p.round === g.round && !p.hidden; })
-      .sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    var teams = {};
+    g.teams.forEach(function (t) { teams[t.id] = t; });
+    return B2B.engine.speakers(g.pitches.filter(function (p) { return p.round === g.round && !p.hidden && teams[p.team_id]; }).map(function (p) {
+      return { id: p.id, team_id: p.team_id, team_no: teams[p.team_id].no, team_name: teams[p.team_id].name, text: p.text };
+    }), g.round);
+  }
+  function listed(g) { return g.phase === "defend" || g.phase === "vote"; }
+  // The yeses so far: for every counted round, the team (or teams, on a tie) whose pitch won that buyer.
+  function signed(g) {
+    var out = [];
+    for (var r = 1; r <= B2B.engine.closedRounds(g); r++) results(g, r).filter(function (x) { return x.win; }).sort(function (a, b) { return a.team_no - b.team_no; })
+        .forEach(function (x) { out.push({ round: r, team_no: x.team_no, team_name: x.team_name }); });
+    return out;
   }
   function counted(g) { return g.phase === "reveal" || g.phase === "locked"; }
 
@@ -120,7 +133,7 @@
       var g = load(code);
       if (!g) return null;
       var out = { now: Date.now(), game: gameView(g), n_players: g.players.length, me: null, team: null, mates: [],
-                  teams: g.teams.map(function (t) { return { no: t.no, name: t.name }; }), pitch: null, wrote: 0, ballot: [], voted: null, results: [], standings: [] };
+                  teams: g.teams.map(function (t) { return { no: t.no, name: t.name }; }), pitch: null, wrote: 0, ballot: [], voted: null, results: [], standings: [], signed: signed(g) };
       var me = byToken(g, token);
       if (!me) return out;
       out.me = playerRow(me);
@@ -132,8 +145,8 @@
       out.wrote = now.length;
       var mine = now.filter(function (p) { return p.team_id === team.id; })[0];
       if (mine) { var by = byId(g.players, mine.by); out.pitch = { text: mine.text, tag: mine.tag, by_name: by ? by.name : "", hidden: !!mine.hidden }; }
-      if (g.phase === "vote") {
-        out.ballot = ballot(g).map(function (p) { return { id: p.id, text: p.text, own: p.team_id === team.id }; });
+      if (listed(g)) {
+        out.ballot = ballot(g).map(function (p) { return { id: p.id, team_no: p.team_no, team_name: p.team_name, text: p.text, own: p.team_id === team.id }; });
         var v = g.votes.filter(function (x) { return x.round === g.round && x.player_id === me.id; })[0];
         out.voted = v ? v.pitch_id : null;
       }
@@ -153,9 +166,9 @@
         teams: g.teams.map(function (t) { return { id: t.id, no: t.no, name: t.name, size: membersOf(g, t.id).length }; }),
         wrote: now.length,
         cast: g.votes.filter(function (v) { return v.round === g.round; }).length,
-        ballot: g.phase === "vote" ? ballot(g).map(function (p) { return { id: p.id, text: p.text }; }) : [],
+        ballot: listed(g) ? ballot(g).map(function (p) { return { id: p.id, team_no: p.team_no, team_name: p.team_name, text: p.text }; }) : [],
         results: counted(g) ? results(g, g.round) : [],
-        standings: standings(g),
+        standings: standings(g), signed: signed(g),
         full: g.phase === "locked" ? { players: g.players.map(function (p) { return playerRow(p); }), teams: g.teams.map(teamRow), pitches: g.pitches.map(pitchRow),
                                        votes: g.votes.map(voteRow), rules: g.rules } : null
       };
@@ -231,10 +244,18 @@
         // the next buyer appears and the teams write
         if (!(arg.ms > 0)) throw fail("bad_arg");
         g.phase = "open"; g.round += 1; g.total_ms = arg.ms; g.ends_at = now + arg.ms; changed = true;
-      } else if (action === "vote" && g.phase === "open") {
-        // writing is over: the pitches go on the screen and everyone votes
+      } else if (action === "defend" && g.phase === "open") {
+        // writing is over: each team defends its pitch out loud, one slot of slot_ms each
+        if (!(arg.ms > 0) || !(arg.slot_ms > 0)) throw fail("bad_arg");
+        g.phase = "defend"; g.total_ms = arg.ms; g.slot_ms = arg.slot_ms; g.ends_at = now + arg.ms; changed = true;
+      } else if (action === "skip" && g.phase === "defend") {
+        // the team that is speaking has finished early: the next slot starts now
+        var left = Math.max(0, g.ends_at - now), cut = left % g.slot_ms || Math.min(left, g.slot_ms);
+        g.ends_at -= cut; g.total_ms = Math.max(0, g.total_ms - cut); changed = true;
+      } else if (action === "vote" && (g.phase === "open" || g.phase === "defend")) {
+        // the pitches stay on the screen and everyone votes
         if (!(arg.ms > 0)) throw fail("bad_arg");
-        g.phase = "vote"; g.total_ms = arg.ms; g.ends_at = now + arg.ms; changed = true;
+        g.phase = "vote"; g.total_ms = arg.ms; g.slot_ms = null; g.ends_at = now + arg.ms; changed = true;
       } else if (action === "close" && g.phase === "vote") {
         // The last round closes the game; any other round goes to a reveal, with the next round on a timer.
         if (g.round >= rounds) { g.phase = "locked"; g.view = "closed"; g.ends_at = null; }
@@ -257,7 +278,7 @@
       } else if (action === "reset") {
         g.players = []; g.teams = []; g.pitches = []; g.votes = []; g.events = [];
         g.phase = "lobby"; g.round = 0; g.rules = null; g.view = "closed";
-        g.briefing_ends_at = g.ends_at = g.total_ms = null; changed = true;
+        g.briefing_ends_at = g.ends_at = g.total_ms = g.slot_ms = null; changed = true;
       }
       if (changed && action !== "reset") log(g, action, null, action === "start" ? { briefing_ms: arg.briefing_ms } : arg);
       if (changed) save(g);
@@ -355,6 +376,7 @@
       closed: "This game has already finished.",
       not_joined: "You are not in this game yet.",
       not_open: "Writing time is over for this round.",
+      not_defending: "No table is speaking right now.",
       not_voting: "Voting is not open right now.",
       bad_text: "Write your pitch first.",
       bad_tag: "Pick a label for your pitch.",

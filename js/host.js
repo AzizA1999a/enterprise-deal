@@ -64,7 +64,7 @@
   function statusView(hs) {
     var g = hs.game, Pl = hs.players, R = g.rules, T = hs.teams || [];
     var now = hs.pitches.filter(function (p) { return p.round === g.round; }), cast = hs.votes.filter(function (v) { return v.round === g.round; }).length;
-    var names = { lobby: "Lobby", briefing: "Briefing", open: "Round " + g.round + " of " + g.rounds + " · writing", vote: "Round " + g.round + " of " + g.rounds + " · voting", reveal: "Result · round " + g.round, locked: "Game over" };
+    var names = { lobby: "Lobby", briefing: "Briefing", open: "Round " + g.round + " of " + g.rounds + " · writing", defend: "Round " + g.round + " of " + g.rounds + " · defending out loud", vote: "Round " + g.round + " of " + g.rounds + " · voting", reveal: "Result · round " + g.round, locked: "Game over" };
     function btn(act, label, cls, id, disabled) {
       return '<button class="btn ' + (cls || "") + '" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : "") + (disabled ? " disabled" : "") + ">" + label + "</button>";
     }
@@ -80,23 +80,25 @@
         (byTable ? "Number the tables out loud. Nobody has to move." : "Split evenly at random when you press Start. People move to sit together.") + "</span></div></div></div>";
     }
     else if (g.phase === "briefing") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("open", "Show the first buyer now", "primary");
-    else if (g.phase === "open") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("vote", "Open the vote now", "primary");
+    else if (g.phase === "open") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("defend", "Writing is over: defend now", "primary");
+    else if (g.phase === "defend") controls = btn("skip", "Next table now", "primary") + btn("vote", "Open the vote now");
     else if (g.phase === "vote") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("close", "Close the vote now", "primary");
-    else if (g.phase === "reveal") controls = btn("open", "Next buyer now", "primary") + (g.ends_at ? btn("hold", "Hold: wait for me") + btn("extend", "+" + cfg.extendSeconds + " s") : "");
+    else if (g.phase === "reveal") controls = btn("open", "Next buyer", "primary");
     else {
       controls = [["closed", "The final result"], ["quick", "The room in one look"], ["full1", "Dashboard 1: which pitch won"], ["full2", "Dashboard 2: buyer by buyer"]]
         .map(function (v) { return btn("view", v[1], g.view === v[0] ? "on" : "", v[0]); }).join("");
     }
     var hint = g.phase === "lobby" ? (E.setupOf(g).split === "pick" ? "Set the number of tables before people join. Each student taps their table number; anyone who has not is put at the smallest table when you press Start." : "Choose the number of teams, then press Start when everyone has joined. Late joiners are added to the smallest team.") + (Pl.length < 2 ? " At least 2 players are needed." : "") :
       g.phase === "briefing" ? "The projector shows who is at which table and the three rules. The first buyer appears by itself at zero." :
-      g.phase === "open" ? "Tables are writing. The vote opens by itself at zero; add time if they need it. Read the pitches below as they come in: you can hide one before it reaches the screen." :
-      g.phase === "vote" ? "Every pitch is on the projector without a table name. The vote closes by itself at zero." :
-      g.phase === "reveal" ? (g.ends_at ? "The projector shows the winning pitch. Read it out. The next buyer appears by itself at zero; press Hold if you need longer." : "On hold. Press the button when you are ready for the next buyer.") :
+      g.phase === "open" ? "Tables are writing. At zero the tables start defending their pitches out loud; add time if they need it. Read the pitches below as they come in: you can hide one before it reaches the screen." :
+      g.phase === "defend" ? "Each table in turn has " + cfg.defendSeconds + " seconds to read its pitch out loud and say why it wins. The projector shows whose turn it is. Next table now moves on early; the vote opens by itself after the last table." :
+      g.phase === "vote" ? "Every pitch is on the projector. The vote closes by itself at zero." :
+      g.phase === "reveal" ? "The projector shows who got this buyer's yes, and a question for the room. Discuss it for as long as you like, then press Next buyer." :
       "These buttons set the stand-alone projector screen. The slides show results on their own.";
     return '<div class="row"><div><div class="label">Phase</div><div class="phase">' + names[g.phase] + '</div></div><div style="text-align:right"><div class="label">Clock</div><div class="phase num" data-clock></div></div></div>' +
       '<div class="chips"><span class="chip plain num">' + Pl.length + " players</span>" +
       (R ? '<span class="chip plain num">' + T.length + " teams</span>" : "") +
-      (g.phase === "open" || g.phase === "vote" || g.phase === "reveal" ? '<span class="chip plain num">This round: ' + now.length + " of " + T.length + " tables have a pitch</span>" : "") +
+      (g.phase === "open" || g.phase === "defend" || g.phase === "vote" || g.phase === "reveal" ? '<span class="chip plain num">This round: ' + now.length + " of " + T.length + " tables have a pitch</span>" : "") +
       (g.phase === "vote" || g.phase === "reveal" ? '<span class="chip plain num">' + cast + " of " + Pl.filter(function (p) { return p.role; }).length + " have voted</span>" : "") +
       (B2B.speed.of(H.sess.code, Pl) > 1 ? '<span class="chip sim">Test speed ' + B2B.speed.of(H.sess.code, Pl) + "×</span>" : "") + "</div>" +
       (R && g.round ? "<p><b>" + esc(buyer(g.round).who) + ":</b> “" + esc(buyer(g.round).worry) + "”</p>" : "") +
@@ -127,12 +129,12 @@
     T.forEach(function (t) {
       var mates = hs.players.filter(function (p) { return p.card && p.card.team === t.id; }), s = place[t.id] || { votes: 0 };
       html += '<div class="teamrow"><div class="row"><div><span class="deskpill num">' + t.no + "</span> <b>" + esc(t.name) + '</b> <span class="muted">' + mates.map(who).join(" · ") + "</span></div>" +
-        '<div><b class="num">' + (counted ? s.votes + (s.votes === 1 ? " vote" : " votes") : "") + "</b></div></div><table>";
+        '<div><b class="num">' + (counted ? (s.wins || 0) + " yes · " + s.votes + (s.votes === 1 ? " vote" : " votes") : "") + "</b></div></div><table>";
       for (var r = 1; r <= g.round; r++) {
         var p = hs.pitches.filter(function (x) { return x.round === r && x.team_id === t.id; })[0], shown = r < g.round || g.phase === "reveal" || g.phase === "locked";
         html += '<tr><td style="width:11%" class="muted">Round ' + r + "</td><td>" + (p ? (p.hidden ? '<span class="chip bad">hidden</span> ' : "") + "“" + esc(p.text) + '” <span class="chip grey">' + esc(tagName(p.tag)) + "</span>" : '<span class="muted">no pitch' + (r === g.round && g.phase === "open" ? " yet" : "") + "</span>") +
           '</td><td style="width:9%;text-align:right" class="num">' + (p && !p.hidden && shown ? votesFor[p.id] || 0 : "") + '</td><td style="width:9%;text-align:right">' +
-          (p && r === g.round && (g.phase === "open" || g.phase === "vote") ? '<button class="btn small jobbtn" data-act="hide" data-id="' + esc(p.id) + '" data-hidden="' + (p.hidden ? "0" : "1") + '">' + (p.hidden ? "Show" : "Hide") + "</button>" : "") + "</td></tr>";
+          (p && r === g.round && (g.phase === "open" || g.phase === "defend" || g.phase === "vote") ? '<button class="btn small jobbtn" data-act="hide" data-id="' + esc(p.id) + '" data-hidden="' + (p.hidden ? "0" : "1") + '">' + (p.hidden ? "Show" : "Hide") + "</button>" : "") + "</td></tr>";
       }
       html += "</table></div>";
     });
@@ -161,7 +163,7 @@
     if (!el || !H.sess) return;
     var n = B2B.speed.chosen(H.sess.code), on = H.hs && B2B.speed.of(H.sess.code, H.hs.players) > 1;
     el.textContent = n === 1 ? "For rehearsing alone: shorter writing, voting and results, with the simulated players keeping pace."
-      : "At " + n + "×: writing " + ui.tclock(cfg.writeSeconds / n) + ", voting " + ui.tclock(cfg.voteSeconds / n) + ", each result " + ui.tclock(cfg.revealSeconds / n) + ". " +
+      : "At " + n + "×: writing " + ui.tclock(cfg.writeSeconds / n) + ", each table's defence " + ui.tclock(cfg.defendSeconds / n) + ", voting " + ui.tclock(cfg.voteSeconds / n) + ". Results still wait for you. " +
         (on ? "In force for this game." : "Not in force yet: it only applies once simulated players are in the game, so a real class always runs at normal speed.");
   }
 
@@ -210,10 +212,14 @@
       run(B2B.driver.hide(ctx(), id, el.getAttribute("data-hidden") === "1"));
     } else if (a === "open") {
       run(B2B.driver.openRound(ctx(), H.hs));
+    } else if (a === "defend") {
+      run(B2B.driver.openDefend(ctx(), H.hs));
+    } else if (a === "skip") {
+      run(B2B.driver.nextSpeaker(ctx()));
     } else if (a === "vote") {
       run(B2B.driver.openVote(ctx(), H.hs));
     } else if (a === "close") {
-      run(B2B.driver.closeRound(ctx(), H.hs));
+      run(B2B.driver.closeRound(ctx()));
     } else if (a === "hold") {
       run(api.host(H.sess.code, H.sess.pin, "hold"));
     } else if (a === "extend") {

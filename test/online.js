@@ -14,7 +14,7 @@ const B2B = globalThis.B2B, cfg = globalThis.B2B_CONFIG, api = process.env.LOCAL
 const cards = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "cards.json"), "utf8"));
 assert.ok(B2B.hasRemote, "no Supabase connection in js/config.js");
 // a short game: the rules are the same, only the clock is faster
-cfg.briefingSeconds = 4; cfg.writeSeconds = 9; cfg.voteSeconds = 8; cfg.revealSeconds = 3;
+cfg.briefingSeconds = 4; cfg.writeSeconds = 9; cfg.defendSeconds = 2; cfg.voteSeconds = 8;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const refuses = async (job, code, why) => { let err = null; try { await job; } catch (e) { err = e.code; } assert.strictEqual(err, code, why + " (got " + err + ")"); };
 const ME = "human-token-aaaaaaaa";
@@ -69,13 +69,28 @@ const ME = "human-token-aaaaaaaa";
       assert.ok(!st.ballot.length && !st.results.length, "no ballot and no result while teams write");
       assert.ok(pub.wrote >= 1 && !pub.ballot.length && !JSON.stringify(pub).includes("vouch for us") && pub.full === null, "the projector shows only how many teams have written");
     }
-    if (g.phase === "vote" && g.round === 1 && referee === "writing") {
+    if (g.phase === "defend" && g.round === 1 && referee === "writing") {
+      referee = "defending";
+      // --- while tables defend their pitches out loud ---
+      const st = await api.state(code, ME), pub = await api.public(code);
+      assert.ok(pub.game.slot_ms > 0 && pub.game.total_ms === pub.game.slot_ms * hs.teams.length, "every table gets one slot");
+      assert.deepStrictEqual(pub.ballot.map(b => b.team_no), hs.teams.map(t => t.no).sort((a, b) => a - b), "tables speak in table order in round 1");
+      assert.deepStrictEqual(Object.keys(pub.ballot[0]).sort(), ["id", "team_name", "team_no", "text"], "the pitch is shown with its table, but not its label");
+      assert.strictEqual(st.ballot.filter(b => b.own).length, 1, "a phone knows which pitch is its own table's");
+      await refuses(api.write(code, ME, "Too late", "trust"), "not_open", "no pitch once writing is over");
+      await refuses(api.vote(code, ME, pub.ballot[0].id), "not_voting", "no vote while tables speak");
+      const before = (await api.public(code)).game.ends_at;
+      await B2B.driver.nextSpeaker(ctx);
+      assert.ok((await api.public(code)).game.ends_at < before, "Next table now shortens the step");
+      assert.strictEqual((await api.host(code, pin, "extend", { ms: 30000 })).changed, false, "no extra time while tables speak");
+    }
+    if (g.phase === "vote" && g.round === 1 && referee === "defending") {
       referee = "voting";
       // --- while the class votes ---
       await refuses(api.write(code, ME, "Too late", "trust"), "not_open", "no pitch once the vote is open");
       const st = await api.state(code, ME), mine = st.ballot.find(b => b.own), other = st.ballot.find(b => !b.own);
       assert.ok(mine && other && st.ballot.length === hs.teams.length, "the ballot holds every team's pitch");
-      assert.deepStrictEqual(Object.keys(other).sort(), ["id", "own", "text"], "a ballot line carries no team and no label");
+      assert.deepStrictEqual(Object.keys(other).sort(), ["id", "own", "team_name", "team_no", "text"], "a ballot line carries the table but no label");
       await refuses(api.vote(code, ME, mine.id), "own_pitch", "nobody votes for their own team");
       await refuses(api.vote(code, ME, "not-a-pitch"), "no_pitch", "a vote needs a pitch that exists");
       await refuses(api.vote(code, ME, "00000000-0000-4000-8000-000000000000"), "no_pitch", "a vote needs a pitch of this round");
@@ -83,7 +98,7 @@ const ME = "human-token-aaaaaaaa";
       await api.vote(code, ME, other.id);                              // tapping twice is still one vote
       assert.strictEqual((await api.state(code, ME)).voted, other.id);
       const pub = await api.public(code);
-      assert.deepStrictEqual(pub.ballot.map(b => Object.keys(b).sort().join()).filter((v, k, a) => a.indexOf(v) === k), ["id,text"], "the projector shows the pitches without teams, labels or counts");
+      assert.deepStrictEqual(pub.ballot.map(b => Object.keys(b).sort().join()).filter((v, k, a) => a.indexOf(v) === k), ["id,team_name,team_no,text"], "the projector shows the pitches without labels or counts");
       assert.ok(!pub.results.length && pub.cast >= 1, "no counts before the vote closes");
       // the host takes a pitch off the screen and puts it back
       await B2B.driver.hide(ctx, other.id, true);
@@ -101,8 +116,11 @@ const ME = "human-token-aaaaaaaa";
       assert.strictEqual(st.results.filter(r => r.own).length, 1, "a phone knows which result is its own team's");
       assert.strictEqual(pub.standings.reduce((a, s) => a + s.votes, 0), pub.results.reduce((a, r) => a + r.votes, 0), "the table of teams adds up to the votes");
       assert.strictEqual(pub.standings[0].place, 1);
+      assert.strictEqual(pub.game.ends_at, null, "the result waits for the host");
+      assert.deepStrictEqual(pub.signed.filter(x => x.round === 1).map(x => x.team_no), pub.results.filter(r => r.win).map(r => r.team_no).sort((a, b) => a - b), "the contract shows who got the yes (every winner on a tie, in table order)");
       await refuses(api.vote(code, ME, st.results[0].id), "not_voting", "no vote after it closes");
     }
+    if (g.phase === "reveal" && (g.round > 1 || referee === "counted")) { await B2B.driver.openRound(ctx, hs); await sleep(200); continue; }   // the host ends each discussion
     if (!(await B2B.driver.tick(ctx, hs))) await B2B.bots.tick(ctx, hs);
     if (g.phase === "locked") break;
     await sleep(350);
@@ -126,8 +144,9 @@ const ME = "human-token-aaaaaaaa";
   }
   assert.ok(pub.full && pub.full.players.every(p => !("token" in p)) && pub.full.pitches.length === hs.pitches.length && pub.full.votes.length === hs.votes.length && pub.full.teams.length === nTeams, "at the end everything is public, except tokens");
   // the database counts exactly as the page's own rules do
-  const mine = E.standings(T, hs.pitches, hs.votes, R.rounds).map(s => [s.no, s.votes, s.wins, s.place]);
-  assert.deepStrictEqual(pub.standings.map(s => [s.no, s.votes, s.wins, s.place]), mine, "the database's table of teams matches the page's own count");
+  const mine = E.standings(T, hs.pitches, hs.votes, R.rounds).map(s => [s.no, s.wins, s.votes, s.place]);
+  assert.deepStrictEqual(pub.standings.map(s => [s.no, s.wins, s.votes, s.place]), mine, "the database's table of teams matches the page's own count");
+  assert.strictEqual(new Set(pub.signed.map(x => x.round)).size, R.rounds, "every buyer said yes to someone");
   assert.deepStrictEqual(pub.results.map(r => [r.id, r.votes, r.win]), E.tally(hs.pitches, hs.votes, R.rounds).map(r => [r.id, r.votes, r.win]), "the database's last result matches the page's own count");
   const st = B2B.stats.compute(pub.full, cards);
   assert.strictEqual(st.counts.votes, hs.votes.length);

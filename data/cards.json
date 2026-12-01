@@ -1,25 +1,29 @@
 {
-  "_readme": "DRAFT wording for the game. Rewrite freely. Every start-up, buyer and sample pitch here is invented as a placeholder. 'buyers' are the people the teams pitch to, one per round, in order: each needs 'who', 'title' and 'worry' (the worry is what the teams must answer in one sentence). 'tags' are the five labels a team can put on its pitch; do not rename the keys (trust, proof, step, partner, price), only the titles and descriptions. 'rules' are the three lines shown while the teams settle. 'samples' are the pitches that simulated players use in demo mode, per buyer; they never appear in a real class. 'sellers' are the start-up names given to the teams.",
+  "_readme": "DRAFT wording for the game. Rewrite freely. Every start-up, buyer and sample pitch here is invented as a placeholder. 'company' is the name of the big company whose contract the tables are after. 'buyers' are the people the teams pitch to, one per round, in order: each needs 'who', 'title' and 'worry' (the worry is what the teams must answer in one sentence) and may have 'ask', the question shown under the result for the class to discuss. 'tags' are the five labels a team can put on its pitch; do not rename the keys (trust, proof, step, partner, price), only the titles and descriptions. 'rules' are the three lines shown while the teams settle. 'samples' are the pitches that simulated players use in demo mode, per buyer; they never appear in a real class. 'sellers' are the start-up names given to the teams.",
+  "company": "Northgate Bank",
   "rules": [
-    "Your table is one start-up. A buyer at a big company appears with one worry.",
-    "Together, write one sentence that wins that buyer over, and pick the label that fits it.",
-    "Then vote, as the buyer, for the best pitch that is not your own. Three buyers. Most votes wins."
+    "Your table is one start-up. Three people at one big company must say yes. They appear one at a time, each with one worry.",
+    "Write one sentence that answers the worry, pick its label, then defend it out loud in a few seconds.",
+    "Then vote, as the buyer, for the best pitch that is not your own. The winner gets that buyer's yes. Most yeses signs the company."
   ],
   "buyers": [
     {
       "who": "The manager",
       "title": "runs the team that has the problem",
-      "worry": "I have never heard of you. Why should I give you a meeting?"
+      "worry": "I have never heard of you. Why should I give you a meeting?",
+      "ask": "Why did this one get the meeting? What did it give a stranger to hold on to?"
     },
     {
       "who": "The head of security",
       "title": "signs off anything that touches company data",
-      "worry": "If your product fails, I am the one who gets the blame."
+      "worry": "If your product fails, I am the one who gets the blame.",
+      "ask": "What made this one feel safe? What would you still want to check?"
     },
     {
       "who": "The executive",
       "title": "signs the contract",
-      "worry": "We already have a supplier. Why would I switch to a start-up?"
+      "worry": "We already have a supplier. Why would I switch to a start-up?",
+      "ask": "Was that enough to leave a supplier you already trust? What would it take?"
     }
   ],
   "tags": {

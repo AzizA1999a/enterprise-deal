@@ -4,9 +4,11 @@
    The game in one paragraph: the class is split into teams (tables), and each team is one start-up.
    There are a few rounds. In each round a buyer at a big company appears with one worry. Every team writes
    one sentence to win that buyer over, and labels it with the kind of answer it is (trust, proof, a small
-   first step, a partner, or price). Then every pitch goes on the screen without a team name, and every
-   player votes, as the buyer, for the best pitch that is not their own team's. A vote is a point.
-   The team with the most votes at the end wins. */
+   first step, a partner, or price). Then each team defends its pitch out loud for a few seconds, and every
+   player votes, as the buyer, for the best pitch that is not their own team's. The pitch with the most votes
+   gets that buyer's yes. The three buyers are one company's buying group: the team with the most yeses signs
+   the company (votes break a tie). After each vote the result stays on the screen until the host moves on,
+   so the room can discuss it. */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -87,7 +89,7 @@
   // Rounds whose votes are counted.
   function closedRounds(game) {
     if (!game) return 0;
-    if (game.phase === "open" || game.phase === "vote") return Math.max(0, (game.round || 0) - 1);
+    if (game.phase === "open" || game.phase === "defend" || game.phase === "vote") return Math.max(0, (game.round || 0) - 1);
     if (game.phase === "reveal" || game.phase === "locked") return game.round || 0;
     return 0;
   }
@@ -166,8 +168,8 @@
     rows.forEach(function (r) { r.win = top > 0 && r.votes === top; });
     return rows.sort(function (a, b) { return b.votes - a.votes || (a.id < b.id ? -1 : 1); });
   }
-  // The table of teams after `rounds` counted rounds: votes (the score), and rounds won.
-  // Teams level on votes are ordered by rounds won, then by team number; `place` is shared when both are level.
+  // The table of teams after `rounds` counted rounds: yeses (rounds won: `wins`) and votes.
+  // The most yeses comes first; votes break a tie; `place` is shared when both are level.
   function standings(teams, pitches, votes, rounds) {
     var by = {};
     teams.forEach(function (t) { by[t.id] = { id: t.id, no: t.no, name: t.name, votes: 0, wins: 0, byRound: [] }; });
@@ -179,12 +181,24 @@
         if (row.win) t.wins++;
       });
     }
-    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.votes - a.votes || b.wins - a.wins || a.no - b.no; });
+    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.wins - a.wins || b.votes - a.votes || a.no - b.no; });
     list.forEach(function (t, i) {
       var prev = list[i - 1];
       t.place = prev && prev.votes === t.votes && prev.wins === t.wins ? prev.place : i + 1;
     });
     return list;
+  }
+  // The order in which teams defend their pitch out loud: by team number, starting one team later each round.
+  // list: the round's pitches that are not hidden, each with team_no.
+  function speakers(list, round) {
+    var a = list.slice().sort(function (x, y) { return x.team_no - y.team_no; }), k = a.length ? (Math.max(1, round) - 1) % a.length : 0;
+    return a.slice(k).concat(a.slice(0, k));
+  }
+  // Who is speaking now: every team gets one slot of game.slot_ms, and the last slot ends when the step ends.
+  function speakerIndex(game, n, now) {
+    if (!n || !game || game.phase !== "defend" || !(game.slot_ms > 0)) return 0;
+    var left = Math.max(0, game.ends_at - now);
+    return clamp(n - Math.ceil(left / game.slot_ms), 0, n - 1);
   }
   // A pitch as the referee stores it: one line, trimmed. Returns "" when nothing is left.
   function cleanPitch(text, limit) { return String(text == null ? "" : text).replace(/\s+/g, " ").trim().slice(0, limit || 140); }
@@ -194,6 +208,6 @@
     makeRng: makeRng, shuffle: shuffle, pick: pick, clone: clone, clamp: clamp, uid: uid,
     validateCards: validateCards, setupOf: setupOf, groupRandom: groupRandom, groupByPick: groupByPick, assignGroups: assignGroups, maxTeams: maxTeams, minTeams: minTeams,
     defaultTeams: defaultTeams, teamSizes: teamSizes, makeRules: makeRules, stale: stale, closedRounds: closedRounds, newState: newState, newMemberState: newMemberState,
-    assign: assign, assignLate: assignLate, membersOf: membersOf, tally: tally, standings: standings, cleanPitch: cleanPitch
+    assign: assign, assignLate: assignLate, membersOf: membersOf, tally: tally, standings: standings, cleanPitch: cleanPitch, speakers: speakers, speakerIndex: speakerIndex
   };
 })(typeof window !== "undefined" ? window : globalThis);

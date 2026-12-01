@@ -127,9 +127,10 @@
       b("start", B2B.engine.setupOf(D.pub.game).split === "pick" ? "Start: tables become teams" : "Start: split into teams", true) + b("bots", "+24 simulated players") +
       (D.pub.players.some(function (x) { return x.is_bot; }) ? b("speed", "Test speed " + B2B.speed.chosen(D.code) + "×") : "");
     else if (p === "briefing") html = b("open", "Show the first buyer now", true) + b("extend", "+" + cfg.extendSeconds + " s");
-    else if (p === "open") html = b("extend", "+" + cfg.extendSeconds + " s") + b("vote", "Open the vote now");
+    else if (p === "open") html = b("extend", "+" + cfg.extendSeconds + " s") + b("defend", "Writing is over: defend now");
+    else if (p === "defend") html = b("skip", "Next table now", true) + b("vote", "Open the vote now");
     else if (p === "vote") html = b("extend", "+" + cfg.extendSeconds + " s") + b("close", "Close the vote now");
-    else if (p === "reveal") html = b("open", "Next buyer now", true) + (D.pub.game.ends_at ? b("hold", "Hold") + b("extend", "+" + cfg.extendSeconds + " s") : "<span>on hold</span>");
+    else if (p === "reveal") html = b("open", "Next buyer", true) + "<span>discuss, then press</span>";
     else if (p === "locked") html = "<span>Game over · next slide for the results</span>";
     var fast = has && D.pub && p !== "lobby" ? B2B.speed.of(D.code, D.pub.players) : 1;
     return html + (fast > 1 ? " <span>Test speed " + fast + "×</span>" : "") + (D.msg ? " <span>" + esc(D.msg) + "</span>" : "");
@@ -137,7 +138,7 @@
 
   function renderLive() {
     var s = slides[D.i], pub = D.pub;
-    var key = JSON.stringify(pub ? [pub.game, pub.players, pub.teams, pub.wrote, pub.cast, pub.ballot, pub.results, pub.standings, !!pub.full] : pub) + D.code;
+    var key = JSON.stringify(pub ? [pub.game, pub.players, pub.teams, pub.wrote, pub.cast, pub.ballot, pub.results, pub.standings, pub.signed, !!pub.full] : pub) + D.code;
     var kind = s.getAttribute("data-live");
     if (kind) setHtml(s.querySelector(".body"), kind + key, liveHtml(kind));
     Array.prototype.forEach.call(s.querySelectorAll("[data-panel]"), function (el) {
@@ -181,10 +182,14 @@
       run(B2B.bots.add(c, 24, (D.pub ? D.pub.players : []).map(function (p) { return p.name; })));
     } else if (a === "open") {
       run(api.hostState(c.code, c.pin).then(function (hs) { return B2B.driver.openRound(c, hs); }));
+    } else if (a === "defend") {
+      run(api.hostState(c.code, c.pin).then(function (hs) { return B2B.driver.openDefend(c, hs); }));
+    } else if (a === "skip") {
+      run(B2B.driver.nextSpeaker(c));
     } else if (a === "vote") {
       run(api.hostState(c.code, c.pin).then(function (hs) { return B2B.driver.openVote(c, hs); }));
     } else if (a === "close") {
-      run(api.hostState(c.code, c.pin).then(function (hs) { return B2B.driver.closeRound(c, hs); }));
+      run(B2B.driver.closeRound(c));
     } else if (a === "hold") {
       run(api.host(c.code, c.pin, "hold"));
     } else if (a === "extend") {
