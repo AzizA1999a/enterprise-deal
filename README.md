@@ -43,7 +43,7 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
    **Close the round**, and during a reveal **Start round 2 now** and **Hold**. They are faint until you
    point at them. If you press nothing after Start, the whole game runs on the clock.
 4. Students scan the QR code on that slide and type their name.
-5. After round 4 closes, the next slides show this room's results beside the research.
+5. After round 3 closes, the next slides show this room's results beside the research.
 6. In the host panel, **Download CSV files** saves every marketing move, every player and the event log.
    **Reset game** clears players and results but keeps the game code.
 
@@ -66,7 +66,7 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
     several analysts, each analyst sees the chances at different doors, so all of them are needed. If a
     founder's phone fails, the host presses **Make founder** next to a team-mate.
 - **Four doors.** Manager, security, procurement, executive, in that order.
-- **Each round** a team has a budget of 3. The moves:
+- **Each round** a team has a budget of 4. The moves:
   - Cold outreach: cheap, and rarely works.
   - Publish a case study: opens no door, but makes every later move more likely to work.
   - Research the account: reveals which message this company cares about most.

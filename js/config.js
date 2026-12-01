@@ -28,8 +28,8 @@ window.B2B_CONFIG = {
   extendSeconds: 30,         // the "+30 s" button
 
   game: {
-    rounds: 4,
-    budget: 3,               // a team's marketing budget per round (it does not carry over)
+    rounds: 3,
+    budget: 4,               // a team's marketing budget per round (it does not carry over)
     teamsPerGiant: 2,        // about this many teams per giant, so every contract is contested
     slots: 1,                // each giant signs only the first team that gets every yes
     vouches: 2,              // other teams each networker can introduce to the person they know
