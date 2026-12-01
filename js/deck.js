@@ -263,6 +263,97 @@
     }, true);
   }
 
+  // ---------- "How to play": a short captioned film over the rules slide (config.js "howto") ----------
+  var how = cfg.howto && cfg.howto.scenes && cfg.howto.scenes.length ? cfg.howto : null;
+  var howBox = null, howI = 0, howTimer = null, howPaused = false, howLeft = 0, howSince = 0;
+  var WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  function howWords(t) {
+    function w(n) { return WORDS[n] || String(n); }
+    function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+    return String(t || "").replace(/\{rounds\}/g, w(cfg.game.rounds)).replace(/\{Rounds\}/g, cap(w(cfg.game.rounds)))
+      .replace(/\{budget\}/g, w(cfg.game.budget)).replace(/\{Budget\}/g, cap(w(cfg.game.budget)));
+  }
+  function howSecs() { return Math.max(3, Number(how.seconds) || 7); }
+  function howShow(i) {
+    if (!howBox) return;
+    howI = Math.max(0, Math.min(how.scenes.length - 1, i));
+    var sc = how.scenes[howI], v = howBox.querySelector("video"), bars = howBox.querySelectorAll(".d-how-bars i");
+    howBox.querySelector(".d-how-no").textContent = (howI + 1) + " / " + how.scenes.length;
+    howBox.querySelector(".d-how-big").textContent = howWords(sc.big);
+    howBox.querySelector(".d-how-small").textContent = howWords(sc.small);
+    Array.prototype.forEach.call(bars, function (b, k) {
+      b.className = k < howI ? "done" : k === howI ? "now" : "";
+      b.style.animationDuration = howSecs() + "s";
+      if (k === howI) { b.style.animationName = "none"; void b.offsetWidth; b.style.animationName = ""; }   // restart the bar
+    });
+    v.poster = sc.clip + ".jpg";
+    v.src = sc.clip + ".mp4";
+    v.currentTime = 0;
+    howPaused = false;
+    howBox.classList.remove("paused", "ended");
+    howBox.querySelector('[data-how="pause"]').textContent = "Pause";
+    var p = v.play(); if (p && p.catch) p.catch(function () {});      // without the clip, the still picture stays
+    howRun(howSecs() * 1000);
+  }
+  function howRun(ms) {
+    clearTimeout(howTimer); howLeft = ms; howSince = Date.now();
+    howTimer = setTimeout(function () {
+      if (howI < how.scenes.length - 1) howShow(howI + 1);
+      else { howBox.classList.add("ended"); howBox.querySelector('[data-how="pause"]').textContent = "Play again"; }
+    }, ms);
+  }
+  function howPause() {
+    if (!howBox) return;
+    var v = howBox.querySelector("video");
+    if (howBox.classList.contains("ended")) { howShow(0); return; }
+    if (!howPaused) {
+      howPaused = true; clearTimeout(howTimer); howLeft = Math.max(300, howLeft - (Date.now() - howSince)); v.pause();
+      howBox.classList.add("paused"); howBox.querySelector('[data-how="pause"]').textContent = "Play";
+    } else {
+      howPaused = false; howBox.classList.remove("paused"); howBox.querySelector('[data-how="pause"]').textContent = "Pause";
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      howRun(howLeft);
+    }
+  }
+  function openHow() {
+    if (!how || howBox || vidBox) return;
+    howBox = document.createElement("div");
+    howBox.className = "d-vid d-how";
+    howBox.innerHTML = '<div class="d-how-in"><div class="d-how-media"><video muted playsinline preload="auto"></video></div>' +
+      '<div class="d-how-side"><div class="d-how-no"></div><div class="d-how-big"></div><div class="d-how-small"></div>' +
+      '<div class="d-how-bars">' + how.scenes.map(function () { return "<i></i>"; }).join("") + "</div>" +
+      '<div class="d-how-ctl"><button type="button" data-how="prev" aria-label="Back">\u2190</button><button type="button" data-how="pause">Pause</button>' +
+      '<button type="button" data-how="next" aria-label="Next">\u2192</button><button type="button" data-how="close">Close (Esc)</button></div></div></div>';
+    howBox.addEventListener("click", function (ev) {
+      var a = ev.target.getAttribute && ev.target.getAttribute("data-how");
+      if (ev.target === howBox || a === "close") closeHow();
+      else if (a === "prev") howShow(howI - 1);
+      else if (a === "next") howShow(howI + 1);
+      else if (a === "pause") howPause();
+    });
+    document.body.appendChild(howBox);
+    howShow(0);
+  }
+  function closeHow() { clearTimeout(howTimer); if (howBox) { howBox.remove(); howBox = null; } }
+  if (how) {
+    var howSlide = slides[(Number(how.slide) || 2) - 1];
+    if (howSlide && howSlide.querySelector(".body")) {
+      var hb = document.createElement("button");
+      hb.type = "button"; hb.className = "d-vidbtn d-howbtn"; hb.textContent = "\u25B6  How to play";
+      hb.addEventListener("click", function (ev) { ev.stopPropagation(); openHow(); });
+      howSlide.querySelector(".body").appendChild(hb);
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+      if (howBox) {
+        if (ev.key === "Escape") closeHow();
+        else if (ev.key === "ArrowRight") howShow(howI + 1);
+        else if (ev.key === "ArrowLeft") howShow(howI - 1);
+        else if (ev.key === " ") { ev.preventDefault(); howPause(); }
+      } else if ((ev.key === "v" || ev.key === "V") && slides[D.i] === howSlide) openHow();
+    }, true);
+  }
+
   // ---------- discussion timers ----------
   var timers = [];
   Array.prototype.forEach.call(deck.querySelectorAll(".d-timer"), function (el) {
