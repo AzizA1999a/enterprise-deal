@@ -67,19 +67,10 @@ window.B2B_CONFIG = {
            title: "The Office (US): a small paper company goes after a county contract",
            src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 21 },
 
-  // "How to play": a short captioned film over the rules slide. Leave scenes empty and nothing shows.
-  // A "How to play" button appears on the slide numbered below (press V there too). Each scene shows one silent
-  // clip (art/how/N.mp4, with N.jpg while it loads) next to two lines of text for "seconds" seconds.
-  // In the text, {rounds} and {budget} are filled in from the game settings above, so they cannot go stale.
-  // The words are drafts: rewrite them in your own.
-  howto: { slide: 2, seconds: 7, scenes: [
-    { clip: "art/how/1", big: "Your table is one start-up.", small: "You are going after one large company." },
-    { clip: "art/how/2", big: "Four people there must say yes, in order.", small: "A manager, security, procurement, and an executive." },
-    { clip: "art/how/3", big: "Each of you has a job.", small: "The founder spends the coins. The analyst sees the chances. The networker knows people." },
-    { clip: "art/how/4", big: "Each round, your team gets {budget} coins.", small: "Spend them on moves: a cold email, a case study, proof, a pilot, a partner." },
-    { clip: "art/how/5", big: "Networkers: the introduction you need is at another table.", small: "Get up, find it, and trade." },
-    { clip: "art/how/6", big: "{Rounds} rounds. One contract per company.", small: "It goes to the first team that gets all four yeses." }
-  ] },
+  // "How to play": one narrated film over the rules slide. Leave file empty and nothing shows.
+  // A "How to play" button appears on the slide numbered below (press V there too).
+  // The film says "three rounds" and "four coins" out loud: if you change rounds or budget above, record it again.
+  howto: { slide: 2, file: "art/how/howto.mp4", poster: "art/how/howto.jpg", title: "How to play", note: "Space pauses. Esc closes." },
 
   // How often phones and screens ask the server for news (milliseconds).
   pollMs: { market: 1500, idle: 3000 }
