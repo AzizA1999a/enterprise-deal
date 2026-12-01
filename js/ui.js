@@ -25,7 +25,7 @@
     left: function (game) {
       if (!game) return null;
       if (game.phase === "briefing") return Math.max(0, game.briefing_ends_at - ui.now());
-      if (game.phase === "open") return Math.max(0, game.ends_at - ui.now());
+      if (game.phase === "open" || game.phase === "vote") return Math.max(0, game.ends_at - ui.now());
       if (game.phase === "reveal" && game.ends_at) return Math.max(0, game.ends_at - ui.now());   // until the next round starts by itself
       return null;
     },
@@ -60,7 +60,7 @@
         var game = getGame(), left = ui.left(game);
         document.querySelectorAll("[data-clock]").forEach(function (el) {
           el.textContent = left == null ? "" : ui.mmss(left);
-          el.classList.toggle("low", !!game && game.phase === "open" && left <= 20000);
+          el.classList.toggle("low", !!game && (game.phase === "open" || game.phase === "vote") && left <= 15000);
         });
       }, 250);
     },

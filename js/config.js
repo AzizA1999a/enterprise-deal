@@ -7,55 +7,27 @@ window.B2B_CONFIG = {
 
   // Shown on every screen.
   title: "The Enterprise Deal",
-  subtitle: "A B2B selling simulation",
+  subtitle: "The pitch",
 
   // The presenting team, in speaking order. Used on the slides ("Lead: ...").
   team: ["Aziz", "Speaker 2", "Speaker 3", "Speaker 4"],
 
   // ---------------------------------------------------------------- the game
-  // The class is split into teams (the host chooses how many). Each team is one start-up running a
-  // marketing campaign to get inside one large company ("giant"). A giant is four doors, one person
-  // behind each: the manager with the problem, security, procurement, and the executive who signs.
-  // Each round a team has a small budget and spends it on marketing moves; each move has a cost and a
-  // chance of opening the door the team is standing at. A giant signs only the first team to open all four.
-  // Inside a team every member has a job: the founder spends the budget, analysts see the chances,
-  // networkers know one person inside a giant and trade introductions with the other teams.
-  // Every number here is a game setting, not a measured fact.
-  briefingSeconds: 60,       // time to read your job and choose a target before round 1
+  // "The Pitch". The class is split into teams (tables); each team is one start-up. In each round a buyer at a
+  // big company appears with one worry. Every team writes one sentence to win that buyer over and labels it
+  // (trust, proof, small first step, partner, price). Then all the pitches go on the screen without team names
+  // and every player votes, as the buyer, for the best pitch that is not their own team's. A vote is a point.
+  // The buyers, the labels and the wording are in data/cards.json.
+  briefingSeconds: 30,       // the teams appear on the screen and people read the three rules
   moveSeconds: 60,           // added to the briefing when the app splits the class at random and people must change seats
-  roundSeconds: 100,         // each round
-  revealSeconds: 30,         // each reveal, before the next round starts by itself
+  writeSeconds: 75,          // each round: time to write the pitch
+  voteSeconds: 45,           // each round: time to vote
+  revealSeconds: 30,         // each round's result, before the next round starts by itself
   extendSeconds: 30,         // the "+30 s" button
 
   game: {
-    rounds: 3,
-    budget: 4,               // a team's marketing budget per round (it does not carry over)
-    teamsPerGiant: 2,        // about this many teams per giant, so every contract is contested
-    slots: 1,                // each giant signs only the first team that gets every yes
-    vouches: 2,              // other teams each networker can introduce to the person they know
-    awareBoost: 10,          // after "content": every later move is this much more likely to work
-    fit: 10,                 // the right message for this giant: this much more likely, at the doors below
-    misfit: 10,              // the wrong message: this much less likely
-    fitDoors: [0, 3],        // the message matters to the manager and to the executive
-    // cost: budget it uses. odds: chance (%) of opening each door, in order
-    // [manager, security, procurement, executive]. once: can be done one time only.
-    moves: {
-      cold:     { cost: 1, odds: [12, 4, 4, 4] },       // an email to someone who has never heard of you
-      content:  { cost: 1, once: true },                 // publish a case study: makes you known inside the giant
-      research: { cost: 1, once: true },                 // find out which message this giant cares about
-      intro:    { cost: 1, odds: 70 },                   // a warm introduction; only for the door your contact sits behind
-      proof:    { cost: 1, odds: [10, 60, 25, 15] },    // a reference customer and a security certificate
-      pilot:    { cost: 2, odds: [25, 15, 15, 50] },    // a small first step the executive can point to
-      partner:  { cost: 2, odds: [15, 15, 65, 15] }     // go in beside a supplier the giant already approved
-    }
-  },
-
-  // Points.
-  points: {
-    door: 1,                 // each door opened
-    win: 6,                  // won the contract
-    late: 2,                 // got every yes after another team had already signed
-    vouch: 2                 // for each other team your networkers introduced that went on to get every yes
+    rounds: 3,               // one buyer per round (data/cards.json needs at least this many buyers)
+    limit: 140               // longest pitch, in characters
   },
 
   // An optional short clip for the slides. Leave url empty and nothing shows.
@@ -67,11 +39,9 @@ window.B2B_CONFIG = {
            title: "The Office (US): a small paper company goes after a county contract",
            src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 21 },
 
-  // "How to play": one narrated film over the rules slide, kept as a backup: the presenter explains the game
-  // and plays this only if the room looks lost. Leave file empty and the button disappears.
-  // A "How to play" button appears on the slide numbered below (press V there too).
-  // The film says "three rounds" and "four coins" out loud: if you change rounds or budget above, record it again.
-  howto: { slide: 2, file: "art/how/howto.mp4", poster: "art/how/howto.jpg", title: "How to play", note: "Space pauses. Esc closes." },
+  // "How to play": an optional film over the rules slide. Leave file empty and no button shows.
+  // (The film made for the earlier door game was removed with that game.)
+  howto: { slide: 2, file: "", poster: "", title: "How to play", note: "" },
 
   // How often phones and screens ask the server for news (milliseconds).
   pollMs: { market: 1500, idle: 3000 }

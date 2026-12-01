@@ -3,11 +3,10 @@
      B2B.remoteApi  Supabase database functions (the live class game)
    Every call returns a Promise. Failures reject with an Error whose .code is a short keyword.
 
-   The game: lobby -> briefing (find your team, choose a target) -> round 1 open -> reveal -> ... -> last round -> locked.
-   The class is split into teams; each team is one start-up. In a round a team spends its budget on marketing
-   moves; the referee (this file offline, the database online) rolls each move against its chance and records it.
-   Only a member whose job allows it can do a thing: the founder spends, an analyst sets the message,
-   a networker introduces other teams. */
+   The game: lobby -> briefing -> round 1: write ("open") -> vote -> reveal -> round 2 ... -> last vote -> locked.
+   The class is split into teams; each team is one start-up. In a round every team writes one pitch for the
+   buyer on the screen and labels it; then every player votes for the best pitch of another team.
+   The referee (this file offline, the database online) stores the pitches and the votes and counts them. */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -36,7 +35,7 @@
   // A game saved by an earlier version of this site is treated as not there.
   function load(code) {
     var s = store.getItem(KEY + String(code || "").toUpperCase()), g = s ? JSON.parse(s) : null;
-    return g && Array.isArray(g.moves) && Array.isArray(g.intros) && Array.isArray(g.teams) ? g : null;
+    return g && Array.isArray(g.pitches) && Array.isArray(g.votes) && Array.isArray(g.teams) ? g : null;
   }
   function save(g) { store.setItem(KEY + g.code, JSON.stringify(g)); }
   function need(code) { var g = load(code); if (!g) throw fail("no_game"); return g; }
@@ -45,43 +44,48 @@
   function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0] || null; }
   function teamOf(g, p) { return p && p.card ? byId(g.teams, p.card.team) : null; }
   function membersOf(g, teamId) { return g.players.filter(function (p) { return p.card && p.card.team === teamId; }); }
-  // Seconds into the current round; null outside a round.
-  function clock(g, now) { return g.phase === "open" ? Math.max(0, Math.round(((g.total_ms || 0) - Math.max(0, g.ends_at - now)) / 1000)) : null; }
+  // Seconds into the current step (writing or voting); null outside one.
+  function clock(g, now) { return g.phase === "open" || g.phase === "vote" ? Math.max(0, Math.round(((g.total_ms || 0) - Math.max(0, g.ends_at - now)) / 1000)) : null; }
   function log(g, type, actor, data) {
     var now = Date.now();
     g.events.push({ at: now, round: g.round || 0, t: clock(g, now), type: type, actor: actor || null, data: data || null });
   }
-  // What everybody may know about the rules: all of it, except which message each giant cares about.
-  function publicRules(g) {
-    if (!g.rules) return null;
-    var r = JSON.parse(JSON.stringify(g.rules));
-    r.giants = Object.keys(r.giants || {});
-    return r;
-  }
-  function gameView(g, secret) {
+  function gameView(g) {
     // setup: how the class is split (the host's choice). tables: how many players have tapped each table number.
     var tables = {};
     g.players.forEach(function (p) { if (p.pick != null) tables[p.pick] = (tables[p.pick] || 0) + 1; });
-    return { code: g.code, phase: g.phase, round: g.round || 0, rounds: g.rules ? g.rules.rounds : 0, rules: secret ? g.rules : publicRules(g),
+    return { code: g.code, phase: g.phase, round: g.round || 0, rounds: g.rules ? g.rules.rounds : 0, rules: g.rules,
              briefing_ends_at: g.briefing_ends_at, ends_at: g.ends_at, total_ms: g.total_ms, view: g.view, setup: g.setup || null, tables: tables };
   }
   function playerRow(p, withToken) {
-    var r = { id: p.id, name: p.name, role: p.role, card: p.card, pub: p.pub, state: p.state, pick: p.pick == null ? null : p.pick, is_bot: p.is_bot, joined_at: p.joined_at };
+    var r = { id: p.id, name: p.name, role: p.role, card: p.card, pub: p.pub, pick: p.pick == null ? null : p.pick, is_bot: p.is_bot, joined_at: p.joined_at };
     if (withToken) r.token = p.token;
     return r;
   }
-  function teamRow(t) { return { id: t.id, no: t.no, name: t.name, tagline: t.tagline, state: t.state }; }
-  function publicPlayer(p) {
-    return { id: p.id, name: p.name, role: p.role, is_bot: p.is_bot, team: p.pub ? p.pub.team : null, job: p.pub ? p.pub.job : null };
+  function teamRow(t) { return { id: t.id, no: t.no, name: t.name, tagline: t.tagline }; }
+  function publicPlayer(p) { return { id: p.id, name: p.name, role: p.role, is_bot: p.is_bot, team: p.pub ? p.pub.team : null }; }
+  function pitchRow(p) { return { id: p.id, round: p.round, team_id: p.team_id, text: p.text, tag: p.tag, hidden: !!p.hidden, by: p.by, at: p.at }; }
+  function voteRow(v) { return { round: v.round, player_id: v.player_id, pitch_id: v.pitch_id, at: v.at }; }
+  // The counted pitches of a round, with the team's number and name on each.
+  function results(g, round) {
+    var teams = {};
+    g.teams.forEach(function (t) { teams[t.id] = t; });
+    return B2B.engine.tally(g.pitches, g.votes, round).map(function (r) {
+      var t = teams[r.team_id] || {};
+      return { id: r.id, team_no: t.no, team_name: t.name, text: r.text, tag: r.tag, votes: r.votes, win: r.win };
+    });
   }
-  function publicTeam(g, t) {
-    var s = t.state;
-    return { id: t.id, no: t.no, name: t.name, giant: s.giant || null, progress: s.progress || 0, rank: s.rank == null ? null : s.rank, aware: !!s.aware,
-             size: membersOf(g, t.id).length };
+  function standings(g) {
+    return B2B.engine.standings(g.teams, g.pitches, g.votes, B2B.engine.closedRounds(g)).map(function (s) {
+      return { no: s.no, name: s.name, votes: s.votes, wins: s.wins, place: s.place, byRound: s.byRound };
+    });
   }
-  function moveView(m) { return { id: m.id, round: m.round, team_id: m.team_id, player_id: m.player_id, giant: m.giant, door: m.door, move: m.move, odds: m.odds, success: m.success, via: m.via || null, at: m.at, t: m.t }; }
-  function introView(i) { return { id: i.id, from_id: i.from_id, from_team: i.from_team, to_team: i.to_team, giant: i.giant, door: i.door, used: !!i.used, at: i.at }; }
-  function hasMoved(g, t) { return g.moves.some(function (m) { return m.team_id === t.id; }); }
+  // The pitches of this round as voters see them: no team, no label, in an order that says nothing.
+  function ballot(g) {
+    return g.pitches.filter(function (p) { return p.round === g.round && !p.hidden; })
+      .sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+  }
+  function counted(g) { return g.phase === "reveal" || g.phase === "locked"; }
 
   var local = {
     createGame: function (pin) {
@@ -91,7 +95,7 @@
         for (var i = 0; i < 4; i++) code += letters[Math.floor(Math.random() * letters.length)];
       } while (load(code));
       save({ code: code, pin: String(pin), phase: "lobby", round: 0, rules: null, view: "closed", briefing_ends_at: null,
-             ends_at: null, total_ms: null, players: [], teams: [], moves: [], intros: [], events: [], created_at: Date.now() });
+             ends_at: null, total_ms: null, players: [], teams: [], pitches: [], votes: [], events: [], created_at: Date.now() });
       return { code: code };
     },
 
@@ -111,64 +115,49 @@
       return { id: me.id, name: me.name };
     },
 
-    // What one phone may know: the player, their team and team-mates, and what their team has been given.
+    // What one phone may know: the player, their team, and what this step of the round needs.
     state: function (code, token) {
       var g = load(code);
       if (!g) return null;
-      var names = {}, teamNo = {};
-      g.players.forEach(function (p) { names[p.id] = p; });
-      g.teams.forEach(function (t) { teamNo[t.id] = t; });
-      var taken = {};
-      g.teams.forEach(function (t) {
-        var s = t.state;
-        if (!s.giant) return;
-        var x = taken[s.giant] || (taken[s.giant] = { taken: 0, signed: 0 });
-        x.taken++; if (s.rank != null) x.signed++;
-      });
-      var out = { now: Date.now(), game: gameView(g), n_players: g.players.length, me: null, team: null, mates: [], contacts: [], intros: [], given: [],
-                  teams: g.teams.map(function (t) { return { no: t.no, name: t.name }; }), giants: taken, moves: [], priority: null };
+      var out = { now: Date.now(), game: gameView(g), n_players: g.players.length, me: null, team: null, mates: [],
+                  teams: g.teams.map(function (t) { return { no: t.no, name: t.name }; }), pitch: null, wrote: 0, ballot: [], voted: null, results: [], standings: [] };
       var me = byToken(g, token);
       if (!me) return out;
       out.me = playerRow(me);
       var team = teamOf(g, me);
       if (!me.role || !team) return out;
-      var mates = membersOf(g, team.id);
       out.team = teamRow(team);
-      out.mates = mates.map(function (p) { return { id: p.id, name: p.name, job: p.card.job, is_bot: p.is_bot }; });
-      // The people this team knows, through its own members.
-      out.contacts = mates.filter(function (p) { return p.card.contact; }).map(function (p) {
-        var c = p.card.contact;
-        return { player_id: p.id, name: p.name, giant: c.giant, door: c.door, used: !!(p.state && p.state.self_used) };
-      });
-      out.intros = g.intros.filter(function (i) { return i.to_team === team.id; }).map(function (i) {
-        var v = introView(i), f = names[i.from_id], ft = teamNo[i.from_team];
-        v.from_name = f ? f.name : "Another team"; v.from_no = ft ? ft.no : null;
-        return v;
-      });
-      out.given = g.intros.filter(function (i) { return i.from_id === me.id; }).map(function (i) {
-        var v = introView(i), t = teamNo[i.to_team];
-        v.to_no = t ? t.no : null; v.to_name = t ? t.name : ""; v.to_signed = !!(t && t.state.rank != null);
-        return v;
-      });
-      out.moves = g.moves.filter(function (m) { return m.team_id === team.id; }).map(moveView);
-      // Other teams that this team's networkers introduced and that went on to get every yes (it scores for each).
-      var helped = {};
-      g.intros.forEach(function (i) { if (i.from_team === team.id && teamNo[i.to_team] && teamNo[i.to_team].state.rank != null) helped[i.to_team] = true; });
-      out.helped = Object.keys(helped).length;
-      if (team.state.giant && B2B.engine.knowsPriority(team.state, mates)) out.priority = g.rules.giants[team.state.giant].priority;
+      out.mates = membersOf(g, team.id).map(function (p) { return { id: p.id, name: p.name, is_bot: p.is_bot }; });
+      var now = g.pitches.filter(function (p) { return p.round === g.round; });
+      out.wrote = now.length;
+      var mine = now.filter(function (p) { return p.team_id === team.id; })[0];
+      if (mine) { var by = byId(g.players, mine.by); out.pitch = { text: mine.text, tag: mine.tag, by_name: by ? by.name : "", hidden: !!mine.hidden }; }
+      if (g.phase === "vote") {
+        out.ballot = ballot(g).map(function (p) { return { id: p.id, text: p.text, own: p.team_id === team.id }; });
+        var v = g.votes.filter(function (x) { return x.round === g.round && x.player_id === me.id; })[0];
+        out.voted = v ? v.pitch_id : null;
+      }
+      if (counted(g)) out.results = results(g, g.round).map(function (r) { r.own = r.team_no === team.no; return r; });
+      out.standings = standings(g);
       return out;
     },
 
-    // What the projector may show: who is in which team, every team's progress, and every move made so far.
+    // What the projector may show.
     public: function (code) {
       var g = load(code);
       if (!g) return null;
+      var now = g.pitches.filter(function (p) { return p.round === g.round; });
       return {
         now: Date.now(), game: gameView(g),
-        players: g.players.map(publicPlayer), teams: g.teams.map(function (t) { return publicTeam(g, t); }),
-        moves: g.moves.map(moveView), intros: g.intros.map(introView),
-        full: g.phase === "locked" ? { players: g.players.map(function (p) { return playerRow(p); }), teams: g.teams.map(teamRow), moves: g.moves.map(moveView),
-                                       intros: g.intros.map(introView), rules: g.rules } : null
+        players: g.players.map(publicPlayer),
+        teams: g.teams.map(function (t) { return { id: t.id, no: t.no, name: t.name, size: membersOf(g, t.id).length }; }),
+        wrote: now.length,
+        cast: g.votes.filter(function (v) { return v.round === g.round; }).length,
+        ballot: g.phase === "vote" ? ballot(g).map(function (p) { return { id: p.id, text: p.text }; }) : [],
+        results: counted(g) ? results(g, g.round) : [],
+        standings: standings(g),
+        full: g.phase === "locked" ? { players: g.players.map(function (p) { return playerRow(p); }), teams: g.teams.map(teamRow), pitches: g.pitches.map(pitchRow),
+                                       votes: g.votes.map(voteRow), rules: g.rules } : null
       };
     },
 
@@ -187,104 +176,43 @@
       return { ok: true, table: n };
     },
 
-    // Choose (or change) the giant the team goes after (the founder), and the message it leads with (an analyst).
-    // The giant is fixed once the first move is made; the message can change at any time.
-    target: function (code, token, giant, message) {
+    // Save the team's pitch for this round. Any member can; the last save is the team's pitch.
+    write: function (code, token, text, tag) {
       var g = need(code), me = byToken(g, token), team = teamOf(g, me);
       if (!me || !me.role || !team) throw fail("not_joined");
-      if (g.phase === "lobby" || g.phase === "locked") throw fail("not_open");
-      var st = team.state;
-      if (giant != null && giant !== st.giant) {
-        if (!me.card.caps.spend) throw fail("not_your_job");
-        if (!g.rules.giants[giant]) throw fail("bad_arg");
-        if (st.giant && hasMoved(g, team)) throw fail("target_locked");
-        st.giant = giant;
-      }
-      if (message != null) {
-        if (!me.card.caps.odds) throw fail("not_your_job");
-        if (B2B.engine.MESSAGES.indexOf(message) < 0) throw fail("bad_arg");
-        st.message = message;
-      }
-      log(g, "target", me.id, { team: team.id, giant: st.giant, message: st.message });
+      if (g.phase !== "open") throw fail("not_open");
+      var R = g.rules, clean = B2B.engine.cleanPitch(text, R.limit);
+      if (!clean) throw fail("bad_text");
+      if (R.tags.indexOf(tag) < 0) throw fail("bad_tag");
+      var p = g.pitches.filter(function (x) { return x.round === g.round && x.team_id === team.id; })[0];
+      if (!p) { p = { id: uid(), round: g.round, team_id: team.id, hidden: false }; g.pitches.push(p); }
+      p.text = clean; p.tag = tag; p.by = me.id; p.at = Date.now();
+      log(g, "pitch", me.id, { round: g.round, team: team.id, tag: tag, text: clean });
+      save(g);
+      return { ok: true, text: clean, tag: tag };
+    },
+
+    // Vote for the best pitch of another team. One vote per player per round; it can be changed until voting closes.
+    vote: function (code, token, pitchId) {
+      var g = need(code), me = byToken(g, token), team = teamOf(g, me);
+      if (!me || !me.role || !team) throw fail("not_joined");
+      if (g.phase !== "vote") throw fail("not_voting");
+      var p = byId(g.pitches, pitchId);
+      if (!p || p.round !== g.round || p.hidden) throw fail("no_pitch");
+      if (p.team_id === team.id) throw fail("own_pitch");
+      var v = g.votes.filter(function (x) { return x.round === g.round && x.player_id === me.id; })[0];
+      if (!v) { v = { round: g.round, player_id: me.id }; g.votes.push(v); }
+      v.pitch_id = p.id; v.at = Date.now();
+      log(g, "vote", me.id, { round: g.round, pitch: p.id, team: p.team_id });
       save(g);
       return { ok: true };
     },
 
-    // One marketing move, made by the founder for the team.
-    // introId: for "intro", the introduction to use, or "self:<player id>" for the contact of a team-mate.
-    move: function (code, token, move, introId) {
-      var g = need(code), me = byToken(g, token), team = teamOf(g, me), E = B2B.engine;
-      if (!me || !me.role || !team) throw fail("not_joined");
-      if (!me.card.caps.spend) throw fail("not_your_job");
-      if (g.phase !== "open" || Date.now() >= g.ends_at) throw fail("not_open");
-      var R = g.rules, st = team.state, def = R.moves[move];
-      if (!def) throw fail("bad_arg");
-      if (!st.giant) throw fail("no_target");
-      if (st.progress >= E.DOORS) throw fail("done");
-      if (def.cost > E.budgetLeft(R, st, g.round)) throw fail("no_budget");
-      var door = st.progress, now = Date.now(), row = { id: uid(), round: g.round, team_id: team.id, player_id: me.id, giant: st.giant, door: door, move: move,
-                                                         odds: null, success: null, via: null, at: now, t: clock(g, now) };
-      if (move === "content") {
-        if (st.aware) throw fail("already_done");
-        st.aware = true;
-      } else if (move === "research") {
-        if (st.researched) throw fail("already_done");
-        st.researched = true;
-      } else {
-        if (move === "intro") {
-          introId = String(introId || "");
-          if (introId.indexOf("self:") === 0) {
-            var mate = byId(g.players, introId.slice(5));
-            if (!mate || !mate.card || mate.card.team !== team.id || !mate.card.contact || mate.state.self_used ||
-                mate.card.contact.giant !== st.giant || mate.card.contact.door !== door) throw fail("no_intro");
-            mate.state.self_used = true; row.via = mate.id;
-          } else {
-            var intro = byId(g.intros, introId);
-            if (!intro || intro.to_team !== team.id || intro.used || intro.giant !== st.giant || intro.door !== door) throw fail("no_intro");
-            intro.used = true; row.via = intro.from_id;
-          }
-        }
-        row.odds = E.odds(R, move, door, st, R.giants[st.giant].priority);
-        row.success = Math.random() * 100 < row.odds;
-        if (row.success) {
-          st.progress += 1;
-          if (st.progress >= E.DOORS) {
-            st.rank = 1 + g.teams.filter(function (t) { return t.state.giant === st.giant && t.state.rank != null; }).length;
-            st.signed_round = g.round;
-          }
-        }
-      }
-      st.spent[g.round] = E.spentIn(st, g.round) + def.cost;
-      g.moves.push(row);
-      log(g, "move", me.id, { round: g.round, team: team.id, move: move, giant: st.giant, door: door, odds: row.odds, success: row.success, via: row.via });
-      save(g);
-      return { move: move, door: door, odds: row.odds, success: row.success, progress: st.progress, rank: st.rank };
-    },
-
-    // A networker introduces another team to the person they know. Each networker can do this a few times.
-    vouch: function (code, token, teamNumber) {
-      var g = need(code), me = byToken(g, token), team = teamOf(g, me);
-      if (!me || !me.role || !team) throw fail("not_joined");
-      if (!me.card.caps.network || !me.card.contact) throw fail("not_your_job");
-      if (g.phase === "lobby" || g.phase === "locked") throw fail("not_open");
-      var to = g.teams.filter(function (t) { return String(t.no) === String(teamNumber == null ? "" : teamNumber).trim(); })[0];
-      if (!to) throw fail("bad_code");
-      if (to.id === team.id) throw fail("own_team");
-      if (me.state.vouched >= g.rules.vouches) throw fail("no_vouches");
-      if (g.intros.some(function (i) { return i.from_id === me.id && i.to_team === to.id; })) throw fail("already_vouched");
-      var c = me.card.contact;
-      g.intros.push({ id: uid(), from_id: me.id, from_team: team.id, to_team: to.id, giant: c.giant, door: c.door, used: false, at: Date.now() });
-      me.state.vouched += 1;
-      log(g, "vouch", me.id, { from_team: team.id, to_team: to.id, giant: c.giant, door: c.door });
-      save(g);
-      return { ok: true, to_no: to.no, to_name: to.name };
-    },
-
     hostState: function (code, pin) {
       var g = needHost(code, pin);
-      return { now: Date.now(), game: gameView(g, true),
+      return { now: Date.now(), game: gameView(g),
                players: g.players.map(function (p) { return playerRow(p, p.is_bot); }), teams: g.teams.map(teamRow),
-               moves: g.moves.map(moveView), intros: g.intros.map(introView) };
+               pitches: g.pitches.map(pitchRow), votes: g.votes.map(voteRow) };
     },
 
     hostEvents: function (code, pin) { return needHost(code, pin).events.slice(); },
@@ -297,27 +225,37 @@
         if ((arg.split !== "pick" && arg.split !== "random") || !(arg.teams >= 1 && arg.teams <= 8)) throw fail("bad_arg");
         g.setup = { split: arg.split, teams: Math.round(arg.teams) }; changed = true;
       } else if (action === "start" && g.phase === "lobby") {
-        if (!arg.rules || !arg.rules.giants || arg.rules.mode !== "teams") throw fail("bad_arg");
+        if (!arg.rules || arg.rules.mode !== "pitch" || !(arg.rules.rounds > 0)) throw fail("bad_arg");
         g.phase = "briefing"; g.round = 0; g.rules = arg.rules; g.briefing_ends_at = now + (arg.briefing_ms || 0); changed = true;
       } else if (action === "open" && (g.phase === "briefing" || g.phase === "reveal") && g.round < rounds) {
+        // the next buyer appears and the teams write
         if (!(arg.ms > 0)) throw fail("bad_arg");
         g.phase = "open"; g.round += 1; g.total_ms = arg.ms; g.ends_at = now + arg.ms; changed = true;
-      } else if (action === "close" && g.phase === "open") {
+      } else if (action === "vote" && g.phase === "open") {
+        // writing is over: the pitches go on the screen and everyone votes
+        if (!(arg.ms > 0)) throw fail("bad_arg");
+        g.phase = "vote"; g.total_ms = arg.ms; g.ends_at = now + arg.ms; changed = true;
+      } else if (action === "close" && g.phase === "vote") {
         // The last round closes the game; any other round goes to a reveal, with the next round on a timer.
         if (g.round >= rounds) { g.phase = "locked"; g.view = "closed"; g.ends_at = null; }
         else { g.phase = "reveal"; g.ends_at = arg.reveal_ms > 0 ? now + arg.reveal_ms : null; }
         changed = true;
-      } else if (action === "extend" && (g.phase === "briefing" || g.phase === "open" || (g.phase === "reveal" && g.ends_at))) {
+      } else if (action === "extend" && (g.phase === "briefing" || g.phase === "open" || g.phase === "vote" || (g.phase === "reveal" && g.ends_at))) {
         if (!(arg.ms > 0)) throw fail("bad_arg");
         if (g.phase === "briefing") g.briefing_ends_at = Math.max(g.briefing_ends_at, now) + arg.ms;
-        else { g.ends_at = Math.max(g.ends_at, now) + arg.ms; if (g.phase === "open") g.total_ms += arg.ms; }
+        else { g.ends_at = Math.max(g.ends_at, now) + arg.ms; if (g.phase !== "reveal") g.total_ms += arg.ms; }
         changed = true;
       } else if (action === "hold" && g.phase === "reveal") {
         g.ends_at = null; changed = true;     // the next round waits for the host
+      } else if (action === "hide") {
+        // the host takes a pitch off the screen and out of the vote (or puts it back)
+        var p = byId(g.pitches, arg.id);
+        if (!p) throw fail("no_pitch");
+        p.hidden = !!arg.hidden; changed = true;
       } else if (action === "view" && g.phase === "locked") {
         g.view = arg.view; changed = true;
       } else if (action === "reset") {
-        g.players = []; g.teams = []; g.moves = []; g.intros = []; g.events = [];
+        g.players = []; g.teams = []; g.pitches = []; g.votes = []; g.events = [];
         g.phase = "lobby"; g.round = 0; g.rules = null; g.view = "closed";
         g.briefing_ends_at = g.ends_at = g.total_ms = null; changed = true;
       }
@@ -326,20 +264,18 @@
       return { changed: changed };
     },
 
-    // The host laptop splits the class and deals the jobs (js/engine.js) and stores the result here.
-    // A new team or a newly dealt player starts with a clean state.
+    // The host laptop splits the class into teams (js/engine.js) and stores the result here.
     hostApply: function (code, pin, patch) {
       var g = needHost(code, pin);
       (patch.teams || []).forEach(function (u) {
         var t = byId(g.teams, u.id);
-        if (!t) { t = { id: u.id, state: B2B.engine.newState() }; g.teams.push(t); }
+        if (!t) { t = { id: u.id }; g.teams.push(t); }
         ["no", "name", "tagline"].forEach(function (k) { if (u[k] != null) t[k] = u[k]; });
       });
       (patch.players || []).forEach(function (u) {
         var p = byId(g.players, u.id);
         if (!p) return;
         ["role", "card", "pub"].forEach(function (k) { if (u[k] != null) p[k] = u[k]; });
-        if (!p.state) p.state = B2B.engine.newMemberState();
       });
       (patch.events || []).forEach(function (e) { log(g, String(e.type), e.actor || null, e.data || null); });
       save(g);
@@ -362,7 +298,7 @@
   // Remote back end (Supabase database functions)
   // =====================================================================
   // A call that gets no answer is given up after 10 seconds, so one stuck connection cannot freeze a phone or the host.
-  // The caller's loop simply asks again. (A move is the one call that is not repeated automatically.)
+  // The caller's loop simply asks again.
   var RPC_TIMEOUT_MS = 10000;
   function rpc(fn, params) {
     var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -387,15 +323,14 @@
   var remoteApi = {
     createGame: function (pin) { return rpc("sim_create_game", { p_pin: String(pin) }); },
     join: function (code, name, token, bot) { return rpc("sim_join", { p_code: code, p_name: name, p_token: token, p_bot: !!bot }); },
-    state: function (code, token) { return rpc("sim_team_state", { p_code: code, p_token: token }); },
-    public: function (code) { return rpc("sim_team_public", { p_code: code }); },
-    target: function (code, token, giant, message) { return rpc("sim_team_target", { p_code: code, p_token: token, p_giant: giant == null ? null : giant, p_message: message == null ? null : message }); },
-    move: function (code, token, move, introId) { return rpc("sim_team_move", { p_code: code, p_token: token, p_move: move, p_intro: introId == null ? null : String(introId) }); },
+    state: function (code, token) { return rpc("sim_pitch_state", { p_code: code, p_token: token }); },
+    public: function (code) { return rpc("sim_pitch_public", { p_code: code }); },
     pick: function (code, token, table) { return rpc("sim_team_pick", { p_code: code, p_token: token, p_table: Number(table) }); },
-    vouch: function (code, token, teamNumber) { return rpc("sim_team_vouch", { p_code: code, p_token: token, p_team: String(teamNumber == null ? "" : teamNumber) }); },
-    hostState: function (code, pin) { return rpc("sim_team_host_state", { p_code: code, p_pin: String(pin) }); },
+    write: function (code, token, text, tag) { return rpc("sim_pitch_write", { p_code: code, p_token: token, p_text: String(text == null ? "" : text), p_tag: String(tag || "") }); },
+    vote: function (code, token, pitchId) { return rpc("sim_pitch_vote", { p_code: code, p_token: token, p_pitch: String(pitchId || "") }); },
+    hostState: function (code, pin) { return rpc("sim_pitch_host_state", { p_code: code, p_pin: String(pin) }); },
     hostEvents: function (code, pin) { return rpc("sim_host_events", { p_code: code, p_pin: String(pin) }); },
-    host: function (code, pin, action, arg) { return rpc("sim_team_host", { p_code: code, p_pin: String(pin), p_action: action, p_arg: arg || {} }); },
+    host: function (code, pin, action, arg) { return rpc("sim_pitch_host", { p_code: code, p_pin: String(pin), p_action: action, p_arg: arg || {} }); },
     hostApply: function (code, pin, patch) { return rpc("sim_team_apply", { p_code: code, p_pin: String(pin), p_patch: patch }); }
   };
 
@@ -419,20 +354,14 @@
       bad_name: "Please enter your name.",
       closed: "This game has already finished.",
       not_joined: "You are not in this game yet.",
-      not_open: "The round is not open right now.",
-      not_your_job: "That is a team-mate's job. Talk to them.",
-      no_target: "Your founder has to choose a company first.",
-      target_locked: "Your team has already started on this company. It cannot switch now.",
-      no_budget: "Not enough budget left this round.",
-      already_done: "Your team has already done that.",
-      done: "Your team already has every yes.",
-      no_intro: "That introduction cannot be used here.",
-      bad_code: "There is no team with that number.",
+      not_open: "Writing time is over for this round.",
+      not_voting: "Voting is not open right now.",
+      bad_text: "Write your pitch first.",
+      bad_tag: "Pick a label for your pitch.",
+      no_pitch: "That pitch is not in this vote.",
+      own_pitch: "That is your own table's pitch. Vote for another one.",
       bad_table: "There is no table with that number.",
       in_team: "You are already in a team.",
-      own_team: "That is your own team. Your founder can already use the person you know.",
-      no_vouches: "You have no introductions left to give.",
-      already_vouched: "You have already introduced that team.",
       bad_arg: "That action could not be completed.",
       network: "No connection. Trying again…"
     };

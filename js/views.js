@@ -23,68 +23,44 @@
     } catch (e) { out = ""; }
     return (V.qr[url] = out);
   }
-  function doorName(d) { return V.cards.doors[d] || "Door " + (d + 1); }
-  function moveName(k) { return (V.cards.moves[k] || {}).title || k; }
-  function slotsOf(pub) { return (pub.game.rules && pub.game.rules.slots) || cfg.game.slots; }
-  function giantIds(pub) { return (pub.game.rules && pub.game.rules.giants) || []; }
+  function buyer(round) { return (V.cards.buyers || [])[round - 1] || { who: "Buyer " + round, title: "", worry: "" }; }
+  function tag(k) { return (V.cards.tags || {})[k] || { title: k, sub: "" }; }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : /ch$/.test(w) ? "es" : "s"); }
+  function d1(n) { return n == null ? "–" : (Math.round(n * 10) / 10).toFixed(1); }
 
   // ---------- building blocks ----------
-  function bench(key) {
-    var b = V.bench[key];
-    if (b && b.value) {
-      return '<div class="bench filled"><span class="label">Real world</span><br><b>' + esc(b.value) + '</b><span class="src">' + esc(b.source || "") + "</span></div>";
-    }
-    return cfg.showEmptyBenchmarks === false ? "" : '<div class="bench">Real-world benchmark: to be added</div>';
-  }
   // items: [{label, width (0..100), value, note, base, empty}]
   function bars(items, compact) {
-    return '<div class="bars' + (compact ? " compact" : "") + '">' + items.map(function (it) {
+    return '<div class="bars' + (compact === "tight" ? " compact tight" : compact ? " compact" : "") + '">' + items.map(function (it) {
       return '<div class="bar' + (it.base ? " base" : "") + (it.empty ? " empty" : "") + '" title="' + esc(it.label + ": " + it.value + (it.note ? " (" + it.note + ")" : "")) + '">' +
         '<div class="top"><span>' + esc(it.label) + '</span><span class="v num">' + esc(it.value) + (it.note ? "<small>" + esc(it.note) + "</small>" : "") + "</span></div>" +
         '<div class="track">' + (it.empty ? "" : '<div class="fill" style="width:' + Math.max(0, Math.min(100, it.width)) + '%"></div>') + "</div></div>";
     }).join("") + "</div>";
   }
-  function rateBar(label, r, base, none) {
-    return { label: label, width: r.pct || 0, value: r.n ? pct(r.pct) : none || "not tried", note: r.n ? r.won + " of " + r.n : "", base: !!base, empty: !r.n };
-  }
-  function moveBars(list, compact, baseKey) {
-    return bars(list.filter(function (x) { return x.rate.n || x.key === "cold" || x.key === "intro"; })
-      .sort(function (a, b) { return (b.rate.pct == null ? -1 : b.rate.pct) - (a.rate.pct == null ? -1 : a.rate.pct); })
-      .map(function (x) { return rateBar(moveName(x.key), x.rate, x.key === (baseKey || "cold")); }), compact);
-  }
-  function panel(title, body, benchKey, sub) {
-    return '<div class="s-panel"><h3>' + esc(title) + "</h3>" + (sub ? '<div class="muted">' + esc(sub) + "</div>" : "") + body + '<div class="grow"></div>' + (benchKey ? bench(benchKey) : "") + "</div>";
+  function panel(title, body, sub) {
+    return '<div class="s-panel"><h3>' + esc(title) + "</h3>" + (sub ? '<div class="muted">' + esc(sub) + "</div>" : "") + body + '<div class="grow"></div></div>';
   }
   function stat(n, d) { return '<div class="stat"><div class="n num">' + esc(n) + '</div><div class="d">' + esc(d) + "</div></div>"; }
   function counter(n, label, cls) { return '<div class="s-panel counter' + (cls ? " " + cls : "") + '"><div class="n num">' + esc(n) + '</div><div class="label">' + esc(label) + "</div></div>"; }
-
-  // The funnel: how many start-ups have opened each door.
-  function funnelBars(f, compact) {
-    var n = f.startups || 0;
-    return bars([0, 1, 2, 3].map(function (d) {
-      return { label: d === 3 ? "Got the executive's signature" : "Got past " + (d === 0 ? "the manager" : doorName(d).toLowerCase()), width: n ? (f.opened[d] / n) * 100 : 0,
-               value: n ? pct((f.opened[d] / n) * 100) : "–", note: f.opened[d] + " of " + n, base: d === 3 };
-    }), compact);
+  function buyerBlock(g, small) {
+    var b = buyer(g.round);
+    return '<div class="s-panel buyerbox' + (small ? " small" : "") + '"><div class="label">Buyer ' + g.round + " of " + g.rounds + " · " + esc(b.who) + (b.title ? ", " + esc(b.title) : "") +
+      '</div><div class="quote">“' + esc(b.worry) + "”</div></div>";
   }
-  // The race: one lane per team, a cell for each of the four people. Works on public data.
-  function giantName(id) { var g = (V.cards.giants || []).filter(function (x) { return x.id === id; })[0]; return g ? g.name : id || ""; }
-  function race(pub, small) {
-    var slots = slotsOf(pub), teams = (pub.teams || []).slice().sort(function (a, b) { return a.no - b.no; });
-    return '<div class="race' + (small ? " small" : "") + '"><div class="lane hd"><span>Team</span>' + [0, 1, 2, 3].map(function (d) { return "<span>" + esc(doorName(d)) + "</span>"; }).join("") + "<span></span></div>" +
-      teams.map(function (t) {
-        var won = t.rank != null && t.rank <= slots, late = t.rank != null && !won;
-        return '<div class="lane' + (won ? " won" : late ? " late" : "") + '"><span class="who"><b class="num">' + t.no + "</b> <b>" + esc(t.name) + '</b><small>' + (t.giant ? esc(giantName(t.giant)) : "choosing a company") + "</small></span>" +
-          [0, 1, 2, 3].map(function (d) { return '<span class="st' + (d < t.progress ? " on" : d === t.progress && t.giant ? " now" : "") + '"></span>'; }).join("") +
-          '<span class="end">' + (won ? "Signed" : late ? "Too late" : t.giant ? t.progress + " of 4" : "") + "</span></div>";
-      }).join("") + "</div>";
+  // The table of teams, by votes.
+  function leaderboard(rows, compact) {
+    var top = rows.reduce(function (a, s) { return Math.max(a, s.votes); }, 0);
+    return bars(rows.map(function (s) {
+      return { label: s.place + ". Table " + s.no + " · " + s.name, width: top ? (s.votes / top) * 100 : 0, value: String(s.votes), note: s.votes === 1 ? "vote" : "votes", base: s.place !== 1 };
+    }), rows.length > 5 ? "tight" : compact);
   }
-  // Who is in which team: shown while people find their seats.
+  // Who is in which team: shown while people settle.
   function roster(pub) {
     var teams = (pub.teams || []).slice().sort(function (a, b) { return a.no - b.no; });
     return '<div class="teamgrid" style="grid-template-columns:repeat(' + Math.min(4, Math.max(2, Math.ceil(teams.length / 2))) + ',minmax(0,1fr))">' + teams.map(function (t) {
       var mates = pub.players.filter(function (p) { return p.team === t.no; });
       return '<div class="s-panel teamcard"><div class="no num">' + t.no + '</div><div class="nm">' + esc(t.name) + '</div><div class="mates">' +
-        mates.map(function (p) { return esc(p.name); }).join(" · ") + '</div><div class="tg">' + (t.giant ? "→ " + esc(giantName(t.giant)) : "choosing a company…") + "</div></div>";
+        mates.map(function (p) { return esc(p.name); }).join(" · ") + "</div></div>";
     }).join("") + "</div>";
   }
 
@@ -108,139 +84,135 @@
         : '<div class="names" style="max-height:14rem">' + pub.players.slice().reverse().map(function (p) { return '<span class="chip plain">' + esc(p.name) + "</span>"; }).join("") + "</div>") + "</div></div>";
   };
   V.briefing = function (pub) {
-    var chosen = (pub.teams || []).filter(function (t) { return t.giant; }).length, all = (pub.teams || []).length;
     var seated = pub.game.rules && pub.game.rules.split === "pick";
-    return '<div class="roundtop"><div><div class="label" style="font-size:1rem">' + (seated ? "Read your job out loud · choose a company" : "Find your team · read your job · choose a company") + '</div><div class="s-h1">' + (seated ? "Your table is your team." : "Sit with your team.") + "</div></div>" +
-      '<div class="s-sub num" style="text-align:right">' + chosen + " of " + all + " teams<br>have chosen a company</div>" +
-      '<div style="text-align:right"><div class="label" style="font-size:0.9rem">Round 1 starts in</div><div class="giant num" style="font-size:6rem" data-clock></div></div></div>' +
-      roster(pub) + '<ol class="rules small" style="padding:0;margin:1.2rem 0 0">' + V.cards.rules.map(function (r) { return "<li><span>" + esc(r) + "</span></li>"; }).join("") + "</ol>";
+    return '<div class="roundtop" style="grid-template-columns:1fr auto"><div><div class="label" style="font-size:1rem">' + (seated ? "Your table is one start-up" : "Find your team and sit together") + '</div><div class="s-h1">' + (seated ? "Your table is your team." : "Sit with your team.") + "</div></div>" +
+      '<div style="text-align:right"><div class="label" style="font-size:0.9rem">First buyer in</div><div class="giant num" style="font-size:6rem" data-clock></div></div></div>' +
+      roster(pub) + '<ol class="rules small" style="padding:0;margin:1.2rem 0 0">' + (V.cards.rules || []).map(function (r) { return "<li><span>" + esc(r) + "</span></li>"; }).join("") + "</ol>";
   };
-  // A round in play: the clock and the race.
+  // Step 1: the buyer, the clock, and how many tables have a pitch.
   V.round = function (pub) {
-    var g = pub.game, R = g.rules, now = pub.moves.filter(function (m) { return m.round === g.round && m.success != null; });
-    return '<div class="roundtop"><div><div class="label" style="font-size:1rem">Round ' + g.round + " of " + g.rounds + " · budget " + R.budget + ' per team</div><div class="s-h1" style="font-size:3.2rem">Get inside first.</div>' +
-      '<div class="s-sub" style="font-size:1.05rem;margin-top:0.3rem">Each company signs only the first team to get all four yeses.</div></div>' +
-      '<div class="counters" style="grid-template-columns:repeat(2,auto)">' + counter(now.filter(function (m) { return m.success; }).length, "doors opened this round") + counter(pub.intros.length, "introductions between teams") + "</div>" +
-      '<div class="giant num" style="font-size:6.5rem" data-clock></div></div>' + race(pub, false);
+    var g = pub.game, tags = (g.rules && g.rules.tags) || E.TAGS, n = (pub.teams || []).length;
+    return '<div class="roundtop" style="grid-template-columns:1fr auto"><div><div class="label" style="font-size:1rem">Round ' + g.round + " of " + g.rounds + ' · write your pitch</div><div class="s-h1" style="font-size:3.2rem">One sentence to win this buyer.</div></div>' +
+      '<div class="giant num" style="font-size:6.5rem" data-clock></div></div>' +
+      buyerBlock(g) +
+      '<div class="writefoot"><div class="taglegend">' + tags.map(function (k) { return '<div class="tg"><b>' + esc(tag(k).title) + "</b><span>" + esc(tag(k).sub) + "</span></div>"; }).join("") + "</div>" +
+      counter(pub.wrote + " of " + n, "tables have a pitch") + "</div>";
   };
-  // After a round: which moves worked, and how far the room has got.
+  // Step 2: every pitch, with no team on it, and the clock.
+  V.vote = function (pub) {
+    var g = pub.game, list = pub.ballot || [], voters = pub.players.filter(function (p) { return p.role; }).length;
+    var cols = list.length <= 4 ? 2 : list.length <= 6 ? 3 : 4, size = list.length <= 4 ? "big" : list.length <= 6 ? "mid" : "small";
+    return '<div class="roundtop" style="grid-template-columns:1fr auto auto"><div><div class="label" style="font-size:1rem">Round ' + g.round + " of " + g.rounds + " · you are the buyer now · " + esc(buyer(g.round).who) +
+      '</div><div class="s-h2" style="font-size:1.9rem">“' + esc(buyer(g.round).worry) + "”</div></div>" +
+      counter(pub.cast + " of " + voters, "have voted") + '<div class="giant num" style="font-size:6rem" data-clock></div></div>' +
+      (list.length ? '<div class="pitchgrid ' + size + '" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + list.map(function (p, i) {
+        return '<div class="s-panel pitchcard"><div class="ltr num">' + String.fromCharCode(65 + i) + '</div><div class="tx">“' + esc(p.text) + "”</div></div>";
+      }).join("") + "</div>" + '<div class="s-sub" style="text-align:center;margin-top:0.8rem;font-size:1.15rem">Vote on your phone for the best pitch that is not your own table\'s.</div>'
+        : '<div style="flex:1;display:grid;place-items:center"><div class="s-panel"><div class="s-h2">No table wrote a pitch this round.</div></div></div>');
+  };
+  // Step 3: the votes, round by round; and at the end, the final table.
   V.reveal = function (pub) {
-    var g = pub.game, r = g.round, last = g.phase === "locked", slots = slotsOf(pub);
-    var f = B2B.stats.funnel(pub.teams || [], slots), rates = B2B.stats.moveRates(pub.moves, last ? null : r);
-    var signedNow = (pub.teams || []).filter(function (p) { return p.rank != null; });
-    return '<div class="s-cols" style="grid-template-columns:1fr 1.15fr;align-items:stretch;gap:2rem"><div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
-      '<div><div class="label" style="font-size:1rem">' + (last ? "The game is over" : "Round " + r + " of " + g.rounds) + '</div><div class="s-h1" style="font-size:3.1rem">' + (last ? "What opened the doors" : "What worked this round") + "</div></div>" +
-      '<div class="s-panel" style="flex:1;min-height:0">' + '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">How often each move opened a door' + (last ? ", whole game" : "") + ' · chances set by us</div>' + moveBars(rates, false) + "</div>" +
-      (last ? "" : '<div class="s-panel next"><div class="row"><div><div class="label" style="font-size:0.9rem">Next</div><div class="s-h2">Round ' + (r + 1) + " of " + g.rounds + "</div></div>" +
-        (g.ends_at ? '<div class="s-h1 num" data-clock></div>' : '<div class="s-sub">waiting for the host</div>') + "</div></div>") + "</div>" +
-      '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0"><div class="s-panel"><div class="label" style="font-size:0.95rem;margin-bottom:0.5rem">How far the teams have got · ' + signedNow.length + " with every yes</div>" + funnelBars(f, true) + "</div>" +
-      '<div class="s-panel" style="flex:1;min-height:0">' + race(pub, true) + "</div></div></div>";
+    var g = pub.game, r = g.round, last = g.phase === "locked", rows = pub.results || [], top = rows.filter(function (x) { return x.win; }), max = rows.length ? rows[0].votes : 0;
+    return '<div class="s-cols" style="grid-template-columns:1.25fr 1fr;align-items:stretch;gap:2rem"><div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
+      '<div><div class="label" style="font-size:1rem">' + (last ? "The last buyer" : "Round " + r + " of " + g.rounds) + " · " + esc(buyer(r).who) + '</div><div class="s-h1" style="font-size:3rem">' + (top.length > 1 ? "A tie for the buyer's vote" : "The pitch that won the buyer") + "</div></div>" +
+      (top.length ? top.slice(0, 2).map(function (x) {
+        return '<div class="s-panel winbox"><div class="label">Table ' + x.team_no + " · " + esc(x.team_name) + " · " + plural(x.votes, "vote") + " · " + esc(tag(x.tag).title) + '</div><div class="quote">“' + esc(x.text) + "”</div></div>";
+      }).join("") : '<div class="s-panel"><div class="s-h2">Nobody voted this round.</div></div>') +
+      '<div class="s-panel" style="flex:1;min-height:0;overflow:hidden"><div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">Every pitch this round</div>' +
+      bars(rows.map(function (x) { return { label: "Table " + x.team_no + " · " + tag(x.tag).title, width: max ? (x.votes / max) * 100 : 0, value: String(x.votes), note: x.votes === 1 ? "vote" : "votes", base: !x.win }; }), rows.length > 4 ? "tight" : true) + "</div></div>" +
+      '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0"><div class="s-panel" style="flex:1;min-height:0;overflow:hidden"><div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">' + (last ? "Final result · votes over " + g.rounds + " rounds" : "The tables so far") + "</div>" +
+      leaderboard(pub.standings || [], true) + "</div>" +
+      (last ? '<div class="s-panel next"><div class="s-h2">The game is over.</div><div class="s-sub">Which kind of pitch won this room? Next slide.</div></div>'
+            : '<div class="s-panel next"><div class="row"><div><div class="label" style="font-size:0.9rem">Next</div><div class="s-h2">Buyer ' + (r + 1) + " of " + g.rounds + "</div></div>" +
+              (g.ends_at ? '<div class="s-h1 num" data-clock></div>' : '<div class="s-sub">waiting for the host</div>') + "</div></div>") + "</div></div>";
   };
   V.closed = function (pub) { return V.reveal(pub); };
-  // The live game slide: follows the phase to the end.
   V.stale = function () {
     return '<div style="flex:1;display:grid;place-items:center"><div class="s-panel" style="max-width:46rem"><div class="s-h2">This game needs a restart</div>' +
       '<p class="s-sub" style="margin-top:0.6rem">It was started from an out-of-date page. Reload the host panel, press Reset game, and start again.</p></div></div>';
   };
+  // The live game slide: follows the phase to the end.
   V.game = function (pub, code) {
     if (E.stale(pub.game)) return V.stale();
     var p = pub.game.phase;
-    return p === "lobby" ? V.lobby(pub, code) : p === "briefing" ? V.briefing(pub) : p === "open" ? V.round(pub) : V.reveal(pub);
+    return p === "lobby" ? V.lobby(pub, code) : p === "briefing" ? V.briefing(pub) : p === "open" ? V.round(pub) : p === "vote" ? V.vote(pub) : V.reveal(pub);
   };
 
-  // ---------- results ----------
-  function signedPct(g) { return g.n ? pct(g.signed.pct) : "–"; }
-  function groupBars(a, la, b, lb) {
-    return bars([
-      { label: la, width: a.signed.pct || 0, value: a.n ? pct(a.signed.pct) : "nobody", note: a.n ? a.signed.won + " of " + a.n : "", empty: !a.n },
-      { label: lb, width: b.signed.pct || 0, value: b.n ? pct(b.signed.pct) : "nobody", note: b.n ? b.signed.won + " of " + b.n : "", base: true, empty: !b.n }
-    ], true);
+  // ---------- results (st = B2B.stats.compute) ----------
+  function tagBars(tags, field, compact) {
+    var used = tags.filter(function (t) { return t.pitches; }), top = used.reduce(function (a, t) { return Math.max(a, t[field] || 0); }, 0);
+    if (!used.length) return '<p class="muted">No pitches.</p>';
+    return bars(used.slice().sort(function (a, b) { return (b[field] || 0) - (a[field] || 0); }).map(function (t) {
+      var value = field === "share" || field === "used" ? pct(t[field]) : field === "perPitch" ? d1(t.perPitch) : String(t[field]);
+      var note = field === "share" ? plural(t.votes, "vote") + " for " + plural(t.pitches, "pitch")
+        : field === "used" ? plural(t.pitches, "pitch") : field === "perPitch" ? "from " + plural(t.pitches, "pitch") : "";
+      return { label: t.title, width: top ? ((t[field] || 0) / top) * 100 : 0, value: value, note: note, base: t.key === "price" };
+    }), compact);
   }
-  function d1(n) { return n == null ? "–" : (Math.round(n * 10) / 10).toFixed(1); }
+  function winnersList(st, compact) {
+    return '<div class="winlist' + (compact ? " compact" : "") + '">' + st.rounds.map(function (b) {
+      var w = b.winners[0];
+      return '<div class="wl"><div class="label">' + esc(b.buyer.who) + (w ? " · table " + w.team_no + " · " + esc(tag(w.tag).title) + " · " + plural(w.votes, "vote") + (b.winners.length > 1 ? " (tied)" : "") : "") + "</div>" +
+        (w ? "<p>“" + esc(w.text) + "”</p>" : '<p class="muted">No votes.</p>') + "</div>";
+    }).join("") + "</div>";
+  }
 
   V.quick = function (st, noHead) {
-    var f = st.funnel, n = st.network;
-    return (noHead ? "" : '<div class="pagehead"><div class="s-h2">What just happened in this room</div><div class="s-sub num">' + st.counts.startups + " teams · " + st.counts.players + " players · " + st.counts.giants + (st.counts.giants === 1 ? " company · " : " companies · ") + st.counts.moves + " marketing moves</div></div>") +
-      '<div class="s-cols" style="grid-template-columns:1.2fr 1fr;align-items:stretch;gap:2rem"><div class="s-panel" style="display:flex;flex-direction:column;min-height:0;gap:0.8rem">' +
-      '<div class="label" style="font-size:1rem">How far the teams got</div>' + funnelBars(f, false) + "</div>" +
-      '<div style="display:flex;flex-direction:column;gap:1rem;justify-content:center">' +
-      '<div class="s-panel">' + stat((n.cold.n ? pct(n.cold.pct) : "–") + " vs " + (n.intro.n ? pct(n.intro.pct) : "–"), "A cold email opened the door, against an introduction. Chances set by us.") + "</div>" +
-      '<div class="s-panel">' + (n.groups.yes.n && n.groups.no.n
-        ? stat(signedPct(n.groups.yes) + " vs " + signedPct(n.groups.no), "of teams got every yes: those that used an introduction, against those that never did.")
-        : stat(n.groups.yes.n + " of " + f.startups, "teams used an introduction. " + (n.groups.yes.n ? n.groups.yes.signed.won + " of them got every yes." : "Nobody traded one."))) + "</div>" +
-      '<div class="s-panel">' + stat(f.winners + " of " + f.startups, "teams won a contract." + (f.signed > f.winners ? " " + (f.signed - f.winners) + " more got every yes, but too late:" : "") +
-        " each company signed only the first team.") + "</div></div></div>";
+    var c = st.counts, lead = st.standings[0];
+    return (noHead ? "" : '<div class="pagehead"><div class="s-h2">What just happened in this room</div><div class="s-sub num">' + plural(c.teams, "table") + " · " + plural(c.players, "player") + " · " + c.pitches + " pitches · " + plural(c.votes, "vote") + "</div></div>") +
+      '<div class="s-cols" style="grid-template-columns:1fr 1.15fr;align-items:stretch;gap:2rem"><div class="s-panel" style="display:flex;flex-direction:column;min-height:0;gap:0.8rem">' +
+      '<div class="label" style="font-size:1rem">Which kind of pitch won your votes</div>' + tagBars(st.tags, "share", false) +
+      '<p class="muted" style="margin-top:auto">Share of all votes. You were the buyers: this is your own judgement, with no chances set by us.</p></div>' +
+      '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
+      (lead ? '<div class="s-panel">' + stat("Table " + lead.no, esc(lead.name) + " won the room with " + plural(lead.votes, "vote") + ".") + "</div>" : "") +
+      '<div class="s-panel" style="flex:1;min-height:0;overflow:hidden"><div class="label" style="font-size:1rem;margin-bottom:0.5rem">The pitch that won each buyer</div>' + winnersList(st, true) + "</div></div></div>";
   };
 
   V.panels = {
-    funnel: function (st) { return panel("How far the teams got", funnelBars(st.funnel, true), "funnel", "Share of teams that opened each door"); },
-    moves: function (st) { return panel("What opened doors", moveBars(st.moves, true), "moves", "How often each move worked. The chances were set by us."); },
-    cold: function (st) {
-      var c = st.network.cold;
-      return panel("Cold outreach", stat(c.n ? pct(c.pct) : "–", c.n ? c.won + " of " + c.n + " cold emails opened a door. (A low chance, set by us.)" : "Nobody sent a cold email."), "cold");
+    tags: function (st) { return panel("Which kind of pitch won votes", tagBars(st.tags, "share", true), "Share of all votes in this room, by the label the table chose"); },
+    used: function (st) { return panel("What the tables chose to say", tagBars(st.tags, "used", true), "Share of all pitches, by label"); },
+    perpitch: function (st) { return panel("Votes per pitch", tagBars(st.tags, "perPitch", true), "Average votes one pitch of each kind drew"); },
+    winners: function (st) { return panel("The pitch that won each buyer", winnersList(st, true), "As voted by this room"); },
+    leaders: function (st) { return panel("The tables", leaderboard(st.standings, true), "Votes from the other tables, over " + st.counts.rounds + " rounds"); },
+    price: function (st) {
+      var p = st.price.price, r = st.price.rest;
+      if (!p.pitches) return panel("Did anyone lead with price?", stat("0 of " + st.counts.pitches, "pitches in this room led with price."), "Pitches labelled \"Price\"");
+      return panel("Did price win the buyer?", stat(d1(p.perPitch) + " vs " + d1(r.perPitch), "votes per pitch: the " + plural(p.pitches, "pitch") + " that led with price, against the " + r.pitches + " that led with something else."),
+        "Pitches labelled \"Price\", as voted by this room");
     },
-    network: function (st) {
-      var n = st.network;
-      return panel("Did an introduction change the result?", groupBars(n.groups.yes, "Used an introduction", n.groups.no, "Never did") +
-        '<p class="muted" style="margin-top:0.5rem">' + n.given + " introductions went from one team to another, " + n.used + " were used. One opened the door " + (n.intro.n ? pct(n.intro.pct) : "–") +
-        " of the time; a cold email, " + (n.cold.n ? pct(n.cold.pct) : "–") + ".</p>", "network", "Share of teams that got every yes");
-    },
-    content: function (st) {
-      var c = st.content;
-      return panel("Did a case study help?", groupBars(c.yes, "Published", c.no, "Did not") +
-        '<p class="muted" style="margin-top:0.5rem">Doors opened on average: ' + d1(c.yes.doors) + " against " + d1(c.no.doors) + ".</p>", "content", "Share of teams that got every yes");
-    },
-    message: function (st) {
-      var m = st.message;
-      return panel("Did the right message matter?", groupBars(m.right, "Right message", m.wrong, "Wrong message") +
-        '<p class="muted" style="margin-top:0.5rem">' + m.researched + (m.researched === 1 ? " team" : " teams") + " spent budget on research to find out.</p>", "message", "Led with what the company cares about most, or not: share of teams that got every yes");
-    },
-    targeting: function (st) {
-      var t = st.targeting;
-      return panel("Did it pay to go where you knew someone?", groupBars(t.yes, "A member knew someone there", t.no, "Nobody did") +
-        '<p class="muted" style="margin-top:0.5rem">Doors opened on average: ' + d1(t.yes.doors) + " against " + d1(t.no.doors) + ".</p>", "targeting", "Share of teams that got every yes");
-    },
-    stuck: function (st) {
-      var n = st.stuck.reduce(function (a, b) { return a + b; }, 0);
-      return panel("Where campaigns ended", bars(st.stuck.map(function (x, d) {
-        return { label: d === 0 ? "Never got past the first door" : d === 4 ? "Got the signature" : "Stopped at " + doorName(d).toLowerCase(), width: n ? (x / n) * 100 : 0, value: String(x), note: n ? pct((x / n) * 100) : "", base: d === 4 };
-      }), true), "stuck", "Teams, by the last door they reached");
-    },
-    winners: function (st) {
-      var w = st.winners;
-      if (!w.n) return panel("What the winners did", '<p class="muted">No team got every yes in this game.</p>', "winners");
-      return panel("What the teams with every yes did", bars(w.rows.map(function (r) {
-        return { label: r.label, width: r.won.pct || 0, value: pct(r.won.pct), note: "the rest: " + (r.rest.n ? pct(r.rest.pct) : "–") };
-      }), true), "winners", "Share of the " + w.n + " that got every yes, against the " + w.others + " that did not");
-    },
-    leaders: function (st) {
-      function list(rows, name, val) {
-        if (!rows.length) return '<p class="muted">Nobody.</p>';
-        return '<ol class="leaders">' + rows.slice(0, 3).map(function (x) {
-          return "<li><span>" + name(x) + '</span><span class="num">' + val(x) + "</span></li>";
-        }).join("") + "</ol>";
-      }
-      return panel("Top of the room", '<div class="label" style="margin-top:0.2rem">Teams</div>' +
-        list(st.leaders.startups, function (x) { return "<b>Team " + x.no + '</b> <span class="muted">' + esc(x.name) + "</span>"; }, function (x) { return x.points + " pts"; }) +
-        '<div class="label" style="margin-top:0.5rem">Best-connected: teams they introduced that got every yes</div>' +
-        list(st.leaders.connectors, function (x) { return "<b>" + esc(x.name) + '</b> <span class="muted">team ' + x.no + "</span>"; }, function (x) { return x.helped + " of " + x.gave; }), null);
-    },
-    giants: function (st) {
-      return panel("Who went after whom", bars(st.giants.map(function (g) {
-        return { label: g.name, width: st.counts.startups ? (g.startups / st.counts.startups) * 100 : 0, value: g.startups + (g.startups === 1 ? " team" : " teams"), note: g.winners.length ? "signed team " + g.winners[0].no : "signed nobody" };
-      }), true), "giants", "Each company signed only the first team");
+    best: function (st) {
+      var b = st.best;
+      return panel("The room's favourite pitch", b ? '<div class="quote small">“' + esc(b.text) + '”</div><p class="muted">Table ' + b.team_no + " · " + esc(tag(b.tag).title) + " · " + plural(b.votes, "vote") + "</p>" : '<p class="muted">No pitches.</p>', "Most votes in any round");
     }
   };
-  // One panel per door: which moves worked on that person.
-  ["manager", "security", "procurement", "executive"].forEach(function (key, d) {
-    V.panels[key] = function (st) {
-      return panel(["At the manager’s door", "At the security door", "At the procurement door", "At the executive’s door"][d], moveBars(st.doors[d], true), "door_" + key, "How often each move opened this door. The chances were set by us.");
+  // One panel per label: how the room judged the pitches that carried it.
+  ["trust", "proof", "step", "partner"].forEach(function (k) {
+    V.panels["tag_" + k] = function (st) {
+      var t = st.tags.filter(function (x) { return x.key === k; })[0], title = "Pitches labelled “" + tag(k).title + "”";
+      if (!t || !t.pitches) return panel(title, stat("0 of " + st.counts.pitches, "pitches in this room carried this label."), "As labelled by the tables");
+      return panel(title, stat(d1(t.perPitch) + " vs " + d1(st.avgPerPitch), "votes per pitch: the " + plural(t.pitches, "pitch") + " with this label, against the average pitch in this room.") +
+        (t.top ? '<div class="quote small" style="margin-top:0.7rem">“' + esc(t.top.text) + '”</div><p class="muted">The one the room liked best: table ' + t.top.team_no + ", " + plural(t.top.votes, "vote") + ".</p>" : ""),
+        "As labelled by the tables and voted by this room");
+    };
+  });
+  // One panel per buyer: which labels drew that buyer's votes.
+  [0, 1, 2].forEach(function (i) {
+    V.panels["buyer" + (i + 1)] = function (st) {
+      var b = st.rounds[i];
+      if (!b) return panel("Buyer " + (i + 1), '<p class="muted">Not played.</p>');
+      var by = {}, top = 0;
+      b.rows.forEach(function (x) { by[x.tag] = (by[x.tag] || 0) + x.votes; });
+      Object.keys(by).forEach(function (k) { top = Math.max(top, by[k]); });
+      var w = b.winners[0];
+      return panel(b.buyer.who, '<div class="quote small">“' + esc(b.buyer.worry) + "”</div>" +
+        bars(Object.keys(by).sort(function (a, c) { return by[c] - by[a]; }).map(function (k) { return { label: tag(k).title, width: top ? (by[k] / top) * 100 : 0, value: String(by[k]), note: by[k] === 1 ? "vote" : "votes", base: k === "price" }; }), true) +
+        (w ? '<p class="muted" style="margin-top:0.5rem">Winner: table ' + w.team_no + ", “" + esc(w.text) + "”</p>" : ""), "What won this buyer's vote in this room");
     };
   });
   var Pn = V.panels;
   function head(title, n) { return '<div class="pagehead"><div class="s-h2">' + esc(title) + '</div><div class="s-sub num">' + n + " of 2</div></div>"; }
-  V.full1 = function (st) { return head("What opened the doors", 1) + '<div class="dash c4 even">' + Pn.funnel(st) + Pn.moves(st) + Pn.network(st) + Pn.content(st) + "</div>"; };
-  V.full2 = function (st) { return head("Who got in, and how", 2) + '<div class="dash c4 even">' + Pn.winners(st) + Pn.message(st) + Pn.targeting(st) + Pn.leaders(st) + "</div>"; };
+  V.full1 = function (st) { return head("Which kind of pitch won this room", 1) + '<div class="dash c4 even">' + Pn.tags(st) + Pn.used(st) + Pn.perpitch(st) + Pn.leaders(st) + "</div>"; };
+  V.full2 = function (st) { return head("Buyer by buyer", 2) + '<div class="dash c3">' + Pn.buyer1(st) + Pn.buyer2(st) + Pn.buyer3(st) + "</div>"; };
 
   V.redraw = function (el, html) { el.innerHTML = html; };
 

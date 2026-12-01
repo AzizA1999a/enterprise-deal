@@ -25,12 +25,12 @@
 
   function render() {
     var pub = S.pub;
-    var key = JSON.stringify(pub ? [pub.game, pub.players, pub.teams, pub.moves.length, pub.intros.length, !!pub.full] : pub);
+    var key = JSON.stringify(pub ? [pub.game, pub.players, pub.teams, pub.wrote, pub.cast, pub.ballot, pub.results, pub.standings, !!pub.full] : pub);
     if (key === S.key) return;
     S.key = key;
     var bots = pub ? pub.players.filter(function (p) { return p.is_bot; }).length : 0;
     var g = pub && pub.game;
-    var phaseName = g ? { lobby: "Joining", briefing: "Briefing", open: "Round " + g.round, reveal: "Round " + g.round + " result", locked: "Results" }[g.phase] : "";
+    var phaseName = g ? { lobby: "Joining", briefing: "Briefing", open: "Round " + g.round + " · writing", vote: "Round " + g.round + " · voting", reveal: "Round " + g.round + " result", locked: "Results" }[g.phase] : "";
     bar.innerHTML = '<div class="title">' + esc(cfg.title) + ' <span class="muted" style="font-weight:500">· ' + esc(cfg.subtitle) + "</span></div>" +
       '<div class="right">' + (bots ? '<span class="chip sim">Simulated run · ' + bots + " simulated players</span>" : "") +
       (pub ? '<span class="chip">' + esc(phaseName) + "</span>" : "") + "</div>";

@@ -1,16 +1,16 @@
 # The Enterprise Deal
 
-A classroom team game about marketing a start-up to a large company, played in four short rounds. Students
-join on their phones and tap the number of the table they are sitting at; each table becomes a team, so
-nobody has to move (the app can also split the class at random instead). Each team is one
-start-up going after one large company, and has to get four people there to say yes: a manager, security,
-procurement and an executive. Each round a team spends a small marketing budget on moves (a cold email, a
-case study, proof, a pilot, a partner), and each move has a chance of opening the door the team stands at.
-A company signs only the first team that gets every yes, so it is a race.
+A classroom pitch contest about marketing a start-up to a large company. Students join on their phones and
+tap the number of the table they are sitting at; each table becomes a team, so nobody has to move (the app
+can also split the class at random instead). Each team is one start-up.
 
-Inside a team every member has a job and holds a different piece, so the team has to talk: the founder
-spends the budget but cannot see the chances, an analyst sees the chances and chooses the message, and a
-networker knows one person inside a company and trades introductions with the other teams.
+There are three rounds. In each one a buyer at a big company appears on the screen with one worry. Every
+table writes one sentence to win that buyer over, and labels it: trust, proof, small first step, partner or
+price. Then every pitch goes on the screen without a table name, and every player votes, as the buyer, for
+the best pitch that is not their own table's. A vote is a point; the table with the most votes wins.
+
+Nothing in the result is set by the game: the class writes the pitches and casts the votes. Afterwards the
+slides show which kind of pitch this room rewarded, next to the research.
 
 ## The pages
 
@@ -38,65 +38,44 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
 1. Open `host.html`, press **Create game**, then **Open the presentation**. Move that window to the
    projector and press **F** for full screen.
 2. Arrow keys (or a clicker) move through the slides. Some slides reveal one item per click.
-3. On the game slide, small controls sit at the bottom left: **−** and **+** set the number of teams, then
-   **Start**, then per round **+30 s** and
-   **Close the round**, and during a reveal **Start round 2 now** and **Hold**. They are faint until you
-   point at them. If you press nothing after Start, the whole game runs on the clock.
-4. Students scan the QR code on that slide and type their name.
-5. After round 3 closes, the next slides show this room's results beside the research.
-6. In the host panel, **Download CSV files** saves every marketing move, every player and the event log.
+3. On the game slide, small controls sit at the bottom left: **−** and **+** set the number of tables, then
+   **Start**; during a round **+30 s**, **Open the vote now**, **Close the vote now**, and during a result
+   **Next buyer now** and **Hold**. They are faint until you point at them. If you press nothing after Start,
+   the whole game runs on the clock.
+4. Students scan the QR code on that slide, type their name and tap their table number.
+5. After the last vote closes, the next slides show this room’s results beside the research.
+6. In the host panel, **Download CSV files** saves every pitch, every vote, every player and the event log.
    **Reset game** clears players and results but keeps the game code.
 
 ## How the game is played
 
-- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on the game slide):
-  - *Students pick their table (the default).* The host sets the number of tables (1 to 8) and numbers them
-    out loud. After typing a name, each phone asks "Which table are you sitting at?" and the projector
-    counts how many have tapped each one. At Start every table becomes a team; nobody moves. Anyone who
-    has not tapped is put at the smallest table, an empty table is skipped, and a late joiner taps the team
-    they are sitting with. A team can be any size.
-  - *App splits at random.* The host sets the number of teams, the app spreads the players evenly, and
-    people move to sit together. The briefing is then one minute longer.
-- **The jobs.** Each team has one founder; the others are networkers and analysts in turn.
-  - *Founder:* chooses the company and makes every move. Cannot see the chances.
-  - *Analyst:* sees the chance of each move at the current door, and chooses the message the team leads with.
-  - *Networker:* knows one person inside one company. Can introduce two other teams to that person, by
-    typing their team number. Finds the introductions the team needs at the other tables.
-  - In a team of two the founder also sees the chances; a founder alone does everything. In a big team with
-    several analysts, each analyst sees the chances at different doors, so all of them are needed. If a
-    founder's phone fails, the host presses **Make founder** next to a team-mate.
-- **Four doors.** Manager, security, procurement, executive, in that order.
-- **Each round** a team has a budget of 4. The moves:
-  - Cold outreach: cheap, and rarely works.
-  - Publish a case study: opens no door, but makes every later move more likely to work.
-  - Research the account: reveals which message this company cares about most.
-  - Show proof: strong with security. Offer a pilot: strong with the executive. Go in with a partner:
-    strong with procurement.
-  - Use an introduction: a high chance, but only at the door of the person the introducer knows. It can
-    come from another team's networker, or from the team's own networker if the team goes after that company.
-- **The message.** Each company cares most about one of three messages, drawn at random per game. The right
-  one helps with the manager and the executive; the wrong one hurts.
-- **Scarcity.** There is about one company for every two teams, and each signs only the first team. A team
-  that gets every yes after that is too late.
-- **Points (per team).** 1 for each door, 6 for a contract (2 if too late), 2 for each other team its
-  networkers introduced that went on to get every yes.
-
-All the numbers are in `game` and `points` in `js/config.js`. They are design choices, not measured facts:
-the game is set up so that an introduction beats a cold email. The result screens say so, and the script
-tells the speakers to say so. What the game does not decide is what the teams do with those chances.
+- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on the game slide): students tap
+  their table number and each table becomes a team (the default), or the app splits everyone evenly at random
+  and people move to sit together. A late joiner is asked which table they are at.
+- **A round has three steps**, each on a clock (`writeSeconds`, `voteSeconds`, `revealSeconds` in `js/config.js`):
+  1. *Write.* The buyer and their worry are on the screen. Any member of a table can type the pitch (up to
+     140 characters), pick a label and press Save; the last save is the table's pitch. A phone that holds a
+     typed pitch with a label saves it by itself in the last seconds.
+  2. *Vote.* Every pitch is shown without a table name or label. Each player has one vote, cannot vote for
+     their own table, and can change the vote until the clock ends.
+  3. *Result.* The winning pitch, every pitch's votes, and the table of teams so far.
+- **The host can hide a pitch** from the host panel while tables write or vote; it leaves the screen and the vote.
+- **The score** is the number of votes a table's pitches drew over the three rounds. Tables level on votes are
+  ordered by rounds won.
+- **After the last vote** the game is over and the next slides show the room's results: which labels drew the
+  votes, the pitch that won each buyer, and the table of teams.
 
 ## Rehearsing alone (demo mode)
 
 In the host panel, **Add simulated players** fills the game with bots, which are split into teams like
-everyone else and do their own jobs. About a third of the simulated founders only ever send cold emails; the
-rest market first, and simulated networkers introduce other teams. You can join from your own phone at the
-same time: you get a real job in a team of bots. Any result that includes bots is labelled "Simulated run"
-on the projector.
+everyone else. A simulated table writes one of the sample pitches in `data/cards.json`, and simulated players
+vote at random for another table. You can join from your own phone at the same time: a table with a real
+player in it waits for that player to write. Any result that includes bots is labelled "Simulated run" on
+the projector.
 
 **Test speed.** To get through a rehearsal quickly, choose 2×, 4×, 8× or 16× under Demo mode in the host panel
-(or press **Test speed** in the slide controls after adding simulated players). The briefing, the rounds
-and the reveals get that much shorter (at 4× a round lasts 25 seconds), and the simulated players keep pace.
-The clock shows real seconds. The speed is remembered per game
+(or press **Test speed** in the slide controls after adding simulated players). Every step gets that much
+shorter, and the simulated players keep pace. The clock shows real seconds. The speed is remembered per game
 code, in this browser only, and it is ignored unless the game has simulated players in it, so a real class
 always runs at normal speed.
 
@@ -110,10 +89,10 @@ panel's first screen.
 
 | File | What it controls |
 |---|---|
-| `data/cards.json` | The large companies and the people inside them, the start-ups (one is drawn for each team), the three jobs, the three rules on the briefing screen, and the wording of each move and message. All invented, all drafts: rewrite freely. |
+| `data/cards.json` | The three buyers and their worries, the five labels, the three rules on the briefing screen, the start-up names (one is drawn for each table), and the sample pitches that simulated players use. All invented, all drafts to rewrite. |
 | `data/benchmarks.json` | The "Real world" line under each dashboard metric. Empty until you fill it in. |
 | `css/theme.css` | The colour palette and font. |
-| `js/config.js` | Team names, timings, the rounds, budget and chances of each move (`game`), points (`points`), Supabase connection. |
+| `js/config.js` | Team names, the length of each step, the number of rounds and the longest pitch (`game`), the clip, Supabase connection. |
 | `js/facts.js` | The research figures, cases, playbook and APA reference list shown on the slides. Never add a number without its source. |
 | `deck.html` | The slides themselves. |
 | `art/` | The illustrations (made with Higgsfield in one print style). |
@@ -128,15 +107,14 @@ restart" instead of showing nothing. Reload the host panel and press **Reset gam
 
 ## How the rules work
 
-- When the host presses Start, the laptop forms the teams (from the tables the players tapped, or at
-  random), draws which message each company cares about, deals the jobs and the networkers' contacts (spread evenly over every
-  door of every company in play), and stores it all.
-- A move is rolled by the referee the moment the founder makes it: this browser in offline mode, the
-  database in the live game. The referee also checks the job: only a founder can spend, only an analyst can
-  set the message, only a networker can introduce.
-- A team's company is fixed once it has made its first move; the message can change at any time.
-- Which message a company cares about is never sent to a team that has not earned it, nor to the projector.
-- Points are worked out from the moves and introductions; nothing else is stored.
+- When the host presses Start, the laptop forms the teams (from the tables the players tapped, or at random)
+  and stores them. Then it runs each step on the clock.
+- The referee (this browser in offline mode, the database in the live game) stores each table's pitch and
+  each player's vote, and refuses a pitch outside writing time, a vote outside voting time, a vote for one's
+  own table, and a vote for a hidden pitch.
+- While tables write, no pitch is sent to another table or to the projector. While the class votes, pitches
+  are sent without table names, labels or counts. Votes are counted only when the vote closes.
+- The score is worked out from the pitches and votes; nothing else is stored.
 
 ## Checking it works
 
@@ -158,6 +136,5 @@ probably hung: stop it and run it again.
 
 `supabase/schema.sql`, then `002_face_to_face.sql`, `003_rivals.sql`, `004_tokens.sql`, `005_rounds.sql` and
 `006_campaign.sql`, `007_retire_old_pages.sql`, `008_teams.sql` and `009_tables.sql` in `supabase/` is the full database: private tables plus the `sim_*` functions that phones call.
-The game uses the functions in `008_teams.sql` and `009_tables.sql` (`sim_team_*`); the earlier files are kept because that file
-builds on their tables and helpers.
-Phones can never read a table directly, so hidden card information stays hidden.
+Then `010_pitch.sql`. The game uses the functions in `010_pitch.sql` (`sim_pitch_*`), plus joining, table picking and team storage from the earlier files (`sim_create_game`, `sim_join`, `sim_team_pick`, `sim_team_apply`), which is why those files are kept.
+Phones can never read a table directly, so nobody sees another table's pitch early or who voted for what.

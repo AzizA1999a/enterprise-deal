@@ -1,190 +1,152 @@
 {
-  "_readme": "DRAFT wording for the game. Rewrite freely. Every company and person here is invented as a placeholder. 'giants' are the large companies the teams try to get into: each needs an id, a name, a need, and four 'people' in door order (manager, security, procurement, executive). 'doors' are the short labels for those four doors. 'messages' are the three things a team can lead with; which one each giant cares about is drawn at random every game. 'moves' holds the name and one-line description of each marketing move (what a move costs and how often it works is in js/config.js). 'jobs' are the three jobs inside a team. 'sellers' are the start-ups: one is drawn for each team (id, name, tagline).",
+  "_readme": "DRAFT wording for the game. Rewrite freely. Every start-up, buyer and sample pitch here is invented as a placeholder. 'buyers' are the people the teams pitch to, one per round, in order: each needs 'who', 'title' and 'worry' (the worry is what the teams must answer in one sentence). 'tags' are the five labels a team can put on its pitch; do not rename the keys (trust, proof, step, partner, price), only the titles and descriptions. 'rules' are the three lines shown while the teams settle. 'samples' are the pitches that simulated players use in demo mode, per buyer; they never appear in a real class. 'sellers' are the start-up names given to the teams.",
   "rules": [
-    "Your team is one start-up. Together you must get four people at one large company to say yes.",
-    "Everyone has a job. The founder spends the budget, the analyst sees the chances, the networker knows people. Talk to each other.",
-    "Each company signs only the first team to get every yes. Networkers: the introductions you need are with the other teams."
+    "Your table is one start-up. A buyer at a big company appears with one worry.",
+    "Together, write one sentence that wins that buyer over, and pick the label that fits it.",
+    "Then vote, as the buyer, for the best pitch that is not your own. Three buyers. Most votes wins."
   ],
-  "jobs": {
-    "founder": {
-      "title": "Founder",
-      "does": "You spend the team's budget. You pick the company and make every move.",
-      "cannot": "You cannot see the chance of a move. Ask your analyst before you spend."
+  "buyers": [
+    {
+      "who": "The manager",
+      "title": "runs the team that has the problem",
+      "worry": "I have never heard of you. Why should I give you a meeting?"
     },
-    "networker": {
-      "title": "Networker",
-      "does": "You know one person inside a company. You can introduce other teams to that person, and you find the introductions your team needs.",
-      "cannot": "You cannot spend the budget. Walk to the other tables and trade."
+    {
+      "who": "The head of security",
+      "title": "signs off anything that touches company data",
+      "worry": "If your product fails, I am the one who gets the blame."
     },
-    "analyst": {
-      "title": "Analyst",
-      "does": "You see the chance of every move at the door your team is standing at, and you choose the message your team leads with.",
-      "cannot": "You cannot spend the budget. Tell your founder what is worth it."
+    {
+      "who": "The executive",
+      "title": "signs the contract",
+      "worry": "We already have a supplier. Why would I switch to a start-up?"
     }
-  },
-  "doors": [
-    "Manager",
-    "Security",
-    "Procurement",
-    "Executive"
   ],
-  "doorWho": [
-    "the manager who has the problem",
-    "the security reviewer",
-    "procurement",
-    "the executive who signs"
-  ],
-  "messages": {
-    "cost": "It saves you money",
-    "risk": "It lowers your risk",
-    "speed": "It gets you there faster"
-  },
-  "moves": {
-    "cold": {
-      "title": "Cold outreach",
-      "sub": "An email to someone who has never heard of you"
-    },
-    "content": {
-      "title": "Publish a case study",
-      "sub": "People inside start to know your name"
-    },
-    "research": {
-      "title": "Research the account",
-      "sub": "Find out which message this company cares about"
-    },
-    "intro": {
-      "title": "Use an introduction",
-      "sub": "Someone they trust vouches for you"
+  "tags": {
+    "trust": {
+      "title": "Trust",
+      "sub": "Someone the buyer already trusts speaks for us"
     },
     "proof": {
-      "title": "Show proof",
-      "sub": "A reference customer and a security certificate"
+      "title": "Proof",
+      "sub": "A customer, a result or a certificate they can check"
     },
-    "pilot": {
-      "title": "Offer a small pilot",
-      "sub": "A first step the executive can point to"
+    "step": {
+      "title": "Small first step",
+      "sub": "A pilot or trial that is easy to stop"
     },
     "partner": {
-      "title": "Go in with a partner",
-      "sub": "A supplier they have already approved"
+      "title": "Partner",
+      "sub": "We come in with a supplier they already use"
+    },
+    "price": {
+      "title": "Price",
+      "sub": "We cost less"
     }
   },
-  "giants": [
-    {
-      "id": "atlas",
-      "name": "Atlas Freight",
-      "need": "Deliveries arrive late and nobody can say why",
-      "people": [
-        {
-          "name": "Dana Whitfield",
-          "title": "Operations manager"
-        },
-        {
-          "name": "Sara Chen",
-          "title": "Head of security"
-        },
-        {
-          "name": "Marcus Bell",
-          "title": "Procurement lead"
-        },
-        {
-          "name": "Elena Novak",
-          "title": "Chief operating officer"
-        }
-      ]
-    },
-    {
-      "id": "meridian",
-      "name": "Meridian Trust Bank",
-      "need": "Month-end reports take two weeks of manual work",
-      "people": [
-        {
-          "name": "Priya Raman",
-          "title": "Finance operations manager"
-        },
-        {
-          "name": "Tom Okafor",
-          "title": "Chief information security officer"
-        },
-        {
-          "name": "Helen Brandt",
-          "title": "Head of vendor management"
-        },
-        {
-          "name": "James Adeyemi",
-          "title": "Chief financial officer"
-        }
-      ]
-    },
-    {
-      "id": "pinecrest",
-      "name": "Pinecrest Health",
-      "need": "Nurses lose an hour a shift to paperwork",
-      "people": [
-        {
-          "name": "Lucia Fernandez",
-          "title": "Nursing operations manager"
-        },
-        {
-          "name": "Daniel Kim",
-          "title": "Data protection officer"
-        },
-        {
-          "name": "Ruth Mbeki",
-          "title": "Purchasing director"
-        },
-        {
-          "name": "Andrew Hale",
-          "title": "Chief medical officer"
-        }
-      ]
-    },
-    {
-      "id": "orchard",
-      "name": "Orchard Retail Group",
-      "need": "Stores run out of the products that sell best",
-      "people": [
-        {
-          "name": "Nadia Haddad",
-          "title": "Supply planning manager"
-        },
-        {
-          "name": "Victor Lindqvist",
-          "title": "IT security lead"
-        },
-        {
-          "name": "Grace Owusu",
-          "title": "Category procurement manager"
-        },
-        {
-          "name": "Stephen Marsh",
-          "title": "Chief commercial officer"
-        }
-      ]
-    },
-    {
-      "id": "bluewater",
-      "name": "Bluewater Energy",
-      "need": "Field crews are sent to the wrong jobs",
-      "people": [
-        {
-          "name": "Hassan Qureshi",
-          "title": "Field service manager"
-        },
-        {
-          "name": "Ingrid Solberg",
-          "title": "Cyber security manager"
-        },
-        {
-          "name": "Paul Renner",
-          "title": "Strategic sourcing lead"
-        },
-        {
-          "name": "Maria Costa",
-          "title": "Chief operations officer"
-        }
-      ]
-    }
+  "samples": [
+    [
+      {
+        "tag": "trust",
+        "text": "Your former colleague at the bank suggested we talk; she can tell you how it went for her team."
+      },
+      {
+        "tag": "proof",
+        "text": "Two companies your size use us today, and I can put you on a call with either of them."
+      },
+      {
+        "tag": "step",
+        "text": "Give me fifteen minutes and one sample of your data; if it shows nothing useful, we stop there."
+      },
+      {
+        "tag": "partner",
+        "text": "We already work inside the software your team uses every day, so there is nothing new to learn."
+      },
+      {
+        "tag": "price",
+        "text": "We cost half of what you pay now, so a meeting pays for itself."
+      },
+      {
+        "tag": "proof",
+        "text": "I looked at your public figures and can show you where teams like yours lose a day a week."
+      },
+      {
+        "tag": "trust",
+        "text": "One of your own suppliers asked us to contact you, and is happy to make the introduction."
+      },
+      {
+        "tag": "step",
+        "text": "One short call, and you decide at the end whether there is a second one."
+      }
+    ],
+    [
+      {
+        "tag": "proof",
+        "text": "We hold the security certificate your own policy asks for, and you can read the full audit report."
+      },
+      {
+        "tag": "step",
+        "text": "Start with one team and test data only, and you can switch it off in a minute."
+      },
+      {
+        "tag": "partner",
+        "text": "We run on the cloud provider you already approved, inside your own account."
+      },
+      {
+        "tag": "trust",
+        "text": "The security lead at one of our customers will take your call and answer anything you ask."
+      },
+      {
+        "tag": "price",
+        "text": "It costs so little that even a failed trial would not show up in your budget."
+      },
+      {
+        "tag": "proof",
+        "text": "We have run for three years without an incident, and we will put that in the contract."
+      },
+      {
+        "tag": "step",
+        "text": "We agree the exit plan before we start, so you are never locked in."
+      },
+      {
+        "tag": "partner",
+        "text": "Your existing integrator installs and supports it, so the responsibility stays with a firm you know."
+      }
+    ],
+    [
+      {
+        "tag": "step",
+        "text": "Keep your supplier, and let us handle the one case they cannot; compare the results in ninety days."
+      },
+      {
+        "tag": "proof",
+        "text": "A company like yours cut the work in half within a quarter, and their finance chief will confirm it."
+      },
+      {
+        "tag": "price",
+        "text": "We will match your current price and add what your supplier charges extra for."
+      },
+      {
+        "tag": "partner",
+        "text": "Your current supplier resells us, so you would not be switching at all."
+      },
+      {
+        "tag": "trust",
+        "text": "Three of your peers on the same board moved to us last year; ask them before you decide."
+      },
+      {
+        "tag": "step",
+        "text": "A three-month pilot in one country, paid only if it meets the target we agree today."
+      },
+      {
+        "tag": "proof",
+        "text": "Here is the before and after from a customer in your industry, with their name on it."
+      },
+      {
+        "tag": "price",
+        "text": "Switching costs you nothing: we pay for the move and the first three months."
+      }
+    ]
   ],
   "sellers": [
     {

@@ -1,5 +1,6 @@
 /* Runs on the host laptop only.
-   driver: the automatic steps (split the class into teams, deal the jobs, late joiners, open and close each round on the clock).
+   driver: the automatic steps (split the class into teams, late joiners, and each round on the clock:
+           write -> vote -> result -> next round).
    bots:   simulated players for demo mode. They use the same calls as phones.
    speed:  a test speed (2x to 16x) for rehearsing alone. It only ever applies to a
            game that has simulated players in it; a real class runs at normal speed.
@@ -62,17 +63,16 @@
       return ctx.api.host(ctx.code, ctx.pin, "setup", { split: s.split, teams: E.clamp(groups.count(game, nPlayers) + delta, lim[0], lim[1]) });
     },
     mode: function (ctx, game, split) { return ctx.api.host(ctx.code, ctx.pin, "setup", { split: split, teams: E.setupOf(game).teams }); },
-    // "6 tables · 22 of 28 have picked · 3 contracts to win"  or  "6 teams of 4 or 5 · 3 contracts to win"
-    describe: function (game, nPlayers, cards, cfg) {
+    // "6 tables · 22 of 28 have picked"  or  "6 teams of 4 or 5"
+    describe: function (game, nPlayers) {
       var s = E.setupOf(game), n = groups.count(game, nPlayers), plural = function (k, w) { return k + " " + w + (k === 1 ? "" : "s"); };
       if (s.split === "pick") {
-        var picked = 0, used = 0;
-        for (var i = 1; i <= n; i++) { var c = (game.tables || {})[i] || 0; picked += c; if (c) used++; }
-        var g1 = E.giantsInPlay(used || n, cards, cfg).length;
-        return plural(n, "table") + " · " + picked + " of " + nPlayers + " have picked · " + plural(g1, "contract") + " to win";
+        var picked = 0;
+        for (var i = 1; i <= n; i++) picked += (game.tables || {})[i] || 0;
+        return plural(n, "table") + " · " + picked + " of " + nPlayers + " have picked";
       }
-      var sz = E.teamSizes(nPlayers, n), lo = sz[sz.length - 1], hi = sz[0], g2 = E.giantsInPlay(n, cards, cfg).length;
-      return plural(n, "team") + " of " + (lo === hi ? lo : lo + " or " + hi) + " · " + plural(g2, "contract") + " to win";
+      var sz = E.teamSizes(nPlayers, n), lo = sz[sz.length - 1], hi = sz[0];
+      return plural(n, "team") + " of " + (lo === hi ? lo : lo + " or " + hi);
     }
   };
 
@@ -90,10 +90,11 @@
   // ctx = { code, pin, cards, cfg, api }
   var driver = {
     busy: false,
-    roundMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.roundSeconds * 1000); },
+    writeMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.writeSeconds * 1000); },
+    voteMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.voteSeconds * 1000); },
     revealMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.revealSeconds * 1000); },
 
-    // The host pressed Start: form the teams (by table, or at random), draw this game's rules, deal the jobs, then begin the briefing.
+    // The host pressed Start: form the teams (by table, or at random), then begin the briefing.
     start: function (ctx, hs) {
       var setup = E.setupOf(hs.game), rnd = E.makeRng(), n = hs.players.length;
       var people = hs.players.map(function (p) { return { id: p.id, name: p.name, pick: p.pick }; });
@@ -106,15 +107,14 @@
         return ctx.api.host(ctx.code, ctx.pin, "start", { briefing_ms: speed.ms(ctx.code, hs.players, seconds * 1000), rules: rules });
       });
     },
-    openRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "open", { ms: driver.roundMs(ctx, hs) }); },
+    // The next buyer appears and the teams write.
+    openRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "open", { ms: driver.writeMs(ctx, hs) }); },
+    // Writing is over: everyone votes.
+    openVote: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "vote", { ms: driver.voteMs(ctx, hs) }); },
+    // Voting is over: the result (or, after the last round, the end of the game).
     closeRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "close", { reveal_ms: driver.revealMs(ctx, hs) }); },
-    // The host hands a team's budget to another member.
-    makeFounder: function (ctx, hs, playerId) { return ctx.api.hostApply(ctx.code, ctx.pin, E.makeFounder(hs.players, playerId)); },
-    // The host gives a member another job; the rest of that team is adjusted so it still has one founder.
-    setJob: function (ctx, hs, playerId, job) {
-      var patch = E.setJob(hs.players, playerId, job, ctx.cards, hs.game.rules);
-      return patch.players.length ? ctx.api.hostApply(ctx.code, ctx.pin, patch) : Promise.resolve({ changed: false });
-    },
+    // The host takes a pitch off the screen and out of the vote, or puts it back.
+    hide: function (ctx, pitchId, hidden) { return ctx.api.host(ctx.code, ctx.pin, "hide", { id: pitchId, hidden: !!hidden }); },
 
     // Call on every host refresh. Does at most one automatic step.
     tick: function (ctx, hs) {
@@ -128,6 +128,8 @@
       } else if (g.phase === "briefing" && hs.now >= g.briefing_ends_at) {
         step = function () { return driver.openRound(ctx, hs); };
       } else if (g.phase === "open" && hs.now >= g.ends_at) {
+        step = function () { return driver.openVote(ctx, hs); };
+      } else if (g.phase === "vote" && hs.now >= g.ends_at) {
         step = function () { return driver.closeRound(ctx, hs); };
       } else if (g.phase === "reveal" && g.ends_at && hs.now >= g.ends_at) {
         step = function () { return driver.openRound(ctx, hs); };
@@ -171,83 +173,44 @@
       });
     },
 
-    // A simulated player's habits. About a third of simulated founders only ever send cold emails; the rest market first.
-    plan: function (p) {
-      var r = bots.rnd, pl = bots.plans[p.id];
-      if (!pl) pl = bots.plans[p.id] = { cold: r() < 0.3, generous: r() < 0.7, next: {}, vouchAt: {}, pickAt: 0.1 + r() * 0.6 };
+    // When in a step (as a share of its time) a simulated player acts. Drawn once per player and round.
+    plan: function (p, round) {
+      var key = p.id + ":" + round, pl = bots.plans[key];
+      if (!pl) pl = bots.plans[key] = { writeAt: 0.15 + bots.rnd() * 0.6, voteAt: 0.1 + bots.rnd() * 0.7 };
       return pl;
     },
-
-    // A simulated founder chooses a giant: usually one where a team-mate knows somebody.
-    chooseGiant: function (ctx, hs, p, mates) {
-      var r = bots.rnd, ids = Object.keys(hs.game.rules.giants);
-      var known = mates.filter(function (m) { return m.card.contact; }).map(function (m) { return m.card.contact.giant; });
-      return ctx.api.target(ctx.code, p.token, known.length && r() < 0.6 ? E.pick(known, r) : E.pick(ids, r), null);
+    // A simulated team's pitch for this buyer: one of the sample lines in data/cards.json.
+    sample: function (ctx, round, used) {
+      var list = ((ctx.cards.samples || [])[round - 1] || []).filter(function (s) { return !used[s.text]; });
+      if (!list.length) list = (ctx.cards.samples || [])[round - 1] || [];
+      return list.length ? E.pick(list, bots.rnd) : { tag: E.pick(E.TAGS, bots.rnd), text: "We would like to show you what we do." };
     },
 
-    // The next move of a simulated founder, or null when there is nothing sensible left to do this round.
-    nextMove: function (ctx, hs, p, pl, team, mates) {
-      var r = bots.rnd, R = hs.game.rules, st = team.state, door = st.progress, left = E.budgetLeft(R, st, hs.game.round);
-      function can(m) { return R.moves[m] && R.moves[m].cost <= left; }
-      // An introduction in hand is always the first thing to use: from another team, or a team-mate's own contact.
-      var intro = hs.intros.filter(function (i) { return i.to_team === team.id && !i.used && i.giant === st.giant && i.door === door; })[0];
-      if (intro && can("intro")) return { move: "intro", intro: intro.id };
-      var mate = mates.filter(function (m) { var c = m.card.contact; return c && c.giant === st.giant && c.door === door && !(m.state && m.state.self_used); })[0];
-      if (mate && can("intro")) return { move: "intro", intro: "self:" + mate.id };
-      if (pl.cold) return can("cold") ? { move: "cold" } : null;
-      if (!st.aware && can("content") && r() < 0.8) return { move: "content" };
-      if (!E.knowsPriority(st, mates) && can("research") && r() < 0.35) return { move: "research" };
-      var best = [["pilot", "cold"], ["proof"], ["partner", "proof"], ["pilot", "proof"]][door];
-      for (var i = 0; i < best.length; i++) if (can(best[i])) return { move: best[i] };
-      return null;
-    },
-
-    // Call on every host refresh. Bots act through the normal player calls, each within its own job.
+    // Call on every host refresh. Bots act through the normal player calls.
     tick: function (ctx, hs) {
-      var g = hs.game, jobs = [], r = bots.rnd;
+      var g = hs.game, jobs = [];
       if (g.phase === "lobby") { bots.plans = {}; return Promise.resolve(0); }
-      if (g.phase !== "briefing" && (g.phase !== "open" || !g.total_ms)) return Promise.resolve(0);
-      var teams = {};
-      hs.teams.forEach(function (t) { teams[t.id] = t; });
-      var frac = g.phase === "briefing"
-        ? (g.briefing_ends_at ? 1 - Math.max(0, g.briefing_ends_at - hs.now) / Math.max(1, ctx.cfg.briefingSeconds * 1000 / speed.of(ctx.code, hs.players)) : 1)
-        : (g.total_ms - Math.max(0, g.ends_at - hs.now)) / g.total_ms;
-      hs.players.filter(function (p) { return p.is_bot && p.role && p.token && teams[p.card.team]; }).forEach(function (p) {
-        var pl = bots.plan(p), team = teams[p.card.team], st = team.state, caps = p.card.caps, mates = E.membersOf(hs.players, team.id);
-        var call = function (job) { jobs.push(job.catch(function () {})); };
-        // --- the founder picks the company ---
-        if (caps.spend && !st.giant) { if (g.phase === "open" || frac >= pl.pickAt) call(bots.chooseGiant(ctx, hs, p, mates)); return; }
-        if (!st.giant) return;
-        // --- an analyst sets the message: the right one when the team knows it, otherwise a guess ---
-        if (caps.odds) {
-          var known = E.knowsPriority(st, mates) ? g.rules.giants[st.giant].priority : null;
-          if ((known && st.message !== known) || (!st.message && (g.phase === "open" || frac >= pl.pickAt))) {
-            call(ctx.api.target(ctx.code, p.token, null, known || E.pick(E.MESSAGES, r)));
-            return;
-          }
-        }
-        if (g.phase !== "open") return;
-        // --- a networker introduces a team that is standing at the door of the person they know ---
-        if (caps.network && p.card.contact && pl.generous && p.state.vouched < g.rules.vouches) {
-          if (pl.vouchAt[g.round] == null) pl.vouchAt[g.round] = 0.05 + r() * 0.6;
-          if (frac >= pl.vouchAt[g.round] && !pl["v" + g.round]) {
-            pl["v" + g.round] = true;
-            var c = p.card.contact;
-            var asking = hs.teams.filter(function (t) {
-              return t.id !== team.id && t.state.giant === c.giant && t.state.progress === c.door && t.state.giant !== st.giant &&
-                !hs.intros.some(function (i) { return i.to_team === t.id && i.door === c.door && i.giant === c.giant && !i.used; }) &&
-                !hs.intros.some(function (i) { return i.to_team === t.id && i.from_id === p.id; });
-            });
-            if (asking.length) { call(ctx.api.vouch(ctx.code, p.token, E.pick(asking, r).no)); return; }
-          }
-        }
-        // --- the founder spends the budget in a few sittings spread over the round ---
-        if (caps.spend) {
-          if (pl.next[g.round] == null) pl.next[g.round] = 0.08 + r() * 0.3;
-          if (frac < pl.next[g.round] || st.progress >= E.DOORS) return;
-          pl.next[g.round] = frac + 0.08 + r() * 0.15;
-          var m = bots.nextMove(ctx, hs, p, pl, team, mates);
-          if (m) call(ctx.api.move(ctx.code, p.token, m.move, m.intro));
+      if ((g.phase !== "open" && g.phase !== "vote") || !g.total_ms) return Promise.resolve(0);
+      var frac = (g.total_ms - Math.max(0, g.ends_at - hs.now)) / g.total_ms;
+      var now = hs.pitches.filter(function (p) { return p.round === g.round; }), used = {}, wrote = {}, voted = {};
+      now.forEach(function (p) { used[p.text] = true; wrote[p.team_id] = true; });
+      hs.votes.forEach(function (v) { if (v.round === g.round) voted[v.player_id] = true; });
+      var call = function (job) { jobs.push(job.catch(function () {})); };
+      hs.players.filter(function (p) { return p.is_bot && p.role && p.token && p.card; }).forEach(function (p) {
+        var pl = bots.plan(p, g.round);
+        if (g.phase === "open") {
+          // the first simulated member whose moment has come writes the team's pitch; a team with a real player leaves it to them
+          var realMate = hs.players.some(function (x) { return !x.is_bot && x.card && x.card.team === p.card.team; });
+          if (wrote[p.card.team] || (realMate && frac < 0.85) || frac < pl.writeAt) return;
+          wrote[p.card.team] = true;
+          var s = bots.sample(ctx, g.round, used);
+          used[s.text] = true;
+          call(ctx.api.write(ctx.code, p.token, s.text, s.tag));
+        } else if (!voted[p.id] && frac >= pl.voteAt) {
+          var others = now.filter(function (x) { return !x.hidden && x.team_id !== p.card.team; });
+          if (!others.length) return;
+          voted[p.id] = true;
+          call(ctx.api.vote(ctx.code, p.token, E.pick(others, bots.rnd).id));
         }
       });
       return Promise.all(jobs).then(function () { return jobs.length; });

@@ -12,18 +12,147 @@ load("config.js"); load("engine.js"); load("api.js"); load("driver.js"); load("s
 
 const B2B = globalThis.B2B, cfg = globalThis.B2B_CONFIG, api = B2B.localApi, E = B2B.engine; // always offline, never the live database
 const cards = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "cards.json"), "utf8"));
-const problems = E.validateCards(cards);
+const problems = E.validateCards(cards, cfg);
 assert.deepStrictEqual(problems, [], "cards.json problems: " + problems.join(" | "));
-for (const k of Object.keys(cfg.game.moves)) assert.ok(cards.moves[k] && cards.moves[k].title, "cards.json needs wording for the move " + k);
+(cards.samples || []).forEach((list, i) => list.forEach(s => { assert.ok(E.TAGS.includes(s.tag), "sample " + i + " has an unknown label"); assert.ok(s.text.length <= cfg.game.limit, "a sample pitch is too long: " + s.text); }));
 const refuses = async (job, code, why) => { let err = null; try { await job; } catch (e) { err = e.code; } assert.strictEqual(err, code, why + " (got " + err + ")"); };
 
 // the split
 assert.deepStrictEqual(E.teamSizes(28, 6), [5, 5, 5, 5, 4, 4]);
 assert.deepStrictEqual([E.defaultTeams(28), E.maxTeams(28), E.minTeams(28), E.defaultTeams(9), E.maxTeams(5), E.minTeams(3)], [6, 8, 2, 2, 2, 1]);
-assert.deepStrictEqual([E.capsFor("founder", 1), E.capsFor("founder", 2), E.capsFor("founder", 4), E.capsFor("analyst", 4), E.capsFor("networker", 4)],
-  [{ spend: true, network: true, odds: true }, { spend: true, network: false, odds: true }, { spend: true, network: false, odds: false },
-   { spend: false, network: false, odds: true }, { spend: false, network: true, odds: false }]);
+// counting
+{
+  const teams = [{ id: "a", no: 1, name: "A" }, { id: "b", no: 2, name: "B" }, { id: "c", no: 3, name: "C" }];
+  const pitches = [{ id: "p1", round: 1, team_id: "a", text: "x", tag: "trust" }, { id: "p2", round: 1, team_id: "b", text: "y", tag: "price" },
+                   { id: "p3", round: 1, team_id: "c", text: "z", tag: "proof", hidden: true }, { id: "p4", round: 2, team_id: "b", text: "w", tag: "step" }];
+  const votes = [{ round: 1, player_id: "1", pitch_id: "p1" }, { round: 1, player_id: "2", pitch_id: "p1" }, { round: 1, player_id: "3", pitch_id: "p2" },
+                 { round: 2, player_id: "1", pitch_id: "p4" }];
+  const t1 = E.tally(pitches, votes, 1);
+  assert.deepStrictEqual(t1.map(r => [r.id, r.votes, r.win]), [["p1", 2, true], ["p2", 1, false]], "a hidden pitch is not counted");
+  const s = E.standings(teams, pitches, votes, 2);
+  assert.deepStrictEqual(s.map(x => [x.no, x.votes, x.wins, x.place]), [[1, 2, 1, 1], [2, 2, 1, 1], [3, 0, 0, 3]], "level teams share a place");
+  assert.deepStrictEqual(E.standings(teams, pitches, votes, 1).map(x => [x.no, x.votes]), [[1, 2], [2, 1], [3, 0]], "only counted rounds score");
+  assert.strictEqual(E.cleanPitch("  a \n b   c ", 140), "a b c");
+  assert.strictEqual(E.cleanPitch("x".repeat(300), 140).length, 140);
+}
 
+// Move the clock past the end of the current step and let the host laptop take its automatic step.
+async function advance(ctx, ms) {
+  fakeNow += ms;
+  return B2B.driver.tick(ctx, await api.hostState(ctx.code, ctx.pin));
+}
+
+// ---------- the referee's rules, with seven real players at three tables ----------
+async function refereeRules() {
+  const pin = "4321", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api };
+  await api.host(code, pin, "setup", { split: "pick", teams: 3 });
+  const people = [];
+  for (const [name, table] of [["Ann", 1], ["Ben", 1], ["Cy", 1], ["Dee", 2], ["Eli", 2], ["Fay", 3], ["Gus", 3]]) {
+    const token = "t-" + name;
+    await api.join(code, name, token, false);
+    await api.pick(code, token, table);
+    people.push({ name, token, table });
+  }
+  const [ann, ben, cy, dee, eli, fay, gus] = people;
+  await refuses(api.write(code, ann.token, "hello", "trust"), "not_joined", "no pitch before the teams exist");
+  await B2B.driver.start(ctx, await api.hostState(code, pin));
+  let hs = await api.hostState(code, pin);
+  const R = hs.game.rules;
+  assert.deepStrictEqual([hs.game.phase, R.mode, R.rounds, hs.teams.length], ["briefing", "pitch", cfg.game.rounds, 3]);
+  assert.deepStrictEqual(hs.teams.map(t => t.no).sort(), [1, 2, 3], "each table is a team with its own number");
+  await refuses(api.write(code, ann.token, "hello", "trust"), "not_open", "no pitch during the briefing");
+  await refuses(api.vote(code, ann.token, "x"), "not_voting", "no vote during the briefing");
+  assert.strictEqual((await api.host(code, pin, "vote", { ms: 1000 })).changed, false, "the host cannot open a vote before a round");
+  assert.strictEqual((await api.hostState(code, pin)).game.phase, "briefing");
+
+  // round 1: writing
+  await advance(ctx, cfg.briefingSeconds * 1000 + 1);
+  assert.deepStrictEqual([(await api.public(code)).game.phase, (await api.public(code)).game.round], ["open", 1]);
+  await refuses(api.write(code, ann.token, "   ", "trust"), "bad_text", "an empty pitch is refused");
+  await refuses(api.write(code, ann.token, "We are great", "magic"), "bad_tag", "an unknown label is refused");
+  await api.write(code, ann.token, "First   try\nfrom Ann", "price");
+  assert.deepStrictEqual((await api.state(code, ben.token)).pitch, { text: "First try from Ann", tag: "price", by_name: "Ann", hidden: false }, "team-mates see the saved pitch, on one line");
+  await api.write(code, ben.token, "Ben's better line: a customer you know will vouch for us.", "trust");
+  assert.strictEqual((await api.state(code, ann.token)).pitch.by_name, "Ben", "the last save is the team's pitch");
+  await api.write(code, dee.token, "x".repeat(400), "proof");
+  assert.strictEqual((await api.state(code, eli.token)).pitch.text.length, R.limit, "a pitch is cut at the limit");
+  await api.write(code, dee.token, "Start with one team for a month; stop any time.", "step");
+  assert.strictEqual((await api.state(code, fay.token)).pitch, null, "a team that has not written has no pitch");
+  let pub = await api.public(code);
+  assert.ok(pub.wrote === 2 && !JSON.stringify(pub).includes("vouch for us") && !pub.ballot.length, "while teams write, the projector shows only how many have written");
+  assert.ok(!JSON.stringify(await api.state(code, fay.token)).includes("vouch for us"), "another team's pitch is not on a phone while teams write");
+  await refuses(api.vote(code, fay.token, "x"), "not_voting", "no vote while teams write");
+
+  // round 1: voting
+  await advance(ctx, cfg.writeSeconds * 1000 + 1);
+  assert.strictEqual((await api.public(code)).game.phase, "vote");
+  await refuses(api.write(code, fay.token, "Too late", "trust"), "not_open", "no pitch once the vote is open");
+  let st = await api.state(code, ann.token);
+  assert.strictEqual(st.ballot.length, 2);
+  assert.deepStrictEqual(Object.keys(st.ballot[0]).sort(), ["id", "own", "text"], "a ballot line carries no team and no label");
+  const mine = st.ballot.find(b => b.own), theirs = st.ballot.find(b => !b.own);
+  assert.ok(mine && mine.text.startsWith("Ben's better") && theirs.text.startsWith("Start with one team"));
+  await refuses(api.vote(code, ann.token, mine.id), "own_pitch", "nobody votes for their own team");
+  await refuses(api.vote(code, ann.token, "nope"), "no_pitch", "a vote needs a pitch that exists");
+  await api.vote(code, ann.token, theirs.id);
+  await api.vote(code, ann.token, theirs.id);
+  await api.vote(code, ben.token, theirs.id);
+  await api.vote(code, dee.token, mine.id);
+  await api.vote(code, fay.token, mine.id);
+  await api.vote(code, fay.token, theirs.id);                       // Fay changes her mind
+  await api.vote(code, gus.token, mine.id);
+  pub = await api.public(code);
+  assert.strictEqual(pub.cast, 5, "one vote per player, however often they tap");
+  assert.deepStrictEqual(pub.ballot.map(b => Object.keys(b).sort().join()), ["id,text", "id,text"], "the projector shows the pitches without teams, labels or counts");
+  assert.ok(!pub.results.length, "no counts before the vote closes");
+  // the host takes a pitch off the screen
+  await B2B.driver.hide(ctx, mine.id, true);
+  assert.strictEqual((await api.state(code, dee.token)).ballot.length, 1, "a hidden pitch leaves the ballot");
+  assert.strictEqual((await api.state(code, ann.token)).pitch.hidden, true, "its own team is told");
+  await refuses(api.vote(code, eli.token, mine.id), "no_pitch", "a hidden pitch cannot be voted for");
+  await B2B.driver.hide(ctx, mine.id, false);
+  assert.strictEqual((await api.state(code, dee.token)).ballot.length, 2, "and it can be put back");
+
+  // round 1: result
+  await advance(ctx, cfg.voteSeconds * 1000 + 1);
+  pub = await api.public(code);
+  assert.strictEqual(pub.game.phase, "reveal");
+  assert.deepStrictEqual(pub.results.map(r => [r.team_no, r.votes, r.win, r.tag]), [[2, 3, true, "step"], [1, 2, false, "trust"]], "votes are counted and the best pitch wins the round");
+  assert.deepStrictEqual(pub.standings.map(s => [s.no, s.votes, s.place]), [[2, 3, 1], [1, 2, 2], [3, 0, 3]]);
+  st = await api.state(code, cy.token);
+  assert.ok(st.results.find(r => r.own).team_no === 1 && st.standings.length === 3, "a phone sees the result and the table");
+  await refuses(api.vote(code, eli.token, mine.id), "not_voting", "no vote after it closes");
+
+  // the remaining rounds: the first is cut short by the host, the rest run on the clock
+  await B2B.driver.openRound(ctx, await api.hostState(code, pin));
+  assert.deepStrictEqual([(await api.public(code)).game.phase, (await api.public(code)).game.round], ["open", 2]);
+  assert.strictEqual((await api.state(code, ann.token)).pitch, null, "a new round starts with no pitch");
+  await api.write(code, fay.token, "Our certificate and audit report are yours to read.", "proof");
+  await B2B.driver.openVote(ctx, await api.hostState(code, pin));
+  st = await api.state(code, ann.token);
+  assert.strictEqual(st.ballot.length, 1);
+  await api.vote(code, ann.token, st.ballot[0].id);
+  await B2B.driver.closeRound(ctx, await api.hostState(code, pin));
+  for (let r = 3; r <= R.rounds; r++) {
+    await advance(ctx, cfg.revealSeconds * 1000 + 1);
+    assert.deepStrictEqual([(await api.public(code)).game.phase, (await api.public(code)).game.round], ["open", r]);
+    assert.strictEqual((await api.public(code)).full, null, "the full data is not public before the end");
+    await advance(ctx, cfg.writeSeconds * 1000 + 1);
+    await advance(ctx, cfg.voteSeconds * 1000 + 1);
+  }
+  pub = await api.public(code);
+  assert.strictEqual(pub.game.phase, "locked", "the last vote ends the game");
+  assert.ok(pub.full && pub.full.pitches.length === 3 && pub.full.votes.length === 6);
+  const stats = B2B.stats.compute(pub.full, cards);
+  assert.deepStrictEqual(stats.standings.map(s => [s.no, s.votes, s.wins]), [[2, 3, 1], [1, 2, 0], [3, 1, 1]]);
+  assert.deepStrictEqual(stats.tags.filter(t => t.pitches).map(t => [t.key, t.pitches, t.votes]), [["trust", 1, 2], ["proof", 1, 1], ["step", 1, 3]]);
+  assert.strictEqual(stats.counts.votes, 6);
+  assert.ok(B2B.exporter.pitchesCsv(pub.full, cards).split("\r\n").length === 5 && B2B.exporter.votesCsv(pub.full, cards).split("\r\n").length === 8);
+  await refuses(api.join(code, "Late", "t-late", false), "closed", "nobody joins a finished game");
+  return true;
+}
+
+// ---------- a whole class of simulated players ----------
 async function playGame(nPlayers, nTeams, quiet, split) {
   const pin = "1234", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api }, byTable = split !== "random";
   B2B.bots.plans = {};
@@ -33,280 +162,43 @@ async function playGame(nPlayers, nTeams, quiet, split) {
   await B2B.bots.add(ctx, nPlayers - 3, []);                         // simulated players sit at the emptiest table
   await api.join(code, "No Table", "bot-undecided", true);           // ...and one never taps a table
   let hs = await api.hostState(code, pin);
-  const picks = {};
-  hs.players.forEach(p => { picks[p.id] = p.pick; });
-  if (byTable) assert.ok(hs.players.filter(p => p.pick == null).length === 1 && hs.players.every(p => p.pick == null || (p.pick >= 1 && p.pick <= nTeams)), "everyone but one has tapped a table");
   await B2B.driver.start(ctx, hs);
   await B2B.bots.add(ctx, 2, hs.players.map(p => p.name));          // two late joiners during the briefing
-  if (byTable) { await api.join(code, "Latecomer", "bot-late", true); await refuses(api.pick(code, "bot-late", 99), "bad_table", "a late joiner can only tap a team that exists"); await api.pick(code, "bot-late", (await api.hostState(code, pin)).teams[0].no); }
-  for (let i = 0; i < 9000; i++) {
-    hs = await api.hostState(code, pin);
-    if (!(await B2B.driver.tick(ctx, hs))) await B2B.bots.tick(ctx, hs);
-    const pub = i % 40 === 0 ? await api.public(code) : null;
-    if (pub && pub.game.phase !== "locked") {
-      assert.ok(!JSON.stringify(pub).includes("priority") && !JSON.stringify(pub).includes('"token"'), "the projector is never told which message a giant cares about");
-      const p = hs.players.find(x => x.token && x.role);
-      if (p) {
-        const st = await api.state(code, p.token);
-        assert.ok(!JSON.stringify(st.game).includes("priority"), "a phone is not given every giant's priority");
-        const mates = (await api.hostState(code, pin)).players.filter(x => x.card && x.card.team === st.team.id);
-        assert.strictEqual(st.priority != null, !!st.team.state.giant && E.knowsPriority(st.team.state, mates), "a team sees its target's priority only after research, or through a member's contact");
-      }
-    }
-    fakeNow += 500;
+  // run the host laptop's loop on a fake clock until the game ends
+  for (let i = 0; i < 4000; i++) {
+    hs = await B2B.hostRound(ctx, true);
     if (hs.game.phase === "locked") break;
+    fakeNow += 1500;
   }
   hs = await api.hostState(code, pin);
-  const pub = await api.public(code), R = hs.game.rules, ids = Object.keys(R.giants), T = hs.teams;
-  assert.strictEqual(hs.game.phase, "locked", "the game ends by itself");
-  assert.strictEqual(hs.game.round, R.rounds);
-  assert.strictEqual(R.split, byTable ? "pick" : "random");
-  if (byTable) {
-    assert.ok(T.length <= nTeams && T.every(t => t.no >= 1 && t.no <= nTeams) && new Set(T.map(t => t.no)).size === T.length, "teams carry the numbers of the tables that were used");
-    for (const p of hs.players) if (picks[p.id] != null) assert.strictEqual(p.card.teamNo, picks[p.id], "a player is in the team of the table they tapped");
-    assert.ok(hs.players.filter(p => !(p.id in picks)).every(p => p.card.teamNo === p.pick), "a late joiner joins the team they tapped");
-  } else {
-    assert.strictEqual(T.length, nTeams, "the host's number of teams is used");
-    assert.deepStrictEqual(T.map(t => t.no).sort((a, b) => a - b), T.map((_, i) => i + 1), "teams are numbered 1..N");
+  assert.strictEqual(hs.game.phase, "locked", "the game runs to the end by itself");
+  const R = hs.game.rules, T = hs.teams, teamOf = {};
+  hs.players.forEach(p => { assert.ok(p.role && p.card, p.name + " was given a team"); teamOf[p.id] = p.card.team; });
+  assert.strictEqual(hs.players.length, nPlayers);
+  if (byTable) assert.ok(T.every(t => t.no >= 1 && t.no <= nTeams), "team numbers are table numbers");
+  const pitchTeam = {};
+  hs.pitches.forEach(p => { pitchTeam[p.id] = p.team_id; });
+  for (let r = 1; r <= R.rounds; r++) {
+    const ps = hs.pitches.filter(p => p.round === r), vs = hs.votes.filter(v => v.round === r);
+    assert.strictEqual(ps.length, T.length, "every simulated team pitched in round " + r);
+    assert.strictEqual(new Set(ps.map(p => p.team_id)).size, ps.length, "one pitch per team per round");
+    assert.strictEqual(new Set(vs.map(v => v.player_id)).size, vs.length, "one vote per player per round");
+    vs.forEach(v => assert.ok(pitchTeam[v.pitch_id] && pitchTeam[v.pitch_id] !== teamOf[v.player_id], "nobody voted for their own team"));
+    if (T.length > 1) assert.ok(vs.length >= hs.players.length * 0.9, "nearly every simulated player voted in round " + r);
   }
-  assert.strictEqual(new Set(T.map(t => t.name)).size, T.length, "every team has its own start-up");
-  assert.ok(hs.players.every(p => p.role && p.card && p.state && T.some(t => t.id === p.card.team)), "everyone is in a team, late joiners included");
-  assert.deepStrictEqual(ids, E.giantsInPlay(T.length, cards, cfg), "giants in play follow the number of teams");
-  const sizes = T.map(t => hs.players.filter(p => p.card.team === t.id).length);
-  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= (byTable ? 2 : 1), "teams are even: " + sizes.join(","));
-  for (const t of T) {
-    const mates = hs.players.filter(p => p.card.team === t.id), st = t.state;
-    assert.strictEqual(mates.filter(p => p.card.caps.spend).length, 1, "exactly one member spends the budget");
-    assert.ok(mates.some(p => p.card.caps.odds) && mates.some(p => p.card.caps.network), "every team can see the chances and knows somebody");
-    // a big team shares the four doors between its analysts; together they see every door
-    const dealt = mates.filter(p => p.card.caps.odds && p.card.doors);
-    if (dealt.length) {
-      const seen = dealt.flatMap(p => p.card.doors).sort();
-      assert.deepStrictEqual(seen, [0, 1, 2, 3], "between them, the analysts see each door once: " + JSON.stringify(dealt.map(p => p.card.doors)));
-      assert.ok(mates.filter(p => p.card.cover).every(p => p.card.cover.length === 4 && p.card.cover.every((n, d) => dealt.some(a => a.name === n && a.card.doors.includes(d)))), "every member is told who sees which door");
-    }
-    for (const p of mates) {
-      assert.strictEqual(!!p.card.contact, p.card.caps.network, "a contact goes with the networking job");
-      if (p.card.contact) { assert.ok(R.giants[p.card.contact.giant], "contacts sit in giants that are in play"); assert.strictEqual(p.card.hint, R.giants[p.card.contact.giant].priority); }
-      assert.deepStrictEqual([p.card.teamNo, p.card.org, p.pub.team], [t.no, t.name, t.no]);
-    }
-    const mine = hs.moves.filter(m => m.team_id === t.id).sort((a, b) => a.at - b.at);
-    assert.ok(mine.every(m => m.giant === st.giant), "a team keeps the giant it started on");
-    assert.ok(mine.every(m => mates.some(p => p.id === m.player_id && p.card.caps.spend)), "only the founder spends");
-    let door = 0;
-    const spent = {}, used = new Set();
-    for (const m of mine) {
-      spent[m.round] = (spent[m.round] || 0) + R.moves[m.move].cost;
-      assert.strictEqual(m.door, door, "a move is made at the door the team is standing at");
-      if (m.move === "content" || m.move === "research") assert.strictEqual(m.success, null);
-      else {
-        assert.ok(m.odds >= 2 && m.odds <= 95 && typeof m.success === "boolean");
-        if (m.move === "intro") {
-          assert.strictEqual(m.odds, R.moves.intro.odds);
-          assert.ok(m.via && !used.has(m.via + ":" + m.door), "an introduction comes from somebody, once");
-          used.add(m.via + ":" + m.door);
-          const who = hs.players.find(p => p.id === m.via);
-          assert.ok(who.card.contact.giant === m.giant && who.card.contact.door === m.door, "an introduction only works at that person's door");
-          if (who.card.team === t.id) assert.ok(who.state.self_used, "a team-mate's contact is used once");
-          else assert.ok(hs.intros.some(i => i.from_id === m.via && i.to_team === t.id && i.used), "the introduction was really given to this team");
-        }
-        if (m.success) door++;
-      }
-    }
-    assert.strictEqual(st.progress, door, "progress is the number of doors opened");
-    assert.ok(mine.filter(m => m.move === "content").length <= 1 && mine.filter(m => m.move === "research").length <= 1, "content and research are done once");
-    for (let r = 1; r <= R.rounds; r++) { assert.ok((spent[r] || 0) <= R.budget, "never over budget in a round"); assert.strictEqual(E.spentIn(st, r), spent[r] || 0); }
-    assert.strictEqual(st.rank != null, st.progress === 4, "a rank means all four doors are open");
-    if (st.message) assert.ok(E.MESSAGES.includes(st.message));
-    // points
-    const helped = new Set(hs.intros.filter(i => i.from_team === t.id && T.find(x => x.id === i.to_team).state.rank != null).map(i => i.to_team)).size;
-    assert.strictEqual(E.score(t, T, hs.intros, cfg, R.slots).total,
-      st.progress * cfg.points.door + (st.rank == null ? 0 : st.rank <= R.slots ? cfg.points.win : cfg.points.late) + helped * cfg.points.vouch, "points follow the table");
-  }
-  for (const p of hs.players) {
-    const gave = hs.intros.filter(i => i.from_id === p.id);
-    assert.ok(gave.length <= R.vouches && gave.length === p.state.vouched, "introductions given stay within the limit");
-    assert.ok(gave.every(i => i.to_team !== p.card.team && i.from_team === p.card.team && i.giant === p.card.contact.giant && i.door === p.card.contact.door), "a networker introduces other teams, to the person they know");
-    assert.strictEqual(new Set(gave.map(i => i.to_team)).size, gave.length, "no team is introduced twice by the same person");
-  }
-  for (const id of ids) {
-    const ranks = T.filter(t => t.state.giant === id && t.state.rank != null).map(t => t.state.rank).sort((a, b) => a - b);
-    assert.deepStrictEqual(ranks, ranks.map((_, i) => i + 1), "signing order at a giant is 1, 2, 3...");
-  }
-  assert.ok(pub.full && pub.full.players.every(p => !("token" in p)), "public data has no tokens");
-  const st = B2B.stats.compute(pub.full, cards);
-  assert.strictEqual(st.funnel.signed, T.filter(t => t.state.rank != null).length);
-  assert.strictEqual(st.funnel.winners, T.filter(t => t.state.rank != null && t.state.rank <= R.slots).length);
-  assert.strictEqual(B2B.exporter.movesCsv(pub.full, cards).trim().split("\r\n").length, hs.moves.length + 1);
-  assert.strictEqual(B2B.exporter.playersCsv(pub.full, cards, cfg).trim().split("\r\n").length, hs.players.length + 1);
-  B2B.exporter.eventsCsv(await api.hostEvents(code, pin), hs.players);
-  if (!quiet) console.log(JSON.stringify(st, null, 1));
-  return { st, hs };
-}
-
-// The referee, step by step.
-async function refereeRules() {
-  const pin = "1234", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api };
-  B2B.bots.plans = {};
-  await B2B.bots.add(ctx, 16, []);
-  let hs = await api.hostState(code, pin);
-  await refuses(api.move(code, hs.players[0].token, "cold"), "not_joined", "no moves before the teams are dealt");
-  await refuses(api.host(code, pin, "setup", { split: "by height", teams: 4 }), "bad_arg", "an unknown way of splitting is refused");
-  await refuses(api.host(code, pin, "setup", { split: "pick", teams: 9 }), "bad_arg", "at most 8 tables");
-  await api.host(code, pin, "setup", { split: "pick", teams: 3 });
-  const pk = hs.players[0].token;
-  await refuses(api.pick(code, pk, 0), "bad_table", "table 0 does not exist");
-  await refuses(api.pick(code, pk, 4), "bad_table", "there are only 3 tables");
-  await refuses(api.pick(code, "nobody", 1), "not_joined", "only a player can pick");
-  await api.pick(code, pk, 3); await api.pick(code, pk, 2);          // a player can change their mind before Start
-  let lobby = await api.state(code, pk);
-  assert.deepStrictEqual([lobby.me.pick, lobby.game.setup, lobby.game.tables[2]], [2, { split: "pick", teams: 3 }, (hs.game.tables[2] || 0) + (hs.players[0].pick === 2 ? 0 : 1)]);
-  assert.strictEqual((await api.public(code)).game.tables[2], lobby.game.tables[2], "the projector gets the count for each table");
-  await api.host(code, pin, "setup", { split: "random", teams: 4 });
-  hs = await api.hostState(code, pin);
-  await B2B.driver.start(ctx, hs);
-  await refuses(api.pick(code, pk, 1), "in_team", "no changing tables once the teams are formed");
-  await refuses(api.host(code, pin, "setup", { split: "pick", teams: 4 }), undefined, "the split cannot change after Start").catch(() => {});
-  hs = await api.hostState(code, pin);
-  const R = hs.game.rules, ids = Object.keys(R.giants), T = hs.teams.slice().sort((a, b) => a.no - b.no);
-  const of = (t, cap) => hs.players.find(p => p.card.team === t.id && p.card.caps[cap]);
-  const [t1, t2, t3] = T, f1 = of(t1, "spend"), a1 = of(t1, "odds"), n1 = of(t1, "network"), f2 = of(t2, "spend"), n2 = of(t2, "network");
-  assert.ok(f1.id !== a1.id && f1.id !== n1.id && a1.id !== n1.id, "a team of four has three different jobs");
-  await refuses(api.move(code, f1.token, "cold"), "not_open", "no moves during the briefing");
-  await refuses(api.target(code, f1.token, "nowhere", null), "bad_arg", "an unknown giant is refused");
-  await refuses(api.target(code, a1.token, ids[0], null), "not_your_job", "only the founder chooses the company");
-  await refuses(api.target(code, f1.token, null, "cost"), "not_your_job", "only an analyst chooses the message");
-  await refuses(api.target(code, a1.token, null, "magic"), "bad_arg", "an unknown message is refused");
-  const tg = n2.card.contact.giant;                                   // teams 1 and 2 go after the giant where team 2's networker knows someone
-  await api.target(code, f1.token, tg, null); await api.target(code, a1.token, null, "cost"); await api.target(code, f2.token, tg, null);
-  fakeNow += cfg.briefingSeconds * 1000 + 1;
-  await B2B.driver.tick(ctx, await api.hostState(code, pin));
-  assert.strictEqual((await api.public(code)).game.phase, "briefing", "after a random split the briefing is longer, so people can change seats");
-  fakeNow += cfg.moveSeconds * 1000;
-  await B2B.driver.tick(ctx, await api.hostState(code, pin));
-  assert.strictEqual((await api.public(code)).game.round, 1);
-  await refuses(api.move(code, of(t3, "spend").token, "cold"), "no_target", "a team must choose a giant first");
-  await refuses(api.move(code, a1.token, "cold"), "not_your_job", "an analyst cannot spend");
-  await refuses(api.move(code, n1.token, "cold"), "not_your_job", "a networker cannot spend");
-  await refuses(api.move(code, f1.token, "dance"), "bad_arg", "an unknown move is refused");
-  await refuses(api.move(code, f1.token, "intro", "nope"), "no_intro", "an introduction has to exist");
-  await api.move(code, f1.token, "content");
-  await refuses(api.move(code, f1.token, "content"), "already_done", "content is published once");
-  await api.move(code, f1.token, "research");
-  assert.strictEqual((await api.state(code, a1.token)).priority, R.giants[tg].priority, "research reveals the giant's priority to the whole team");
-  assert.strictEqual((await api.state(code, n1.token)).moves.length, 2, "every member sees the team's moves");
-  for (let left = R.budget - 2; left > 0; left--) await api.move(code, f1.token, "cold");     // spend whatever is left
-  await refuses(api.move(code, f1.token, "cold"), "no_budget", "the round's budget is a hard limit");
-  await refuses(api.target(code, f1.token, ids.find(x => x !== tg) || tg + "x", null), ids.length > 1 ? "target_locked" : "bad_arg", "no switching giants after the first move");
-  await api.target(code, a1.token, null, "risk");                     // the message can still change
-  // introductions between teams
-  await refuses(api.vouch(code, f2.token, t1.no), "not_your_job", "only a networker introduces");
-  await refuses(api.vouch(code, n2.token, t2.no), "own_team", "you cannot introduce your own team");
-  await refuses(api.vouch(code, n2.token, 99), "bad_code", "an unknown team number is refused");
-  const v = await api.vouch(code, n2.token, t1.no);
-  assert.deepStrictEqual([v.to_no, v.to_name], [t1.no, t1.name]);
-  await refuses(api.vouch(code, n2.token, t1.no), "already_vouched", "one introduction per team");
-  let s1 = await api.state(code, f1.token);
-  assert.strictEqual(s1.intros.length, 1);
-  assert.deepStrictEqual([s1.intros[0].giant, s1.intros[0].door, s1.intros[0].from_name, s1.intros[0].from_no], [tg, n2.card.contact.door, n2.name, t2.no]);
-  assert.strictEqual((await api.state(code, n2.token)).given[0].to_no, t1.no);
-  // team 2 still has its budget: a team-mate's own contact works only at that person's door, and only once
-  if (n2.card.contact.door !== 0) await refuses(api.move(code, f2.token, "intro", "self:" + n2.id), "no_intro", "a team-mate's contact only works at their door");
-  else { const r = await api.move(code, f2.token, "intro", "self:" + n2.id); assert.strictEqual(r.odds, R.moves.intro.odds); await refuses(api.move(code, f2.token, "intro", "self:" + n2.id), "no_intro", "a team-mate's contact is used once"); }
-  await refuses(api.move(code, f2.token, "intro", "self:" + n1.id), "no_intro", "another team's member is not your team-mate");
-  // an introduction from team 1's networker to team 2 works only if it is for the door team 2 is standing at
-  await api.vouch(code, n1.token, t2.no);
-  const s2 = await api.state(code, f2.token), i2 = s2.intros[0], fits = i2.giant === tg && i2.door === s2.team.state.progress;
-  if (!fits) await refuses(api.move(code, f2.token, "intro", i2.id), "no_intro", "an introduction only works at that person's door, at that company");
-  else if (E.budgetLeft(R, s2.team.state, 1) >= R.moves.intro.cost) { await api.move(code, f2.token, "intro", i2.id); await refuses(api.move(code, f2.token, "intro", i2.id), E.budgetLeft(R, (await api.state(code, f2.token)).team.state, 1) >= 1 ? "no_intro" : "no_budget", "an introduction is used once"); }
-  await api.vouch(code, n2.token, t3.no);
-  await refuses(api.vouch(code, n2.token, T[3].no), R.vouches === 2 ? "no_vouches" : "bad_arg", "introductions are limited");
-  // the host hands the budget to another member
-  await B2B.driver.makeFounder(ctx, await api.hostState(code, pin), a1.id);
-  await refuses(api.move(code, f1.token, "cold"), "not_your_job", "the old founder can no longer spend");
-  hs = await api.hostState(code, pin);
-  assert.strictEqual(hs.players.filter(p => p.card.team === t1.id && p.card.caps.spend).length, 1);
-  assert.ok(hs.players.find(p => p.id === f1.id).card.caps.odds, "the old founder becomes an analyst");
-  fakeNow += cfg.roundSeconds * 1000 + 1;
-  await B2B.driver.tick(ctx, await api.hostState(code, pin));
-  assert.strictEqual((await api.public(code)).game.phase, "reveal");
-  await refuses(api.move(code, a1.token, "cold"), "not_open", "no moves during a reveal");
-  // the chances a phone shows are the chances the referee uses
-  const st = { ...E.newState(), aware: true, message: "cost" };
-  assert.strictEqual(E.odds(R, "cold", 0, st, "cost"), R.moves.cold.odds[0] + R.awareBoost + R.fit);
-  assert.strictEqual(E.odds(R, "cold", 0, st, "risk"), Math.max(2, R.moves.cold.odds[0] + R.awareBoost - R.misfit));
-  assert.strictEqual(E.odds(R, "proof", 1, st, "risk"), Math.min(95, R.moves.proof.odds[1] + R.awareBoost), "the message does not matter at the security door");
-  assert.strictEqual(E.odds(R, "intro", 0, st, "risk"), R.moves.intro.odds, "an introduction is worth the same to anyone");
-  // the host can give any member any job: the team keeps exactly one founder and no job is left empty
-  hs = await api.hostState(code, pin);
-  const team1 = () => hs.players.filter(p => p.card && p.card.team === t1.id);
-  const sound = (label) => {
-    const m = team1();
-    assert.strictEqual(m.filter(p => p.card.caps.spend).length, 1, label + ": exactly one founder");
-    assert.strictEqual(m.filter(p => p.card.job === "founder").length, 1, label + ": exactly one member is called founder");
-    assert.ok(m.some(p => p.card.caps.odds), label + ": someone sees the chances");
-    assert.ok(m.some(p => p.card.caps.network), label + ": someone knows a person");
-    m.forEach(p => {
-      assert.strictEqual(!!p.card.contact, !!p.card.caps.network, label + ": only a member who networks holds a contact");
-      if (p.card.contact) assert.strictEqual(p.card.hint, R.giants[p.card.contact.giant].priority, label + ": the contact's tip is the right one");
-      if (p.pub) assert.strictEqual(p.pub.job, p.card.job, label + ": the public job matches");
-    });
-  };
-  const one = team1()[0];
-  for (const j of ["networker", "analyst", "founder", "analyst", "networker", "founder", "networker"]) {
-    await B2B.driver.setJob(ctx, hs, one.id, j);
-    hs = await api.hostState(code, pin);
-    assert.strictEqual(hs.players.find(p => p.id === one.id).card.job, j, "the member now has the job " + j);
-    sound("after making a member " + j);
-  }
-  // a networker who tries another job gets the same contact back
-  const knew = JSON.stringify(hs.players.find(p => p.id === one.id).card.contact);
-  await B2B.driver.setJob(ctx, hs, one.id, "analyst");
-  hs = await api.hostState(code, pin);
-  assert.ok(!hs.players.find(p => p.id === one.id).card.contact, "an analyst holds no contact");
-  await B2B.driver.setJob(ctx, hs, one.id, "networker");
-  hs = await api.hostState(code, pin);
-  assert.strictEqual(JSON.stringify(hs.players.find(p => p.id === one.id).card.contact), knew, "back as a networker, the same contact");
-  // the new job is enforced by the referee at once
-  await B2B.driver.setJob(ctx, hs, one.id, "analyst");
-  if ((await api.public(code)).game.phase === "open") await refuses(api.move(code, hs.players.find(p => p.id === one.id).token, "cold"), "not_your_job", "an analyst cannot spend");
-  // a team of one: its founder already does every job, so nothing changes
-  const solo = [{ id: "x", name: "X", card: { team: "T", teamNo: 9, org: "Solo", job: "founder", caps: E.capsFor("founder", 1), contact: { giant: ids[0], door: 0 } } }];
-  assert.deepStrictEqual(E.setJob(solo, "x", "analyst", cards, R).players, []);
-  assert.deepStrictEqual(E.setJob(solo, "x", "founder", cards, R).players, []);
-  return true;
+  const pub = await api.public(code), stats = B2B.stats.compute(pub.full, cards);
+  assert.strictEqual(stats.standings.reduce((a, s) => a + s.votes, 0), hs.votes.length, "every vote is in the final table");
+  assert.strictEqual(stats.tags.reduce((a, t) => a + t.votes, 0), hs.votes.length, "every vote is counted under a label");
+  assert.strictEqual(stats.rounds.length, R.rounds);
+  if (!quiet) console.log(JSON.stringify({ teams: T.length, sizes: T.map(t => hs.players.filter(p => p.card.team === t.id).length), votes: hs.votes.length,
+    standings: stats.standings.map(s => s.no + ":" + s.votes), labels: stats.tags.map(t => t.key + " " + t.pitches + "/" + t.votes) }, null, 1));
+  return stats;
 }
 
 (async () => {
   const n = Number(process.argv[2] || 28), games = Number(process.argv[3] || 1), nTeams = Number(process.argv[4] || E.defaultTeams(n - 2)), split = process.argv[5] === "random" ? "random" : "pick";
   await refereeRules();
   if (games === 1) { await playGame(n, nTeams, false, split); console.log("OK"); return; }
-  const acc = { teams: 0, opened: [0, 0, 0, 0], signed: 0, winners: 0, contracts: 0, moves: {}, given: 0, used: 0, none: 0,
-                g: { intro: [0, 0, 0], noIntro: [0, 0, 0], aware: [0, 0, 0], notAware: [0, 0, 0], right: [0, 0, 0], wrong: [0, 0, 0], knew: [0, 0, 0], notKnew: [0, 0, 0], cold: [0, 0, 0], market: [0, 0, 0] } };
-  const add = (k, grp) => { acc.g[k][0] += grp.n; acc.g[k][1] += (grp.doors || 0) * grp.n; acc.g[k][2] += grp.signed.won; };
-  for (let i = 0; i < games; i++) {
-    const { st, hs } = await playGame(n, nTeams, true, split);
-    acc.teams += st.funnel.startups; acc.signed += st.funnel.signed; acc.winners += st.funnel.winners; acc.contracts += st.counts.giants * st.counts.slots;
-    if (!st.funnel.winners) acc.none++;
-    st.funnel.opened.forEach((x, d) => acc.opened[d] += x);
-    st.moves.forEach(m => { const a = acc.moves[m.key] = acc.moves[m.key] || [0, 0]; a[0] += m.rate.won; a[1] += m.rate.n; });
-    acc.given += st.network.given; acc.used += st.network.used;
-    add("intro", st.network.groups.yes); add("noIntro", st.network.groups.no); add("aware", st.content.yes); add("notAware", st.content.no);
-    add("right", st.message.right); add("wrong", st.message.wrong); add("knew", st.targeting.yes); add("notKnew", st.targeting.no);
-    for (const t of hs.teams) {
-      const f = hs.players.find(p => p.card.team === t.id && p.card.caps.spend), k = B2B.bots.plans[f.id] && B2B.bots.plans[f.id].cold ? "cold" : "market";
-      acc.g[k][0]++; acc.g[k][1] += t.state.progress; acc.g[k][2] += t.state.rank != null ? 1 : 0;
-    }
-  }
-  const pc = (a, b) => (b ? Math.round((a / b) * 100) : 0) + "%", show = k => `${(acc.g[k][1] / Math.max(1, acc.g[k][0])).toFixed(2)} doors, ${pc(acc.g[k][2], acc.g[k][0])} got every yes`;
-  console.log(`${games} games of ${n} players, ${split === "pick" ? nTeams + " tables picked by the players" : nTeams + " teams split at random"} — all invariants held`);
-  console.log(`teams that opened each door: ${acc.opened.map(x => pc(x, acc.teams)).join(" > ")}`);
-  console.log(`contracts won: ${pc(acc.winners, acc.contracts)} of those on offer; teams that won one: ${pc(acc.winners, acc.teams)}; too late: ${pc(acc.signed - acc.winners, acc.teams)}; games with no winner: ${pc(acc.none, games)}`);
-  console.log("how often each move opened a door: " + Object.keys(acc.moves).map(k => `${k} ${pc(acc.moves[k][0], acc.moves[k][1])}`).join(", "));
-  console.log(`introductions per game: ${(acc.given / games).toFixed(1)} given, ${(acc.used / games).toFixed(1)} used`);
-  console.log(`used an introduction: ${show("intro")} | never did: ${show("noIntro")}`);
-  console.log(`published a case study: ${show("aware")} | did not: ${show("notAware")}`);
-  console.log(`right message: ${show("right")} | wrong: ${show("wrong")}`);
-  console.log(`went where a member knew someone: ${show("knew")} | did not: ${show("notKnew")}`);
-  console.log(`simulated founders who only cold-email: ${show("cold")} | the rest: ${show("market")}`);
+  for (let i = 0; i < games; i++) await playGame(n, nTeams, true, split);
+  console.log(games + " games of " + n + " players, " + nTeams + (split === "pick" ? " tables picked by the players" : " teams split at random") + " — all invariants held");
 })().catch(e => { console.error(e); process.exit(1); });
