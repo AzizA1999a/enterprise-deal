@@ -339,6 +339,7 @@
   var start = Number((location.hash || "").replace("#", "")) || 1;
   Promise.all([ui.loadJson("data/cards.json"), ui.loadJson("data/benchmarks.json").catch(function () { return {}; })]).then(function (r) {
     D.cards = r[0];
+    Array.prototype.forEach.call(document.querySelectorAll("[data-company]"), function (el) { if (r[0].company) el.textContent = r[0].company; });
     V.init(r[0], r[1]);
     show(start - 1, true);
     ui.watchVersion(false);

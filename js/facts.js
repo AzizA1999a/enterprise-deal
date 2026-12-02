@@ -32,14 +32,14 @@ window.B2B_FACTS = {
   ],
 
   // The marketing terms on the bridge slide after the game.
-  termsSrc: "Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 16th ed., 2022. Social proof: Cialdini, Influence, 2021.",
+  termsSrc: "Buying centre: Webster and Wind, 1972. Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 16th ed., 2022. Social proof: Cialdini, Influence, 2021.",
 
   // ================= 2. How and why does it work? =================
   chain: [
-    { t: "A new, unknown supplier", s: "The liability of newness", src: "Stinchcombe, 1965" },
-    { t: "The buyer feels personal risk", s: "Personal value counts twice as much as business value", src: "CEB, 2013" },
-    { t: "A committee has to agree", s: "5 to 16 people, any of whom can say no", src: "Gartner, 2025" },
-    { t: "Doing nothing feels safest", s: "Status quo bias", src: "Samuelson and Zeckhauser, 1988" },
+    { t: "A new, unknown supplier", s: "The liability of newness", src: "Stinchcombe, 1965", game: "Your buyer 1" },
+    { t: "The buyer feels personal risk", s: "Personal value counts twice as much as business value", src: "CEB, 2013", game: "Your buyer 2" },
+    { t: "A committee has to agree", s: "5 to 16 people, any of whom can say no", src: "Gartner, 2025", game: "All 3 buyers" },
+    { t: "Doing nothing feels safest", s: "Status quo bias", src: "Samuelson and Zeckhauser, 1988", game: "Your buyer 3" },
     { t: "The deal stalls", s: "40-60% of deals are lost to no decision", src: "Dixon and McKenna, 2022" }
   ],
   risk: [

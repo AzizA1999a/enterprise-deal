@@ -62,7 +62,7 @@
 
   if ($("chain")) {
     $("chain").innerHTML = !(F.chain || []).length ? EMPTY : F.chain.map(function (x, i) {
-      return '<div class="d-link step' + (i === F.chain.length - 1 ? " last" : "") + '"><div class="k">' + esc(x.t) + '</div><div class="s">' + esc(x.s || "") + "</div>" +
+      return '<div class="d-link step' + (i === F.chain.length - 1 ? " last" : "") + '"><div class="k">' + esc(x.t) + '</div><div class="s">' + esc(x.s || "") + "</div>" + (x.game ? '<span class="d-tag room">' + esc(x.game) + "</span>" : "") +
         (x.src ? '<div class="d-src">' + esc(x.src) + "</div>" : "") + "</div>";
     }).join("");
   }

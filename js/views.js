@@ -215,6 +215,18 @@
       return panel("Did price win the buyer?", stat(d1(p.perPitch) + " vs " + d1(r.perPitch), "votes per pitch: the " + plural(p.pitches, "pitch") + " that led with price, against the " + r.pitches + " that led with something else."),
         "Pitches labelled \"Price\", as voted by this room");
     },
+    // Who got each buyer's yes, and whether any table convinced all of them.
+    contract: function (st) {
+      var signed = [], won = {}, most = 0, n = st.rounds.length;
+      st.rounds.forEach(function (b) { b.winners.forEach(function (w) { signed.push({ round: b.round, team_no: w.team_no, team_name: w.team_name }); won[w.team_no] = (won[w.team_no] || 0) + 1; most = Math.max(most, won[w.team_no]); }); });
+      signed.sort(function (a, b) { return a.round - b.round || a.team_no - b.team_no; });
+      return panel("Who got each buyer's yes", contract(signed, n, true) + (most ? '<p class="muted" style="margin-top:0.5rem">' + (most >= n ? "One table convinced all " + n + " buyers." : "No table convinced all " + n + " buyers.") + "</p>" : ""), "As voted by this room");
+    },
+    // One line for the closing slide: the sentence this room believed most.
+    bestline: function (st) {
+      var b = st.best;
+      return b ? '<div class="echoline"><b>The sentence this room believed most:</b> “' + esc(b.text) + '” <small>Table ' + b.team_no + " · " + esc(tag(b.tag).title) + " · " + plural(b.votes, "vote") + "</small></div>" : "";
+    },
     best: function (st) {
       var b = st.best;
       return panel("The room's favourite pitch", b ? '<div class="quote small">“' + esc(b.text) + '”</div><p class="muted">Table ' + b.team_no + " · " + esc(tag(b.tag).title) + " · " + plural(b.votes, "vote") + "</p>" : '<p class="muted">No pitches.</p>', "Most votes in any round");
