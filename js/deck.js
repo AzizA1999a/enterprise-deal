@@ -107,9 +107,22 @@
   }
   function empty(text) { return '<div class="d-empty">' + esc(text) + "</div>"; }
 
+  // No game in this browser (for example someone reading the slides after class): say what happens here.
+  function coldHtml(kind) {
+    var c = D.cards || {}, buyers = (c.buyers || []).slice(0, (cfg.game || {}).rounds || 3), tags = c.tags || {};
+    if (kind !== "game") return '<div style="flex:1;display:grid;place-items:center">' + empty("In class, this slide shows the room's result in one look: which kind of pitch the buyers voted for.") + "</div>";
+    var labels = Object.keys(tags).map(function (k) { return tags[k].title.toLowerCase(); }).join(", ");
+    return '<div class="d-kicker">The live game &middot; played on phones in class</div>' +
+      '<div class="d-h" style="margin:0.4rem 0 1.2rem">Three buyers at ' + esc(c.company || "one company") + ", one worry each</div>" +
+      '<div class="d-grid3 tall d-answer">' + buyers.map(function (b, i) {
+        return '<div class="d-fact"><div class="d-kicker">Buyer ' + (i + 1) + " &middot; " + esc(b.who) + '</div><div class="t">“' + esc(b.worry) + '”</div><div class="d-src">' + esc(b.title || "") + "</div></div>";
+      }).join("") + "</div>" +
+      '<div class="d-take" style="font-size:1.45rem">Each table is a start-up. It writes one sentence to answer the worry and labels it: ' + esc(labels) + ". The class then votes as the buyer.</div>";
+  }
+
   function liveHtml(kind) {
     var pub = D.pub;
-    if (!D.code) return '<div class="s-h1">No game yet</div><p class="s-sub" style="margin-top:0.8rem">Use "Create game" below, or open the slides from the host panel.</p>';
+    if (!D.code && !D.frozen) return coldHtml(kind);
     if (pub === undefined) return '<p class="s-sub">Connecting…</p>';
     if (pub === null) return '<div class="s-h1">Game ' + esc(D.code) + ' not found</div>';
     if (kind === "game") return V.game(pub, D.code);
@@ -121,13 +134,14 @@
     var p = D.pub ? D.pub.game.phase : null, has = !!pin();
     function b(act, label, go) { return '<button data-do="' + act + '"' + (go ? ' class="go"' : "") + ">" + label + "</button>"; }
     var html = "";
-    if (!D.code || D.pub === null) html = b("create", "Create game", true);
+    if (!D.code && D.frozen) html = "<span>Results from our class" + (D.frozen.saved ? " · saved " + esc(D.frozen.saved) : "") + "</span>";
+    else if (!D.code || D.pub === null) html = b("create", "Presenting? Create game", true);
     else if (!has) html = "<span>Game " + esc(D.code) + " · controls are on the host panel</span>";
     else if (p === "lobby") html = b("fewer", "−") + "<span>" + esc(B2B.groups.describe(D.pub.game, D.pub.players.length)) + "</span>" + b("more", "+") +
       b("start", B2B.engine.setupOf(D.pub.game).split === "pick" ? "Start: tables become teams" : "Start: split into teams", true) + b("bots", "+24 simulated players") +
       (D.pub.players.some(function (x) { return x.is_bot; }) ? b("speed", "Test speed " + B2B.speed.chosen(D.code) + "×") : "");
     else if (p === "briefing") html = b("open", "Show the first buyer now", true) + b("extend", "+" + cfg.extendSeconds + " s");
-    else if (p === "open") html = b("extend", "+" + cfg.extendSeconds + " s") + b("defend", "Writing is over: defend now");
+    else if (p === "open") html = b("extend", "+" + cfg.extendSeconds + " s") + b("defend", B2B.driver.defends(cfg, D.pub.game) ? "Writing is over: defend now" : "Writing is over: open the vote");
     else if (p === "defend") html = b("skip", "Next table now", true) + b("vote", "Open the vote now");
     else if (p === "vote") html = b("extend", "+" + cfg.extendSeconds + " s") + b("close", "Close the vote now");
     else if (p === "reveal") html = b("open", "Next buyer", true) + "<span>discuss, then press</span>";
@@ -143,7 +157,16 @@
     if (kind) setHtml(s.querySelector(".body"), kind + key, liveHtml(kind));
     Array.prototype.forEach.call(s.querySelectorAll("[data-panel]"), function (el) {
       var name = el.getAttribute("data-panel");
-      setHtml(el, name + key, D.st && V.panels[name] ? V.panels[name](D.st) : empty("Our room's result appears here after the game."));
+      setHtml(el, name + key, D.st && V.panels[name] ? V.panels[name](D.st) : empty("Filled in class with this room's votes."));
+    });
+    // the group task: one card per table (the tables in this game, or every card when no game is running)
+    Array.prototype.forEach.call(s.querySelectorAll("[data-tablecards]"), function (el) {
+      var sit = (D.cards && D.cards.situations) || [];
+      var teams = pub && pub.teams && pub.teams.length ? pub.teams.slice().sort(function (a, b) { return a.no - b.no; }) : sit.map(function (_, i) { return { no: i + 1, name: "" }; });
+      setHtml(el, "tc" + JSON.stringify(teams.map(function (t) { return [t.no, t.name]; })) + sit.length, !sit.length ? "" : teams.map(function (t) {
+        var x = sit[(t.no - 1) % sit.length];
+        return "<div><i>" + t.no + "</i><p>" + (t.name ? "<small>" + esc(t.name) + "</small>" : "") + esc(x.has) + "<span><b>Lacks:</b> " + esc(x.lacks) + "</span></p></div>";
+      }).join(""));
     });
     var pr = s.querySelector(".presenter");
     if (pr) setHtml(pr, key + pin() + D.msg + B2B.speed.chosen(D.code), presenterHtml());
@@ -337,15 +360,20 @@
   // ---------- start ----------
   var refresh = function () {};
   var start = Number((location.hash || "").replace("#", "")) || 1;
-  Promise.all([ui.loadJson("data/cards.json"), ui.loadJson("data/benchmarks.json").catch(function () { return {}; })]).then(function (r) {
+  // data/room.json: a finished game saved into the site (tools/freeze.js), so the slides show that room's results to anyone, with no game code and no database.
+  Promise.all([ui.loadJson("data/cards.json"), ui.loadJson("data/benchmarks.json").catch(function () { return {}; }), ui.loadJson("data/room.json").catch(function () { return null; })]).then(function (r) {
     D.cards = r[0];
+    D.frozen = r[2] && r[2].pub && r[2].pub.full ? r[2] : null;
     Array.prototype.forEach.call(document.querySelectorAll("[data-company]"), function (el) { if (r[0].company) el.textContent = r[0].company; });
     V.init(r[0], r[1]);
     show(start - 1, true);
     ui.watchVersion(false);
     ui.tickClocks(function () { return D.pub && D.pub.game; });
     refresh = ui.loop(function () {
-      if (!D.code) { renderLive(); return Promise.resolve(); }
+      if (!D.code) {
+        if (D.frozen && !D.st) { D.pub = D.frozen.pub; D.st = B2B.engine.stale(D.pub.game) ? null : B2B.stats.compute(D.pub.full, D.cards); }
+        renderLive(); return Promise.resolve();
+      }
       // With the host PIN in this browser, the slides also run the automatic steps of the game.
       var duty = pin() ? B2B.hostRound(ctx(), true).catch(function () {}) : Promise.resolve();
       return duty.then(function () { return api.public(D.code); }).then(function (pub) {

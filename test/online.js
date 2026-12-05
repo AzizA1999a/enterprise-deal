@@ -14,7 +14,7 @@ const B2B = globalThis.B2B, cfg = globalThis.B2B_CONFIG, api = process.env.LOCAL
 const cards = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "cards.json"), "utf8"));
 assert.ok(B2B.hasRemote, "no Supabase connection in js/config.js");
 // a short game: the rules are the same, only the clock is faster
-cfg.briefingSeconds = 4; cfg.writeSeconds = 9; cfg.defendSeconds = 2; cfg.voteSeconds = 8;
+cfg.briefingSeconds = 4; cfg.writeSeconds = 9; cfg.defendSeconds = 2; cfg.defendRounds = "all"; cfg.voteSeconds = 8;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const refuses = async (job, code, why) => { let err = null; try { await job; } catch (e) { err = e.code; } assert.strictEqual(err, code, why + " (got " + err + ")"); };
 const ME = "human-token-aaaaaaaa";

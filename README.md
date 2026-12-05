@@ -147,3 +147,12 @@ probably hung: stop it and run it again.
 `006_campaign.sql`, `007_retire_old_pages.sql`, `008_teams.sql` and `009_tables.sql` in `supabase/` is the full database: private tables plus the `sim_*` functions that phones call.
 Then `010_pitch.sql`, `011_retire_team_pages.sql` and `012_sign_the_company.sql`. The game uses the `sim_pitch_*` functions of 010 and 012, plus joining, table picking and team storage from the earlier files (`sim_create_game`, `sim_join`, `sim_team_pick`, `sim_team_apply`), which is why those files are kept.
 Phones can never read a table directly, so nobody sees another table's pitch early or who voted for what.
+
+## Changes of 4 December 2026
+
+- **Defend only the last buyer.** `defendRounds` in `js/config.js` is `"last"`: tables write and vote for buyers 1 and 2, and also defend out loud for the final buyer. `"all"` restores the step in every round. No database change.
+- **A question before the facts.** Slides 8, 23, 28 and 30 carry a `.d-ask.first` question: the slide opens with only the question, and the content appears on the next click.
+- **Group task cards.** `situations` in `data/cards.json` gives each table a different card (table 1 the first, and so on). Slide 27 lists the cards of the tables in the game, and each phone shows its own once the game is over.
+- **The link without a game.** Opened with no game, slide 3 shows the three buyers and their worries, and the result panels say they are filled in class.
+- **Saving a room's results into the site.** `node tools/freeze.js CODE` writes a finished game to `data/room.json` (players' names removed). Commit and push it and the slides show that room's results to anyone, with no game code and no database. `node tools/freeze.js --clear` empties it.
+- 36 slides (a fourth reference slide). The script plan is still 54:00.

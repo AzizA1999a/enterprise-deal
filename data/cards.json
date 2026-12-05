@@ -1,9 +1,19 @@
 {
-  "_readme": "DRAFT wording for the game. Rewrite freely. Every start-up, buyer and sample pitch here is invented as a placeholder. 'company' is the name of the big company whose contract the tables are after. 'buyers' are the people the teams pitch to, one per round, in order: each needs 'who', 'title' and 'worry' (the worry is what the teams must answer in one sentence) and may have 'ask', the question shown under the result for the class to discuss. 'tags' are the five labels a team can put on its pitch; do not rename the keys (trust, proof, step, partner, price), only the titles and descriptions. 'rules' are the three lines shown while the teams settle. 'samples' are the pitches that simulated players use in demo mode, per buyer; they never appear in a real class. 'sellers' are the start-up names given to the teams.",
+  "_readme": "DRAFT wording for the game. Rewrite freely. Every start-up, buyer and sample pitch here is invented as a placeholder. 'company' is the name of the big company whose contract the tables are after. 'situations' are the cards for the group task after the game: table 1 gets the first, table 2 the second, and so on; each says what that start-up 'has' and 'lacks'. 'buyers' are the people the teams pitch to, one per round, in order: each needs 'who', 'title' and 'worry' (the worry is what the teams must answer in one sentence) and may have 'ask', the question shown under the result for the class to discuss. 'tags' are the five labels a team can put on its pitch; do not rename the keys (trust, proof, step, partner, price), only the titles and descriptions. 'rules' are the three lines shown while the teams settle. 'samples' are the pitches that simulated players use in demo mode, per buyer; they never appear in a real class. 'sellers' are the start-up names given to the teams.",
   "company": "Northgate Bank",
+  "situations": [
+    { "has": "An investor who sits on a bank's board.", "lacks": "No paying customer yet." },
+    { "has": "Two paying customers, both small firms.", "lacks": "No security certificate." },
+    { "has": "A security certificate, finished last month.", "lacks": "Nobody at the bank knows your name." },
+    { "has": "A listing on the cloud marketplace the bank already buys from.", "lacks": "Cash for only four months." },
+    { "has": "A founder who worked in banking for ten years.", "lacks": "A product that is three months old." },
+    { "has": "A free version that 200 of the bank's employees already use.", "lacks": "No senior person there has heard of it." },
+    { "has": "Cash for eighteen months.", "lacks": "No contacts and no customers." },
+    { "has": "One large retailer as a reference customer.", "lacks": "The bank wants a reference from another bank." }
+  ],
   "rules": [
     "Your table is one start-up. Three people at one big company must say yes. They appear one at a time, each with one worry.",
-    "Write one sentence that answers the worry, pick its label, then defend it out loud in a few seconds.",
+    "Write one sentence that answers the worry and pick its label. For the last buyer, your table also defends it out loud.",
     "Then vote, as the buyer, for the best pitch that is not your own. The winner gets that buyer's yes. Most yeses signs the company."
   ],
   "buyers": [
@@ -286,12 +296,12 @@
     {
       "id": "cs-s3",
       "name": "VoiceMend",
-      "tagline": "Real-time coaching for call-centre agents"
+      "tagline": "Real-time coaching for call-center agents"
     },
     {
       "id": "cs-s4",
       "name": "HelpHive",
-      "tagline": "Turns old tickets into a self-service help centre"
+      "tagline": "Turns old tickets into a self-service help center"
     },
     {
       "id": "cs-s5",

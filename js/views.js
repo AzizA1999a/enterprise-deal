@@ -197,7 +197,7 @@
     return (noHead ? "" : '<div class="pagehead"><div class="s-h2">What just happened in this room</div><div class="s-sub num">' + plural(c.teams, "table") + " · " + plural(c.players, "player") + " · " + c.pitches + " pitches · " + plural(c.votes, "vote") + "</div></div>") +
       '<div class="s-cols" style="grid-template-columns:1fr 1.15fr;align-items:stretch;gap:2rem"><div class="s-panel" style="display:flex;flex-direction:column;min-height:0;gap:0.8rem">' +
       '<div class="label" style="font-size:1rem">Which kind of pitch won your votes</div>' + tagBars(st.tags, "share", false) +
-      '<p class="muted" style="margin-top:auto">Share of all votes. You were the buyers: this is your own judgement, with no chances set by us.</p></div>' +
+      '<p class="muted" style="margin-top:auto">Share of all votes. You were the buyers: this is your own judgment, with no chances set by us.</p></div>' +
       '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
       (lead ? '<div class="s-panel">' + stat("Table " + lead.no, esc(lead.name) + " signed " + esc(company()) + ": " + lead.wins + " of " + st.counts.rounds + " buyers said yes (" + plural(lead.votes, "vote") + ").") + "</div>" : "") +
       '<div class="s-panel" style="flex:1;min-height:0;overflow:hidden"><div class="label" style="font-size:1rem;margin-bottom:0.5rem">The pitch that won each buyer</div>' + winnersList(st, true) + "</div></div></div>";
@@ -211,9 +211,9 @@
     leaders: function (st) { return panel("The tables", leaderboard(st.standings, true), "Buyers who said yes, then votes, over " + st.counts.rounds + " rounds"); },
     price: function (st) {
       var p = st.price.price, r = st.price.rest;
-      if (!p.pitches) return panel("Did anyone lead with price?", stat("0 of " + st.counts.pitches, "pitches in this room led with price."), "Pitches labelled \"Price\"");
+      if (!p.pitches) return panel("Did anyone lead with price?", stat("0 of " + st.counts.pitches, "pitches in this room led with price."), "Pitches labeled \"Price\"");
       return panel("Did price win the buyer?", stat(d1(p.perPitch) + " vs " + d1(r.perPitch), "votes per pitch: the " + plural(p.pitches, "pitch") + " that led with price, against the " + r.pitches + " that led with something else."),
-        "Pitches labelled \"Price\", as voted by this room");
+        "Pitches labeled \"Price\", as voted by this room");
     },
     // Who got each buyer's yes, and whether any table convinced all of them.
     contract: function (st) {
@@ -229,17 +229,17 @@
     },
     best: function (st) {
       var b = st.best;
-      return panel("The room's favourite pitch", b ? '<div class="quote small">“' + esc(b.text) + '”</div><p class="muted">Table ' + b.team_no + " · " + esc(tag(b.tag).title) + " · " + plural(b.votes, "vote") + "</p>" : '<p class="muted">No pitches.</p>', "Most votes in any round");
+      return panel("The room's favorite pitch", b ? '<div class="quote small">“' + esc(b.text) + '”</div><p class="muted">Table ' + b.team_no + " · " + esc(tag(b.tag).title) + " · " + plural(b.votes, "vote") + "</p>" : '<p class="muted">No pitches.</p>', "Most votes in any round");
     }
   };
   // One panel per label: how the room judged the pitches that carried it.
   ["trust", "proof", "step", "partner"].forEach(function (k) {
     V.panels["tag_" + k] = function (st) {
-      var t = st.tags.filter(function (x) { return x.key === k; })[0], title = "Pitches labelled “" + tag(k).title + "”";
-      if (!t || !t.pitches) return panel(title, stat("0 of " + st.counts.pitches, "pitches in this room carried this label."), "As labelled by the tables");
+      var t = st.tags.filter(function (x) { return x.key === k; })[0], title = "Pitches labeled “" + tag(k).title + "”";
+      if (!t || !t.pitches) return panel(title, stat("0 of " + st.counts.pitches, "pitches in this room carried this label."), "As labeled by the tables");
       return panel(title, stat(d1(t.perPitch) + " vs " + d1(st.avgPerPitch), "votes per pitch: the " + plural(t.pitches, "pitch") + " with this label, against the average pitch in this room.") +
         (t.top ? '<div class="quote small" style="margin-top:0.7rem">“' + esc(t.top.text) + '”</div><p class="muted">The one the room liked best: table ' + t.top.team_no + ", " + plural(t.top.votes, "vote") + ".</p>" : ""),
-        "As labelled by the tables and voted by this room");
+        "As labeled by the tables and voted by this room");
     };
   });
   // One panel per buyer: which labels drew that buyer's votes.

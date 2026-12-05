@@ -16,14 +16,15 @@ window.B2B_CONFIG = {
   // "The Pitch". The class is split into teams (tables); each team is one start-up. In each round a buyer at a
   // big company appears with one worry. Every team writes one sentence to win that buyer over and labels it
   // (trust, proof, small first step, partner, price). Then all the pitches go on the screen without team names
-  // Each table then defends its pitch out loud, and every player votes, as the buyer, for the best pitch that is
+  // For the last buyer each table then defends its pitch out loud (see defendRounds). Every player votes, as the buyer, for the best pitch that is
   // not their own team's. The pitch with the most votes gets that buyer's yes. The table with the most yeses
   // signs the company. Each result stays on the screen until the host moves on, so the room can discuss it.
   // The buyers, the labels and the wording are in data/cards.json.
   briefingSeconds: 30,       // the teams appear on the screen and people read the three rules
   moveSeconds: 60,           // added to the briefing when the app splits the class at random and people must change seats
   writeSeconds: 75,          // each round: time to write the pitch
-  defendSeconds: 15,         // each round: time each table gets to defend its pitch out loud (0 = skip this step)
+  defendSeconds: 15,         // time each table gets to defend its pitch out loud (0 = skip this step)
+  defendRounds: "last",      // which rounds have that step: "last" (only the final buyer), "all", or "none"
   voteSeconds: 30,           // each round: time to vote
   revealSeconds: 30,         // not used on the clock: a result stays on the screen until the host opens the next round
   extendSeconds: 30,         // the "+30 s" button

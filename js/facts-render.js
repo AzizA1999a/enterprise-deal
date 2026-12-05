@@ -95,7 +95,7 @@
   }
 
   // references: split evenly over the reference slides
-  var src = F.sources || [], lists = ["sources1", "sources2", "sources3"].map($).filter(Boolean);
+  var src = F.sources || [], lists = ["sources1", "sources2", "sources3", "sources4"].map($).filter(Boolean);
   var per = Math.ceil(src.length / (lists.length || 1));
   lists.forEach(function (el, i) {
     var part = src.slice(i * per, (i + 1) * per);

@@ -11,6 +11,12 @@ function load(f) { new Function(fs.readFileSync(path.join(__dirname, "..", "js",
 load("config.js"); load("engine.js"); load("api.js"); load("driver.js"); load("stats.js");
 
 const B2B = globalThis.B2B, cfg = globalThis.B2B_CONFIG, api = B2B.localApi, E = B2B.engine; // always offline, never the live database
+// which rounds have the "defend it out loud" step
+assert.strictEqual(cfg.defendRounds, "last", "the live setting: only the last buyer is defended out loud");
+assert.deepStrictEqual([1, 2, 3].map(r => B2B.driver.defends({ defendSeconds: 15, defendRounds: "last" }, { round: r, rounds: 3 })), [false, false, true], "'last' = only the final round");
+assert.deepStrictEqual([1, 3].map(r => B2B.driver.defends({ defendSeconds: 15, defendRounds: "none" }, { round: r, rounds: 3 })), [false, false]);
+assert.strictEqual(B2B.driver.defends({ defendSeconds: 0, defendRounds: "all" }, { round: 3, rounds: 3 }), false, "0 seconds = no such step");
+cfg.defendRounds = "all"; // the rest of this file plays the step in every round
 const cards = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "cards.json"), "utf8"));
 const problems = E.validateCards(cards, cfg);
 assert.deepStrictEqual(problems, [], "cards.json problems: " + problems.join(" | "));

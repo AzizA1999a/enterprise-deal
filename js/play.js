@@ -119,6 +119,8 @@
     if (!final && b.ask) html += '<div class="card note"><div class="label">Talk about it</div><p><b>' + esc(b.ask) + '</b></p><p class="muted">The next buyer appears when the presenter moves on.</p></div>';
     html += standingsTable(st);
     if (final) html += '<div class="card note" style="text-align:center"><div class="bigname">Eyes on the big screen.</div><p>Which kind of pitch won this room over?</p></div>';
+    var sit = S.cards.situations || [], mineSit = final && sit.length ? sit[(st.team.no - 1) % sit.length] : null;
+    if (mineSit) html += '<div class="card stack"><div class="label">For the group task later · table ' + st.team.no + "'s card</div><p><b>You have:</b> " + esc(mineSit.has) + "</p><p><b>You lack:</b> " + esc(mineSit.lacks) + "</p></div>";
     return html;
   }
 

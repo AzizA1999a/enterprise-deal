@@ -111,11 +111,16 @@
     },
     // The next buyer appears and the teams write.
     openRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "open", { ms: driver.writeMs(ctx, hs) }); },
-    // Writing is over: each team defends its pitch out loud, one after the other. (With no pitches, or with
-    // defendSeconds set to 0, the vote opens at once.)
+    // Does this round have the "defend it out loud" step? cfg.defendRounds: "last" (default: only the final buyer), "all" or "none".
+    defends: function (cfg, g) {
+      var d = cfg.defendRounds || "all";
+      return (cfg.defendSeconds || 0) > 0 && (d === "all" || (d === "last" && g.round >= (g.rounds || (g.rules && g.rules.rounds) || 0)));
+    },
+    // Writing is over: each team defends its pitch out loud, one after the other. (With no pitches, in a round
+    // without that step, or with defendSeconds set to 0, the vote opens at once.)
     openDefend: function (ctx, hs) {
       var n = driver.speakers(hs), slot = driver.slotMs(ctx, hs);
-      if (!n || !(slot > 0)) return driver.openVote(ctx, hs);
+      if (!n || !(slot > 0) || !driver.defends(ctx.cfg, hs.game)) return driver.openVote(ctx, hs);
       return ctx.api.host(ctx.code, ctx.pin, "defend", { ms: n * slot, slot_ms: slot });
     },
     // The team that is speaking has finished: the next one starts now.

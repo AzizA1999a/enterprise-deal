@@ -50,7 +50,7 @@
       '<label class="inline"><input type="checkbox" id="autobots" checked> Simulated players act on their own</label>' +
       '<label class="inline">Test speed <select class="field" id="speed" style="width:auto">' + B2B.speed.options.map(function (n) { return '<option value="' + n + '"' + (n === B2B.speed.chosen(H.sess.code) ? " selected" : "") + ">" + (n === 1 ? "1× (as in class)" : n + "×") + "</option>"; }).join("") + '</select></label>' +
       '<p class="muted" id="speednote"></p>' +
-      '<p class="muted">A simulated table writes one of the sample pitches in data/cards.json, and simulated players vote at random for another table. A table with a real player in it waits for that player to write. Results that include them are labelled "Simulated run" on the projector.</p></div>' +
+      '<p class="muted">A simulated table writes one of the sample pitches in data/cards.json, and simulated players vote at random for another table. A table with a real player in it waits for that player to write. Results that include them are labeled "Simulated run" on the projector.</p></div>' +
       '<div class="card stack"><h2>Data</h2><div class="inline"><button class="btn" data-act="export">Download CSV files</button><button class="btn danger" data-act="reset">Reset game</button></div>' +
       '<p class="muted">Four files: every pitch, every vote, every player, and the event log. Reset removes all players and results but keeps the game code.</p></div></div></div>' +
       '<div class="card" id="roster" style="margin-top:14px"></div>';
@@ -80,7 +80,7 @@
         (byTable ? "Number the tables out loud. Nobody has to move." : "Split evenly at random when you press Start. People move to sit together.") + "</span></div></div></div>";
     }
     else if (g.phase === "briefing") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("open", "Show the first buyer now", "primary");
-    else if (g.phase === "open") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("defend", "Writing is over: defend now", "primary");
+    else if (g.phase === "open") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("defend", B2B.driver.defends(cfg, g) ? "Writing is over: defend now" : "Writing is over: open the vote", "primary");
     else if (g.phase === "defend") controls = btn("skip", "Next table now", "primary") + btn("vote", "Open the vote now");
     else if (g.phase === "vote") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("close", "Close the vote now", "primary");
     else if (g.phase === "reveal") controls = btn("open", "Next buyer", "primary");
@@ -90,7 +90,7 @@
     }
     var hint = g.phase === "lobby" ? (E.setupOf(g).split === "pick" ? "Set the number of tables before people join. Each student taps their table number; anyone who has not is put at the smallest table when you press Start." : "Choose the number of teams, then press Start when everyone has joined. Late joiners are added to the smallest team.") + (Pl.length < 2 ? " At least 2 players are needed." : "") :
       g.phase === "briefing" ? "The projector shows who is at which table and the three rules. The first buyer appears by itself at zero." :
-      g.phase === "open" ? "Tables are writing. At zero the tables start defending their pitches out loud; add time if they need it. Read the pitches below as they come in: you can hide one before it reaches the screen." :
+      g.phase === "open" ? "Tables are writing. At zero " + (B2B.driver.defends(cfg, g) ? "the tables start defending their pitches out loud" : "the vote opens") + "; add time if they need it. Read the pitches below as they come in: you can hide one before it reaches the screen." :
       g.phase === "defend" ? "Each table in turn has " + cfg.defendSeconds + " seconds to read its pitch out loud and say why it wins. The projector shows whose turn it is. Next table now moves on early; the vote opens by itself after the last table." :
       g.phase === "vote" ? "Every pitch is on the projector. The vote closes by itself at zero." :
       g.phase === "reveal" ? "The projector shows who got this buyer's yes, and a question for the room. Discuss it for as long as you like, then press Next buyer." :
@@ -163,7 +163,7 @@
     if (!el || !H.sess) return;
     var n = B2B.speed.chosen(H.sess.code), on = H.hs && B2B.speed.of(H.sess.code, H.hs.players) > 1;
     el.textContent = n === 1 ? "For rehearsing alone: shorter writing, voting and results, with the simulated players keeping pace."
-      : "At " + n + "×: writing " + ui.tclock(cfg.writeSeconds / n) + ", each table's defence " + ui.tclock(cfg.defendSeconds / n) + ", voting " + ui.tclock(cfg.voteSeconds / n) + ". Results still wait for you. " +
+      : "At " + n + "×: writing " + ui.tclock(cfg.writeSeconds / n) + ", each table's defense " + ui.tclock(cfg.defendSeconds / n) + ", voting " + ui.tclock(cfg.voteSeconds / n) + ". Results still wait for you. " +
         (on ? "In force for this game." : "Not in force yet: it only applies once simulated players are in the game, so a real class always runs at normal speed.");
   }
 
