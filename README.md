@@ -41,7 +41,8 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
 3. On a case slide (3, 12 and 22), small controls sit at the bottom left. They are faint until you point at
    them. On slide 3: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
    **Time is up: show the room's split**, **Show what really happened**. On the next case's slide:
-   **Open case 2** (or 3). A case never opens by itself.
+   **Open case 2** (or 3). A case never opens by itself, and each case stays on its own slide: when the game is
+   on another case, the controls say which slide and offer a button that goes there.
 4. Students scan the QR code on slide 3, type their name and tap their table number.
 5. The orange "In this room" boxes on later slides fill in from the answers as the talk goes on.
 6. In the host panel, **Download CSV files** saves every answer, every player and the event log.

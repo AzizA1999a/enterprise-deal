@@ -273,7 +273,8 @@ html.deck { font-size: 20.8px; }
 .d-sources { columns: 2; column-gap: 2.5rem; font-size: 0.78rem; line-height: 1.35; }
 .d-sources li { margin-bottom: 0.5rem; break-inside: avoid; }
 .presenter { position: absolute; left: 2.5rem; bottom: 0.55rem; display: flex; gap: 0.4rem; align-items: center; opacity: 0.38; transition: opacity 0.15s; z-index: 5; }
-.presenter:hover { opacity: 1; }
+.presenter:hover, .presenter:has(button.go) { opacity: 1; } /* the game is waiting for the presenter: make the next button plain to see */
+.presenter:has(button.go) button.go { font-size: 0.9rem; padding: 0.3rem 1rem; box-shadow: 0.14rem 0.14rem 0 var(--accent); }
 .presenter button { border: 0.1rem solid var(--ink); background: var(--surface); border-radius: 999px; padding: 0.2rem 0.8rem; font-size: 0.75rem; font-weight: 700; }
 .presenter button.go { background: var(--brand); color: var(--brand-ink); }
 .presenter span { font-size: 0.72rem; font-weight: 700; color: var(--muted); }

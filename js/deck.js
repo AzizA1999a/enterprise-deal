@@ -123,13 +123,21 @@
     return V.game(pub, D.code, n, rowsOf);
   }
 
+  // the slide that carries case k (-1 when there is none)
+  function caseSlide(k) {
+    for (var i = 0; i < slides.length; i++) if (slides[i].getAttribute("data-live") === "case" && Number(slides[i].getAttribute("data-case")) === k) return i;
+    return -1;
+  }
   function presenterHtml(s) {
     var g = D.pub ? D.pub.game : null, p = g ? g.phase : null, has = !!pin(), n = Number(s.getAttribute("data-case")) || 1;
     var step = g ? B2B.engine.caseStep(g) : null;
     function b(act, label, go) { return '<button data-do="' + act + '"' + (go ? ' class="go"' : "") + ">" + label + "</button>"; }
+    // The cases sit on different slides. Wherever the presenter is, say where the game is and offer the way there.
+    function at(k) { return caseSlide(k) + 1; }
+    function jump(k, label) { return caseSlide(k) < 0 ? "" : '<button data-do="jump" data-n="' + caseSlide(k) + '" class="go">' + label + "</button>"; }
     var html = "";
     if (!D.code && D.frozen) html = "<span>Answers from our class" + (D.frozen.saved ? " · saved " + esc(D.frozen.saved) : "") + "</span>";
-    else if (!D.code || D.pub === null) html = b("create", "Presenting? Create game", true);
+    else if (!D.code || D.pub === null) html = b("create", "Presenting? Create game");
     else if (!has) html = "<span>Game " + esc(D.code) + " · controls are on the host panel</span>";
     else if (!g) html = "";
     else if (B2B.engine.stale(g)) html = "<span>Reset this game on the host panel</span>";
@@ -138,11 +146,12 @@
       (D.pub.players.some(function (x) { return x.is_bot; }) ? b("speed", "Test speed " + B2B.speed.chosen(D.code) + "×") : "");
     else if (p === "briefing") html = b("open", "Open case 1 now", true) + b("extend", "+" + cfg.extendSeconds + " s");
     else if (n > g.round) html = n === g.round + 1 && step !== "write" && g.round < g.rounds ? b("open", "Open case " + n, true) + (step === "split" ? "<span>case " + g.round + " has not been revealed yet</span>" : "")
-                                                                     : "<span>Case " + g.round + " is still on · go back to its slide</span>";
-    else if (n < g.round) html = "<span>Case " + n + " is done</span>";
+                                                                     : "<span>Case " + g.round + " is still on, on slide " + at(g.round) + "</span>" + jump(g.round, "Go back to case " + g.round);
+    else if (n < g.round) html = "<span>Case " + n + " is done · case " + g.round + " is on slide " + at(g.round) + "</span>" + jump(g.round, "Go to case " + g.round);
     else if (p === "open") html = b("extend", "+" + cfg.extendSeconds + " s") + b("collect", "Time is up: show the room's split");
     else if (step === "split") html = b("truth", "Show what really happened", true) + "<span>two tables explain first</span>";
-    else if (step === "truth") html = "<span>" + (g.round < g.rounds ? "Case " + (g.round + 1) + " comes later in the talk · next slide" : "Last case · next slide") + "</span>";
+    else if (step === "truth") html = g.round < g.rounds ? "<span>Case " + (g.round + 1) + " comes later in the talk, on slide " + at(g.round + 1) + "</span>" + jump(g.round + 1, "Jump to case " + (g.round + 1))
+                                                          : "<span>That was the last case · next slide</span>";
     var fast = has && D.pub && p !== "lobby" ? B2B.speed.of(D.code, D.pub.players) : 1;
     return html + (fast > 1 ? " <span>Test speed " + fast + "×</span>" : "") + (D.msg ? " <span>" + esc(D.msg) + "</span>" : "");
   }
@@ -205,6 +214,7 @@
     var el = ev.target.closest("[data-do]");
     if (!el) return;
     var a = el.getAttribute("data-do"), c = ctx();
+    if (a === "jump") { show(Number(el.getAttribute("data-n"))); return; }
     if (a === "create") {
       var newPin = String(Math.floor(100000 + Math.random() * 900000));
       api.createGame(newPin).then(function (r) {
