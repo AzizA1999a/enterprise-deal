@@ -514,7 +514,7 @@ html.deck { font-size: 20.8px; }
 .d-chart .gl { margin-top: 2.4rem; font-size: 0.95rem; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.2; }
 .d-chart .grp:only-child .cols { margin-bottom: 1.6rem; }
 .d-fact.charted .t { margin-top: 0.3rem; }
-.d-grid3.tall .d-fact.charted .d-chart { height: 13rem; }
+.d-grid3.tall .d-fact.charted .d-chart { height: 10.5rem; }
 .d-grid3.tall .d-fact.charted .d-chart .v { font-size: 2.6rem; }
 .d-grid3.tall .d-fact.charted .d-chart .b { max-width: 8rem; }
 .d-grid3.tall .d-fact.charted .d-chart .x { font-size: 1.15rem; }
