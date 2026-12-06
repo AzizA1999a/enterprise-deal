@@ -214,7 +214,7 @@
       var teams = pub && pub.teams && pub.teams.length ? pub.teams.slice().sort(function (a, b) { return a.no - b.no; }) : sit.map(function (_, i) { return { no: i + 1, name: "" }; });
       setHtml(el, "tc" + JSON.stringify(teams.map(function (t) { return [t.no, t.name]; })) + sit.length, !sit.length ? "" : teams.map(function (t) {
         var x = sit[(t.no - 1) % sit.length];
-        return "<div><i>" + t.no + "</i><p>" + (t.name ? "<small>" + esc(t.name) + "</small>" : "") + esc(x.has) + "<span><b>Lacks:</b> " + esc(x.lacks) + "</span></p></div>";
+        return "<div><i>" + t.no + "</i><p>" + esc(x.has) + "<span><b>Lacks:</b> " + esc(x.lacks) + "</span></p></div>";
       }).join(""));
     });
     fitRoom(s, stKey);

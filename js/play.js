@@ -46,7 +46,7 @@
   function briefing(st) {
     var T = st.team;
     return '<div class="badge seller"><div class="strip">Your table</div><div class="desk" style="border:0;margin:6px 14px"><div class="d num">' + T.no +
-      '</div><div class="bigname">' + esc(T.name) + '</div><p class="muted">' + esc(T.tagline) + "</p></div></div>" +
+      '</div><p class="muted">Find this number on the big screen.</p></div></div>' +
       '<div class="banner paused" style="margin:0 0 14px;border-radius:14px">' + (byTable(st) ? "Your table decides together, as one founder." : "Go and sit with team " + T.no + ". Hold this screen up so they can find you.") + "</div>" +
       '<div class="card stack"><div class="label">How it works</div><ol class="howto">' + (S.cards.rules || []).map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ol></div>" +
       '<div class="card stack"><div class="label">At your table</div><p>' + st.mates.map(function (m) { return esc(m.name) + (m.id === st.me.id ? ' <span class="muted">(you)</span>' : ""); }).join(" · ") + "</p></div>";

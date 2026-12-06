@@ -759,3 +759,17 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-play b { font-size: 1.55rem; }
 .d-play b .d-src { font-size: 0.8rem; margin-top: 0.3rem; }
 .d-play span { font-size: 1.25rem; }
+
+/* ---- slide 5: the five moves of case 1, each with its marketing name ---- */
+.d-map > div { grid-template-columns: 1.75fr 1fr 1fr; padding: 0.75rem 1.2rem; }
+.d-map b { font-size: 1.4rem; white-space: nowrap; }
+.d-map em { font-size: 1.55rem; }
+.d-map span { font-size: 1.1rem; }
+.d-moves { margin-top: 1.2rem; }
+.d-moves .hd { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0 1.2rem; margin-bottom: 0.5rem; }
+.d-moves .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem; }
+.d-moves .row > div { background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 0.9rem; padding: 0.8rem 1rem; box-shadow: 0.25rem 0.25rem 0 var(--ink); display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.6rem; row-gap: 0.35rem; align-items: center; }
+.d-moves i { font-style: normal; font-family: var(--display); font-weight: 800; background: var(--accent); color: var(--accent-ink); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; }
+.d-moves b { font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
+.d-moves em { grid-column: 1 / -1; font-style: normal; font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--accent-text); line-height: 1.05; }
+.d-moves span { grid-column: 1 / -1; font-size: 1rem; color: var(--muted); font-weight: 500; }

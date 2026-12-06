@@ -46,7 +46,7 @@
     var teams = (pub.teams || []).slice().sort(function (a, b) { return a.no - b.no; });
     return '<div class="teamgrid" style="grid-template-columns:repeat(' + Math.min(4, Math.max(2, Math.ceil(teams.length / 2))) + ',minmax(0,1fr))">' + teams.map(function (t) {
       var mates = pub.players.filter(function (p) { return p.team === t.no; });
-      return '<div class="s-panel teamcard"><div class="no num">' + t.no + '</div><div class="nm">' + esc(t.name) + '</div><div class="mates">' +
+      return '<div class="s-panel teamcard"><div class="no num">' + t.no + '</div><div class="nm">' + plural(mates.length, "person").replace("persons", "people") + '</div><div class="mates">' +
         mates.map(function (p) { return esc(p.name); }).join(" · ") + "</div></div>";
     }).join("") + "</div>";
   }

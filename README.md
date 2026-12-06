@@ -90,7 +90,7 @@ game, choose **Live** on the host panel's first screen.
 
 | File | What it controls |
 |---|---|
-| `data/cards.json` | The three cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen, the group-task cards (`situations`) and the start-up names. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
+| `data/cards.json` | The three cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen, the group-task cards (`situations`) and start-up names (`sellers`, stored with each table but no longer shown: in the cases a table plays the real company). Slide 5 of the deck repeats case 1's five choices in the same order, so change both together; `test/simulate.js` fails if they differ. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
 | `data/benchmarks.json` | The "Real world" line under each dashboard metric. Empty until you fill it in. |
 | `css/theme.css` | The colour palette and font. |
 | `js/config.js` | Team names, the time to decide and the longest reason (`game`), the clip, Supabase connection. |

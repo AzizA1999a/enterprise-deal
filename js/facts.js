@@ -32,7 +32,7 @@ window.B2B_FACTS = {
   ],
 
   // The marketing terms on the bridge slide after the first case.
-  termsSrc: "Liability of newness: Stinchcombe, 1965. Perceived risk: Bauer, 1960. Buying center: Webster and Wind, 1972. Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 16th ed., 2022. Social proof: Cialdini, Influence, 2021.",
+  termsSrc: "Liability of newness: Stinchcombe, 1965. Perceived risk: Bauer, 1960. Buying center: Webster and Wind, 1972. Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022.",
 
   // ================= 2. How and why does it work? =================
   chain: [

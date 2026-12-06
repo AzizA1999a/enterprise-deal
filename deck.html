@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>The Enterprise Deal &middot; Presentation</title>
-  <link rel="stylesheet" href="css/theme.css?v=2026-12-06a">
-  <link rel="stylesheet" href="css/app.css?v=2026-12-06a">
+  <link rel="stylesheet" href="css/theme.css?v=2026-12-06b">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-06b">
 </head>
 <body>
 <div id="deck">
@@ -64,14 +64,24 @@
   <section class="slide" data-part="The hook" data-lead="1" data-next="The six questions of the hour">
     <div class="d-kicker">Why we started with a case</div>
     <div class="d-h" style="margin:0.4rem 0 1.1rem">What you just did is the <em>whole talk</em></div>
+    <!-- Everything on this slide is taken from case 1 as the room plays it (data/cards.json, first case):
+         its story, the question on the screen, what happened, and its five moves in the same order.
+         If case 1 changes, change this slide with it. test/simulate.js checks the five move titles. -->
     <div class="d-map">
-      <div class="hd"><span>In the case</span><span>What marketers call it</span><span>Where it comes back</span></div>
-      <div><b>You were new, with no track record</b><em>The liability of newness</em><span>Part 2 &middot; why buyers say no</span></div>
-      <div class="step"><b>You had to guess what the buyer fears</b><em>Perceived risk</em><span>Part 2 &middot; the buyer is buying a risk</span></div>
-      <div class="step"><b>One department said yes, not the whole company</b><em>The buying center</em><span>Part 2 &middot; who has to agree</span></div>
-      <div class="step"><b>You chose who to approach, and how</b><em>Targeting and positioning</em><span>Part 3 &middot; who it is best for</span></div>
-      <div class="step"><b>An introduction, a trial, customers to show, a partner</b><em>Referral, the offer, social proof, the channel</em><span>Part 2 &middot; the four ways in</span></div>
-      <div class="step"><b>&ldquo;Almost free&rdquo;</b><em>Pricing</em><span>Part 2 &middot; and price?</span></div>
+      <div class="hd"><span>In case 1</span><span>What marketers call it</span><span>Where it comes back</span></div>
+      <div><b>Your company was new, with no track record</b><em>The liability of newness</em><span>Part 2 &middot; why buyers say no</span></div>
+      <div class="step"><b>We asked what the buyer risks by saying yes</b><em>Perceived risk</em><span>Part 2 &middot; the buyer is buying a risk</span></div>
+      <div class="step"><b>One department tried it, not all of Siemens</b><em>The buying center</em><span>Part 2 &middot; who has to agree</span></div>
+    </div>
+    <div class="d-moves step">
+      <div class="hd">The five moves on your screen</div>
+      <div class="row">
+        <div><i>1</i><b>Get an introduction</b><em>Referral</em><span>Part 2 &middot; way 1</span></div>
+        <div><i>2</i><b>Go in with a partner</b><em>The channel</em><span>Part 2 &middot; way 4</span></div>
+        <div><i>3</i><b>Offer it almost free</b><em>Pricing</em><span>Part 2 &middot; and price?</span></div>
+        <div><i>4</i><b>Ask for one small trial</b><em>The offer</em><span>Part 2 &middot; way 3</span></div>
+        <div><i>5</i><b>Win small companies first</b><em>Social proof</em><span>Part 2 &middot; way 2</span></div>
+      </div>
     </div>
     <div class="d-src" id="terms-src" style="margin-top:0.8rem"></div>
   </section>
@@ -179,7 +189,7 @@
 
   <!-- 14 2 FOUR WAYS IN -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="3" data-next="Way 1: borrow trust">
-    <div class="d-kicker">Two cases, four different moves &middot; the research behind them</div>
+    <div class="d-kicker">You have chosen twice &middot; the research behind your moves</div>
     <div class="d-h" style="margin:0.4rem 0 1.1rem">Four ways to lower the buyer's risk</div>
     <div class="d-ways">
       <div class="d-way step"><img src="art/door-relationship.jpg" alt=""><div class="tx"><div class="no">1</div><div class="k">Borrow trust</div><div class="s">Arrive through someone the buyer already trusts.</div><span class="d-tag room">Answers: I have never heard of you</span></div></div>
@@ -414,15 +424,15 @@
 <div id="deckhelp">&larr; &rarr; move &nbsp;&middot;&nbsp; F full screen</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=2026-12-06a"></script>
-<script src="js/engine.js?v=2026-12-06a"></script>
-<script src="js/api.js?v=2026-12-06a"></script>
-<script src="js/ui.js?v=2026-12-06a"></script>
-<script src="js/driver.js?v=2026-12-06a"></script>
-<script src="js/stats.js?v=2026-12-06a"></script>
-<script src="js/views.js?v=2026-12-06a"></script>
-<script src="js/facts.js?v=2026-12-06a"></script>
-<script src="js/facts-render.js?v=2026-12-06a"></script>
-<script src="js/deck.js?v=2026-12-06a"></script>
+<script src="js/config.js?v=2026-12-06b"></script>
+<script src="js/engine.js?v=2026-12-06b"></script>
+<script src="js/api.js?v=2026-12-06b"></script>
+<script src="js/ui.js?v=2026-12-06b"></script>
+<script src="js/driver.js?v=2026-12-06b"></script>
+<script src="js/stats.js?v=2026-12-06b"></script>
+<script src="js/views.js?v=2026-12-06b"></script>
+<script src="js/facts.js?v=2026-12-06b"></script>
+<script src="js/facts-render.js?v=2026-12-06b"></script>
+<script src="js/deck.js?v=2026-12-06b"></script>
 </body>
 </html>
