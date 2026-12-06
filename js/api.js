@@ -3,11 +3,11 @@
      B2B.remoteApi  Supabase database functions (the live class game)
    Every call returns a Promise. Failures reject with an Error whose .code is a short keyword.
 
-   The game: lobby -> briefing -> round 1: write ("open") -> defend -> vote -> reveal -> round 2 ... -> last vote -> locked.
-   The class is split into teams; each team is one start-up. In a round every team writes one pitch for the
-   buyer on the screen and labels it; each team defends its pitch out loud; then every player votes for the
-   best pitch of another team. The result stays on the screen until the host opens the next round.
-   The referee (this file offline, the database online) stores the pitches and the votes and counts them. */
+   The game: lobby -> briefing -> case 1: write ("open") -> the room's split -> what really happened ("reveal")
+   -> case 2 ... -> the last case ("locked"). js/engine.js says how the steps of a case map onto these phases.
+   The class is split into teams; in each case every team picks one move and writes one sentence saying why.
+   The referee (this file offline, the database online) stores the answers; it is the one written for the
+   earlier pitch game, so an answer is called a pitch here and the votes are never used. */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -375,12 +375,12 @@
       bad_name: "Please enter your name.",
       closed: "This game has already finished.",
       not_joined: "You are not in this game yet.",
-      not_open: "Writing time is over for this round.",
+      not_open: "Time is up for this case.",
       not_defending: "No table is speaking right now.",
       not_voting: "Voting is not open right now.",
-      bad_text: "Write your pitch first.",
-      bad_tag: "Pick a label for your pitch.",
-      no_pitch: "That pitch is not in this vote.",
+      bad_text: "Write your reason first.",
+      bad_tag: "Pick a move first.",
+      no_pitch: "That answer was not found.",
       own_pitch: "That is your own table's pitch. Vote for another one.",
       bad_table: "There is no table with that number.",
       in_team: "You are already in a team.",

@@ -1,166 +1,270 @@
 {
-  "_readme": "DRAFT wording for the game. Rewrite freely. Every start-up, buyer and sample pitch here is invented as a placeholder. 'company' is the name of the big company whose contract the tables are after. 'situations' are the cards for the group task after the game: table 1 gets the first, table 2 the second, and so on; each says what that start-up 'has' and 'lacks'. 'buyers' are the people the teams pitch to, one per round, in order: each needs 'who', 'title' and 'worry' (the worry is what the teams must answer in one sentence) and may have 'ask', the question shown under the result for the class to discuss. 'tags' are the five labels a team can put on its pitch; do not rename the keys (trust, proof, step, partner, price), only the titles and descriptions. 'rules' are the three lines shown while the teams settle. 'samples' are the pitches that simulated players use in demo mode, per buyer; they never appear in a real class. 'sellers' are the start-up names given to the teams.",
+  "_readme": "DRAFT wording for the game. Rewrite freely, but keep every fact in a case as its source states it. 'cases' are the three real companies, one per round, in order. For each: 'place' and 'title' and 'story' set the scene with the name hidden; 'ask' is the decision; 'options' are the moves a table can choose (two to five; 'way' is optional and ties a move to one of the four ways in, or to price: trust, proof, step, partner, price); 'talk' is the question on the screen while two tables explain; 'reveal' is what really happened: 'name' (the company, short), 'who' (both names, after \"This was\"), 'did', 'then', 'lesson' (our reading) and 'src' (the source, shown on the screen). 'samples' are the reasons simulated tables write in demo mode ('pick' is the number of the option, counting from 1); they never appear in a real class. 'rules' are the three lines shown while the tables settle. 'ways' are the titles used on the slides for the four ways in and price. 'company' and 'situations' belong to the group task later in the talk: table 1 gets the first card, table 2 the second, and so on; they are invented. 'sellers' are the start-up names given to the tables.",
   "company": "Northgate Bank",
   "situations": [
-    { "has": "An investor who sits on a bank's board.", "lacks": "No paying customer yet." },
-    { "has": "Two paying customers, both small firms.", "lacks": "No security certificate." },
-    { "has": "A security certificate, finished last month.", "lacks": "Nobody at the bank knows your name." },
-    { "has": "A listing on the cloud marketplace the bank already buys from.", "lacks": "Cash for only four months." },
-    { "has": "A founder who worked in banking for ten years.", "lacks": "A product that is three months old." },
-    { "has": "A free version that 200 of the bank's employees already use.", "lacks": "No senior person there has heard of it." },
-    { "has": "Cash for eighteen months.", "lacks": "No contacts and no customers." },
-    { "has": "One large retailer as a reference customer.", "lacks": "The bank wants a reference from another bank." }
+    {
+      "has": "An investor who sits on a bank's board.",
+      "lacks": "No paying customer yet."
+    },
+    {
+      "has": "Two paying customers, both small firms.",
+      "lacks": "No security certificate."
+    },
+    {
+      "has": "A security certificate, finished last month.",
+      "lacks": "Nobody at the bank knows your name."
+    },
+    {
+      "has": "A listing on the cloud marketplace the bank already buys from.",
+      "lacks": "Cash for only four months."
+    },
+    {
+      "has": "A founder who worked in banking for ten years.",
+      "lacks": "A product that is three months old."
+    },
+    {
+      "has": "A free version that 200 of the bank's employees already use.",
+      "lacks": "No senior person there has heard of it."
+    },
+    {
+      "has": "Cash for eighteen months.",
+      "lacks": "No contacts and no customers."
+    },
+    {
+      "has": "One large retailer as a reference customer.",
+      "lacks": "The bank wants a reference from another bank."
+    }
   ],
   "rules": [
-    "Your table is one start-up. Three people at one big company must say yes. They appear one at a time, each with one worry.",
-    "Write one sentence that answers the worry and pick its label. For the last buyer, your table also defends it out loud.",
-    "Then vote, as the buyer, for the best pitch that is not your own. The winner gets that buyer's yes. Most yeses signs the company."
+    "Three real companies, one at a time. Each is at a turning point. The names stay hidden.",
+    "Your table is the founder. Pick one move and write one sentence: why.",
+    "No points and no winner. Tables that chose differently say why. Then you see what the company really did."
   ],
-  "buyers": [
-    {
-      "who": "The manager",
-      "title": "runs the team that has the problem",
-      "worry": "I have never heard of you. Why should I give you a meeting?",
-      "ask": "Why did this one get the meeting? What did it give a stranger to hold on to?"
-    },
-    {
-      "who": "The head of security",
-      "title": "signs off anything that touches company data",
-      "worry": "If your product fails, I am the one who gets the blame.",
-      "ask": "What made this one feel safe? What would you still want to check?"
-    },
-    {
-      "who": "The executive",
-      "title": "signs the contract",
-      "worry": "We already have a supplier. Why would I switch to a start-up?",
-      "ask": "Was that enough to leave a supplier you already trust? What would it take?"
-    }
-  ],
-  "tags": {
-    "trust": {
-      "title": "Trust",
-      "sub": "Someone the buyer already trusts speaks for us"
-    },
-    "proof": {
-      "title": "Proof",
-      "sub": "A customer, a result or a certificate they can check"
-    },
-    "step": {
-      "title": "Small first step",
-      "sub": "A pilot or trial that is easy to stop"
-    },
-    "partner": {
-      "title": "Partner",
-      "sub": "We come in with a supplier they already use"
-    },
-    "price": {
-      "title": "Price",
-      "sub": "We cost less"
-    }
+  "ways": {
+    "trust": "Borrow trust",
+    "proof": "Show proof",
+    "step": "Shrink the first step",
+    "partner": "Walk in with a partner",
+    "price": "Price"
   },
-  "samples": [
-    [
-      {
-        "tag": "trust",
-        "text": "Your former colleague at the bank suggested we talk; she can tell you how it went for her team."
+  "cases": [
+    {
+      "place": "Munich, 2011",
+      "title": "Your software company launched this year.",
+      "story": "It is new and has no track record. You want one of the largest companies in Germany as a customer.",
+      "ask": "What is your first move?",
+      "options": [
+        {
+          "title": "Get an introduction",
+          "sub": "Someone the buyer already trusts makes the call",
+          "way": "trust"
+        },
+        {
+          "title": "Go in with a partner",
+          "sub": "A consultancy the big company already uses brings you in",
+          "way": "partner"
+        },
+        {
+          "title": "Offer it almost free",
+          "sub": "A price too low to refuse",
+          "way": "price"
+        },
+        {
+          "title": "Ask for one small trial",
+          "sub": "One department, a few weeks, easy to stop",
+          "way": "step"
+        },
+        {
+          "title": "Win small companies first",
+          "sub": "Come back later with customers to show",
+          "way": "proof"
+        }
+      ],
+      "talk": "What does your move cost you? And what does the buyer risk by saying yes to it?",
+      "reveal": {
+        "name": "Celonis",
+        "who": "Celonis, and the company was Siemens",
+        "did": "About 1,500 handwritten letters to large companies.",
+        "then": "One department at Siemens, audit, tried the software that same year.",
+        "lesson": "The first yes came from one department, not from the whole company.",
+        "src": "Celonis; Munich Startup (Ring), 2025. The company's own telling of the story. The lesson is our reading."
       },
-      {
-        "tag": "proof",
-        "text": "Two companies your size use us today, and I can put you on a call with either of them."
+      "samples": [
+        {
+          "pick": 4,
+          "text": "A small trial is easy to say yes to, and nobody gets fired for it."
+        },
+        {
+          "pick": 2,
+          "text": "They will not open our email unless someone they trust sends it."
+        },
+        {
+          "pick": 3,
+          "text": "If it costs almost nothing, there is no budget meeting to lose."
+        },
+        {
+          "pick": 1,
+          "text": "A stranger gets no meeting; a name they know gets us fifteen minutes."
+        },
+        {
+          "pick": 4,
+          "text": "One department can decide alone; the whole company cannot."
+        },
+        {
+          "pick": 2,
+          "text": "A consultancy is already inside, so we borrow its seat at the table."
+        },
+        {
+          "pick": 4,
+          "text": "A few weeks of real results is better than any slide we could show."
+        },
+        {
+          "pick": 5,
+          "text": "We are not ready for a giant yet; small firms forgive mistakes."
+        },
+        {
+          "pick": 1,
+          "text": "Our professor knows a manager there, and one warm call beats a hundred cold ones."
+        }
+      ]
+    },
+    {
+      "place": "Late 2022",
+      "title": "A large international law firm is interested in your AI assistant for lawyers.",
+      "story": "You are a start-up. The firm has thousands of lawyers, and a mistake in legal work is expensive. You can ask the firm for one thing.",
+      "ask": "What do you ask for?",
+      "options": [
+        {
+          "title": "A contract for the whole firm",
+          "sub": "Sign now, while they are interested"
+        },
+        {
+          "title": "A trial with real lawyers",
+          "sub": "They use it first; nobody signs yet",
+          "way": "step"
+        },
+        {
+          "title": "Their name in public",
+          "sub": "An announcement that opens other doors",
+          "way": "proof"
+        },
+        {
+          "title": "Their money",
+          "sub": "The firm invests in your start-up",
+          "way": "partner"
+        }
+      ],
+      "talk": "Which of these is easiest for the firm to say yes to? Which helps you most?",
+      "reveal": {
+        "name": "Harvey",
+        "who": "Harvey, and the firm was Allen & Overy",
+        "did": "A beta that started in November 2022.",
+        "then": "About 3,500 lawyers asked about 40,000 questions. Only then, in February 2023, did the firm announce the partnership.",
+        "lesson": "Use came first and the announcement second. The trial was the proof.",
+        "src": "Allen & Overy press release, 15 Feb 2023. The buyer's own account. The lesson is our reading."
       },
-      {
-        "tag": "step",
-        "text": "Give me fifteen minutes and one sample of your data; if it shows nothing useful, we stop there."
+      "samples": [
+        {
+          "pick": 2,
+          "text": "Lawyers trust what they have tried themselves, not what a start-up promises."
+        },
+        {
+          "pick": 1,
+          "text": "Interest fades fast, so we sign while the partners are still excited."
+        },
+        {
+          "pick": 3,
+          "text": "With their name on our site, every other firm takes our call."
+        },
+        {
+          "pick": 2,
+          "text": "A trial lets them find our mistakes before those mistakes reach a client."
+        },
+        {
+          "pick": 4,
+          "text": "If they own a piece of us, they have a reason to make it work."
+        },
+        {
+          "pick": 2,
+          "text": "No partner has to put a signature at risk for a trial."
+        },
+        {
+          "pick": 3,
+          "text": "One famous customer is worth more than a year of advertising."
+        },
+        {
+          "pick": 1,
+          "text": "A trial with no contract can run forever and pay nothing."
+        }
+      ]
+    },
+    {
+      "place": "2013",
+      "title": "The biggest customer you could wish for wants to buy from you.",
+      "story": "It will lend you the money to build a new plant. In return, you supply this customer only. It does not promise to buy any minimum amount.",
+      "ask": "Do you sign?",
+      "options": [
+        {
+          "title": "Sign as it is",
+          "sub": "A customer this big is worth the risk"
+        },
+        {
+          "title": "Sign only with a promise to buy",
+          "sub": "A minimum order, or no deal"
+        },
+        {
+          "title": "Sign, but not exclusive",
+          "sub": "Keep the right to sell to others"
+        },
+        {
+          "title": "Walk away",
+          "sub": "Stay smaller and free"
+        }
+      ],
+      "talk": "Who carries the risk in the deal your table chose: you, or the giant?",
+      "reveal": {
+        "name": "GT Advanced",
+        "who": "GT Advanced, and the customer was Apple",
+        "did": "October 2013: it signed. Exclusive, a loan of up to $578 million for the plant, and no minimum purchase.",
+        "then": "Apple did not use its sapphire for the iPhone 6 screen. GT Advanced filed for bankruptcy on 6 October 2014, less than a year after signing.",
+        "lesson": "Exclusivity without a commitment to buy leaves all the risk with the small firm.",
+        "src": "GT Advanced Technologies, Form 10-Q, 2014; Heller, CFO, Nov 2014. A listed supplier, not a start-up. It said the deal put all the risk on the supplier; Apple disputed that. The lesson is our reading."
       },
-      {
-        "tag": "partner",
-        "text": "We already work inside the software your team uses every day, so there is nothing new to learn."
-      },
-      {
-        "tag": "price",
-        "text": "We cost half of what you pay now, so a meeting pays for itself."
-      },
-      {
-        "tag": "proof",
-        "text": "I looked at your public figures and can show you where teams like yours lose a day a week."
-      },
-      {
-        "tag": "trust",
-        "text": "One of your own suppliers asked us to contact you, and is happy to make the introduction."
-      },
-      {
-        "tag": "step",
-        "text": "One short call, and you decide at the end whether there is a second one."
-      }
-    ],
-    [
-      {
-        "tag": "proof",
-        "text": "We hold the security certificate your own policy asks for, and you can read the full audit report."
-      },
-      {
-        "tag": "step",
-        "text": "Start with one team and test data only, and you can switch it off in a minute."
-      },
-      {
-        "tag": "partner",
-        "text": "We run on the cloud provider you already approved, inside your own account."
-      },
-      {
-        "tag": "trust",
-        "text": "The security lead at one of our customers will take your call and answer anything you ask."
-      },
-      {
-        "tag": "price",
-        "text": "It costs so little that even a failed trial would not show up in your budget."
-      },
-      {
-        "tag": "proof",
-        "text": "We have run for three years without an incident, and we will put that in the contract."
-      },
-      {
-        "tag": "step",
-        "text": "We agree the exit plan before we start, so you are never locked in."
-      },
-      {
-        "tag": "partner",
-        "text": "Your existing integrator installs and supports it, so the responsibility stays with a firm you know."
-      }
-    ],
-    [
-      {
-        "tag": "step",
-        "text": "Keep your supplier, and let us handle the one case they cannot; compare the results in ninety days."
-      },
-      {
-        "tag": "proof",
-        "text": "A company like yours cut the work in half within a quarter, and their finance chief will confirm it."
-      },
-      {
-        "tag": "price",
-        "text": "We will match your current price and add what your supplier charges extra for."
-      },
-      {
-        "tag": "partner",
-        "text": "Your current supplier resells us, so you would not be switching at all."
-      },
-      {
-        "tag": "trust",
-        "text": "Three of your peers on the same board moved to us last year; ask them before you decide."
-      },
-      {
-        "tag": "step",
-        "text": "A three-month pilot in one country, paid only if it meets the target we agree today."
-      },
-      {
-        "tag": "proof",
-        "text": "Here is the before and after from a customer in your industry, with their name on it."
-      },
-      {
-        "tag": "price",
-        "text": "Switching costs you nothing: we pay for the move and the first three months."
-      }
-    ]
+      "samples": [
+        {
+          "pick": 2,
+          "text": "If they will not promise to buy, we are building their plant at our risk."
+        },
+        {
+          "pick": 1,
+          "text": "You do not say no to the biggest customer in the world."
+        },
+        {
+          "pick": 3,
+          "text": "With one customer only, they decide whether we live."
+        },
+        {
+          "pick": 4,
+          "text": "A loan we cannot repay without their orders is a trap."
+        },
+        {
+          "pick": 2,
+          "text": "A minimum order turns their interest into something a bank would accept."
+        },
+        {
+          "pick": 3,
+          "text": "We take the loan but keep two other customers alive."
+        },
+        {
+          "pick": 1,
+          "text": "Their name alone will bring us every other customer later."
+        },
+        {
+          "pick": 2,
+          "text": "Exclusive is fine, as long as they are tied to us as we are to them."
+        }
+      ]
+    }
   ],
   "sellers": [
     {

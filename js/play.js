@@ -1,9 +1,8 @@
-/* The player's phone. The class is split into teams (tables); each team is one start-up.
-   Each round has four steps, and a phone shows the one that is on:
-     write   the buyer and their worry; the team writes one sentence and picks its label (any member can save it)
-     defend  each table in turn reads its pitch out loud and says why it should win
-     vote    every pitch of the round; the player votes for the best one that is not their own table's
-     result  who got this buyer's yes, how the team did, and the table of teams; it stays until the host moves on */
+/* The player's phone. The class is split into teams (tables). There are a few cases: real companies at a
+   turning point, with the name hidden. A phone shows the step that is on:
+     write   the case; the table picks one move and writes one sentence saying why (any member can save it)
+     split   the table's own answer, while the big screen shows how the room split and two tables explain
+     truth   what the company really did, with its source. The next case may come much later in the talk. */
 (function () {
   "use strict";
   var B2B = window.B2B, ui = B2B.ui, E = B2B.engine, api = B2B.api, cfg = window.B2B_CONFIG, store = B2B.store;
@@ -23,8 +22,7 @@
   }
 
   // ---------- small helpers ----------
-  function buyer(round) { return (S.cards.buyers || [])[round - 1] || { who: "Buyer " + round, title: "", worry: "" }; }
-  function tag(k) { return (S.cards.tags || {})[k] || { title: k, sub: "" }; }
+  function caseOf(round) { return E.caseOf(S.cards, round) || { place: "", title: "Case " + round, story: "", ask: "", options: [], reveal: {} }; }
   function limit(st) { return (st.game.rules && st.game.rules.limit) || cfg.game.limit; }
   function byTable(st) { var g = st.game; return (g.rules ? g.rules.split : E.setupOf(g).split) === "pick"; }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
@@ -33,16 +31,15 @@
       (clockLabel ? '<div style="text-align:right"><div class="label">' + esc(clockLabel) + '</div><div class="clock num" data-clock></div></div>' : "") +
       "</div></header>";
   }
-  function buyerCard(st, small) {
-    var g = st.game, b = buyer(g.round);
-    return '<div class="card buyer' + (small ? " small" : "") + '"><div class="label">Buyer ' + g.round + " of " + g.rounds + " · " + esc(b.who) + (b.title ? ", " + esc(b.title) : "") +
-      '</div><div class="quote">“' + esc(b.worry) + "”</div></div>";
+  function caseCard(st, small) {
+    var g = st.game, c = caseOf(g.round);
+    return '<div class="card buyer' + (small ? " small" : "") + '"><div class="label">Case ' + g.round + " of " + g.rounds + (c.place ? " · " + esc(c.place) : "") + " · name hidden" +
+      '</div><div class="quote">' + esc(c.title) + "</div>" + (small ? "" : '<p class="story">' + esc(c.story) + "</p>") + "</div>";
   }
-  function standingsTable(st) {
-    if (!st.standings.length) return "";
-    return '<div class="card stack"><div class="label">' + (st.game.phase === "locked" ? "The final table" : "The tables so far") + '</div><table class="breakdown">' + st.standings.map(function (s) {
-      return "<tr" + (s.no === st.team.no ? ' class="me"' : "") + "><td>" + s.place + ". Table " + s.no + ' <span class="muted">' + esc(s.name) + "</span></td><td>" + s.wins + " yes · " + plural(s.votes, "vote") + "</td></tr>";
-    }).join("") + "</table></div>";
+  // The group task later in the talk: this table's card.
+  function taskCard(st) {
+    var sit = S.cards.situations || [], mine = sit.length ? sit[(st.team.no - 1) % sit.length] : null;
+    return mine ? '<div class="card stack"><div class="label">For the group task later · table ' + st.team.no + "'s card</div><p><b>You have:</b> " + esc(mine.has) + "</p><p><b>You lack:</b> " + esc(mine.lacks) + "</p></div>" : "";
   }
 
   // ---------- before round 1 ----------
@@ -50,78 +47,48 @@
     var T = st.team;
     return '<div class="badge seller"><div class="strip">Your table</div><div class="desk" style="border:0;margin:6px 14px"><div class="d num">' + T.no +
       '</div><div class="bigname">' + esc(T.name) + '</div><p class="muted">' + esc(T.tagline) + "</p></div></div>" +
-      '<div class="banner paused" style="margin:0 0 14px;border-radius:14px">' + (byTable(st) ? "Your table is one start-up: " + esc(T.name) + "." : "Go and sit with team " + T.no + ". Hold this screen up so they can find you.") + "</div>" +
+      '<div class="banner paused" style="margin:0 0 14px;border-radius:14px">' + (byTable(st) ? "Your table decides together, as one founder." : "Go and sit with team " + T.no + ". Hold this screen up so they can find you.") + "</div>" +
       '<div class="card stack"><div class="label">How it works</div><ol class="howto">' + (S.cards.rules || []).map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ol></div>" +
       '<div class="card stack"><div class="label">At your table</div><p>' + st.mates.map(function (m) { return esc(m.name) + (m.id === st.me.id ? ' <span class="muted">(you)</span>' : ""); }).join(" · ") + "</p></div>";
   }
 
-  // ---------- step 1: write ----------
+  // ---------- step 1: choose and write ----------
   function writing(st) {
-    var d = S.draft, max = limit(st), p = st.pitch, tags = (st.game.rules && st.game.rules.tags) || E.TAGS;
+    var d = S.draft, max = limit(st), p = st.pitch, c = caseOf(st.game.round);
     var same = p && p.text === E.cleanPitch(d.text, max) && p.tag === d.tag;
-    var html = buyerCard(st) +
-      '<div class="label" style="margin:16px 0 8px">Your table\'s answer · one sentence</div>' +
-      '<textarea class="field pitch" id="pitchText" rows="3" maxlength="' + max + '" placeholder="Write one sentence that answers this worry">' + esc(d.text) + "</textarea>" +
-      '<div class="muted" style="text-align:right;font-size:0.85em" id="pitchCount">' + d.text.length + " / " + max + "</div>" +
-      '<div class="label" style="margin:10px 0 8px">What kind of answer is it?</div><div class="tagrow">' + tags.map(function (k) {
-        return '<button class="tagbtn' + (d.tag === k ? " on" : "") + '" data-act="tag" data-id="' + k + '"><b>' + esc(tag(k).title) + "</b><span>" + esc(tag(k).sub) + "</span></button>";
+    var html = caseCard(st) +
+      '<div class="label" style="margin:16px 0 8px">' + esc(c.ask) + '</div><div class="tagrow">' + c.options.map(function (o, i) {
+        var k = E.SLOTS[i];
+        return '<button class="tagbtn' + (d.tag === k ? " on" : "") + '" data-act="tag" data-id="' + k + '"><b>' + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></button>";
       }).join("") + "</div>" +
-      '<button class="btn primary block" id="saveBtn" data-act="save" style="margin-top:14px"' + (S.busy || !d.text.trim() || !d.tag || same ? " disabled" : "") + ">" + (p ? (same ? "Saved" : "Save the change") : "Save our pitch") + "</button>";
-    html += p ? '<div class="card result ok" style="margin-top:14px"><div class="label">Your table\'s pitch right now' + (p.by_name ? " · saved by " + esc(p.by_name) : "") + "</div><p>“" + esc(p.text) + "”</p>" +
-                '<p class="muted" style="font-weight:400">Label: ' + esc(tag(p.tag).title) + ". Anyone at your table can change it until the clock runs out.</p></div>"
-              : '<p class="muted" style="margin-top:12px;text-align:center">Talk first. One phone types; the last pitch saved is your table\'s pitch.</p>';
+      '<div class="label" style="margin:14px 0 8px">Why? One sentence</div>' +
+      '<textarea class="field pitch" id="pitchText" rows="3" maxlength="' + max + '" placeholder="We chose this because…">' + esc(d.text) + "</textarea>" +
+      '<div class="muted" style="text-align:right;font-size:0.85em" id="pitchCount">' + d.text.length + " / " + max + "</div>" +
+      '<button class="btn primary block" id="saveBtn" data-act="save" style="margin-top:10px"' + (S.busy || !d.text.trim() || !d.tag || same ? " disabled" : "") + ">" + (p ? (same ? "Saved" : "Save the change") : "Save our answer") + "</button>";
+    html += p ? '<div class="card result ok" style="margin-top:14px"><div class="label">Your table\'s answer right now' + (p.by_name ? " · saved by " + esc(p.by_name) : "") + "</div><p>" + esc(E.optionOf(c, p.tag).title) + "</p>" +
+                '<p style="font-weight:400">“' + esc(p.text) + '”</p><p class="muted" style="font-weight:400">Anyone at your table can change it until the clock runs out.</p></div>'
+              : '<p class="muted" style="margin-top:12px;text-align:center">Talk first. One phone types; the last answer saved is your table\'s answer.</p>';
     return html;
   }
 
-  // ---------- step 2: defend it out loud ----------
-  function defending(st) {
-    var list = st.ballot, mine = list.filter(function (b) { return b.own; })[0];
-    var html = buyerCard(st, true) + '<div class="label" style="margin:14px 0 8px">Each table defends its pitch out loud · listen as the buyer</div>';
-    if (!list.length) return html + '<div class="card note"><p>No table has a pitch this round.</p></div>';
-    html += '<div data-speakers="' + list.length + '">' + list.map(function (b, i) {
-      return '<div class="card spk' + (b.own ? " own" : "") + '" data-speaker="' + i + '"><div class="row"><div class="label">Table ' + b.team_no + " · " + esc(b.team_name) + (b.own ? " · your table" : "") +
-        '</div><div class="slot num" data-slot></div></div><p>“' + esc(b.text) + "”</p>" +
-        (b.own ? '<p class="cue">Your table is up. One of you reads it out loud and says why it wins.</p>' : "") + "</div>";
-    }).join("") + "</div>";
-    return html + (mine ? "" : '<p class="muted" style="text-align:center;margin-top:10px">Your table has no pitch this round, so it does not speak.</p>');
+  // ---------- steps 2 and 3: the room's split, then what really happened ----------
+  function mine(st) {
+    var c = caseOf(st.game.round), p = st.pitch;
+    if (p && !p.hidden) return '<div class="card stack"><div class="label">Your table chose</div><div class="bigname" style="font-size:1.5em">' + esc(E.optionOf(c, p.tag).title) + "</div><p>“" + esc(p.text) + "”</p></div>";
+    return '<div class="card stack"><p class="muted">' + (p ? "Your table's answer was taken off the screen by the host." : "Your table did not answer this case.") + "</p></div>";
   }
-
-  // ---------- step 3: vote ----------
-  function voting(st) {
-    var others = st.ballot.filter(function (b) { return !b.own; });
-    var html = buyerCard(st, true) + '<div class="label" style="margin:14px 0 8px">You are the buyer now · which pitch wins you over?</div>';
-    if (!others.length) html += '<div class="card note"><p>No other table has a pitch this round, so there is nothing to vote for.</p></div>';
-    html += st.ballot.map(function (b) {
-      var on = st.voted === b.id;
-      return '<button class="option tall ballot' + (on ? " on" : "") + '" data-act="vote" data-id="' + esc(b.id) + '"' + (b.own || S.busy ? " disabled" : "") + '><span class="box">' + (on ? "✓" : "") +
-        '</span><span style="flex:1"><span class="label">Table ' + b.team_no + (b.own ? " · your own table" : "") + "</span><br>“" + esc(b.text) + "”</span></button>";
-    }).join("");
-    if (others.length) html += '<p class="muted" style="text-align:center;margin-top:12px">' + (st.voted ? "Voted. You can change it until the clock runs out." : "Tap one. You cannot vote for your own table.") + "</p>";
-    return html;
+  function splitStep(st) {
+    return caseCard(st, true) + mine(st) +
+      '<div class="card note" style="text-align:center"><div class="bigname">Eyes on the big screen.</div><p>See how the room split. Be ready to say why your table chose its move.</p><p class="muted">No points and no winner.</p></div>';
   }
-
-  // ---------- step 4: the result of the round, and the end ----------
-  function result(st) {
-    var g = st.game, final = g.phase === "locked", rows = st.results, mine = rows.filter(function (r) { return r.own; })[0], top = rows.filter(function (r) { return r.win; });
-    var me = st.standings.filter(function (s) { return s.no === st.team.no; })[0], lead = st.standings.filter(function (s) { return s.place === 1; }), b = buyer(g.round), html = "";
-    var company = S.cards.company || "the company";
-    if (final && me) {
-      html += '<div class="card stack" style="text-align:center"><div class="label">Final result · table ' + st.team.no + '</div><div class="bigname">' +
-        (me.place === 1 ? (lead.length > 1 ? "Your table shares the contract with " + esc(company) + "." : "Your table signed " + esc(company) + ".")
-                        : "Table " + lead.map(function (s) { return s.no; }).join(" and ") + " signed " + esc(company) + ".") +
-        '</div><div class="points num">' + me.wins + '</div><div class="label">of ' + g.rounds + " buyers said yes to your table · " + plural(me.votes, "vote") + "</div></div>";
-    }
-    html += '<div class="card stack"><div class="label">' + (final ? "The last buyer" : "Buyer " + g.round + " of " + g.rounds) + " · " + esc(b.who) + "</div>" +
-      (top.length ? top.map(function (r) {
-        return '<div class="winner"><div class="label">' + (r.own ? esc(b.who) + " says yes to your table" : esc(b.who) + " says yes to table " + r.team_no) + " · " + plural(r.votes, "vote") + " · " + esc(tag(r.tag).title) + "</div><p>“" + esc(r.text) + "”</p></div>";
-      }).join("") : "<p>Nobody voted, so this buyer said yes to nobody.</p>") +
-      (mine ? (mine.win ? "" : "<p>Your table's pitch got <b>" + plural(mine.votes, "vote") + "</b>.</p>") : st.pitch && st.pitch.hidden ? '<p class="muted">Your table\'s pitch was taken off the screen by the host.</p>' : '<p class="muted">Your table did not pitch this round.</p>') + "</div>";
-    if (!final && b.ask) html += '<div class="card note"><div class="label">Talk about it</div><p><b>' + esc(b.ask) + '</b></p><p class="muted">The next buyer appears when the presenter moves on.</p></div>';
-    html += standingsTable(st);
-    if (final) html += '<div class="card note" style="text-align:center"><div class="bigname">Eyes on the big screen.</div><p>Which kind of pitch won this room over?</p></div>';
-    var sit = S.cards.situations || [], mineSit = final && sit.length ? sit[(st.team.no - 1) % sit.length] : null;
-    if (mineSit) html += '<div class="card stack"><div class="label">For the group task later · table ' + st.team.no + "'s card</div><p><b>You have:</b> " + esc(mineSit.has) + "</p><p><b>You lack:</b> " + esc(mineSit.lacks) + "</p></div>";
-    return html;
+  function truthStep(st) {
+    var g = st.game, c = caseOf(g.round), R = c.reveal || {}, last = g.round >= g.rounds;
+    return '<div class="card buyer"><div class="label">Case ' + g.round + " of " + g.rounds + ' · what really happened</div><div class="quote">This was ' + esc(R.who || "") + "</div></div>" +
+      '<div class="card stack"><div class="label">What they did</div><p>' + esc(R.did || "") + '</p><div class="label" style="margin-top:10px">What happened</div><p>' + esc(R.then || "") + "</p></div>" +
+      '<div class="card result ok"><div class="label">The lesson</div><p>' + esc(R.lesson || "") + "</p></div>" +
+      '<p class="muted" style="font-size:0.8em;margin:10px 2px">Source: ' + esc(R.src || "") + "</p>" + mine(st) +
+      (last ? '<div class="card note" style="text-align:center"><p>That was the last case. Thank you for deciding.</p></div>' + taskCard(st)
+            : '<div class="card note" style="text-align:center"><div class="bigname">Case ' + (g.round + 1) + " comes later.</div><p>Keep this page open. It appears here when the presenter opens it.</p></div>");
   }
 
   // "Which table are you sitting at?" Before Start: every table the host set up. After Start (a late joiner): the teams that exist.
@@ -165,12 +132,12 @@
         (g.phase === "lobby" ? st.n_players + " joined so far. Keep this page open: your team appears when the host starts." : "Finding you a team…") + "</p></div>";
     }
     var sub = "Table " + st.team.no;
-    if (g.phase === "briefing") return header(sub, st.team.name, "First buyer in") + briefing(st);
-    if (g.phase === "open") return header(sub, st.team.name, "Time to write") + writing(st);
-    if (g.phase === "defend") return header(sub, st.team.name, "Voting opens in") + defending(st);
-    if (g.phase === "vote") return header(sub, st.team.name, "Time to vote") + voting(st);
-    if (g.phase === "reveal") return header(sub, st.team.name, "") + result(st);
-    return header(sub, st.team.name, "") + result(st);
+    var step = E.caseStep(g);
+    if (g.phase === "briefing") return header(sub, "Your table", "First case in") + briefing(st);
+    if (g.phase === "open") return header(sub, "What would you do?", "Time to decide") + writing(st);
+    if (step === "write") return header(sub, "What would you do?", "") + caseCard(st, true) + '<div class="card note"><p>Time is up. Collecting the answers…</p></div>';
+    if (step === "split") return header(sub, "How the room split", "") + splitStep(st);
+    return header(sub, "What really happened", "") + truthStep(st);
   }
 
   function render(force) {
@@ -206,7 +173,7 @@
     if (!st || !st.game) return;
     var p = st.pitch, same = p && p.text === E.cleanPitch(S.draft.text, limit(st)) && p.tag === S.draft.tag;
     if (count) count.textContent = S.draft.text.length + " / " + limit(st);
-    if (btn) { btn.disabled = S.busy || !S.draft.text.trim() || !S.draft.tag || same; btn.textContent = p ? (same ? "Saved" : "Save the change") : "Save our pitch"; }
+    if (btn) { btn.disabled = S.busy || !S.draft.text.trim() || !S.draft.tag || same; btn.textContent = p ? (same ? "Saved" : "Save the change") : "Save our answer"; }
   }
 
   // ---------- events ----------
@@ -232,10 +199,8 @@
       act(function () { return api.write(S.code, S.token, text, tg); }, function (r) {
         S.draft.text = r.text; S.draft.dirty = false;
         if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
-        toast("Saved. This is your table's pitch.");
+        toast("Saved. This is your table's answer.");
       });
-    } else if (a === "vote") {
-      act(function () { return api.vote(S.code, S.token, id); }, function () { if (navigator.vibrate) navigator.vibrate(60); });
     }
   });
   document.addEventListener("input", function (ev) {
@@ -247,7 +212,7 @@
     if (ev.key !== "Enter") return;
     var btn = ev.target.id === "name" ? '[data-act="join"]' : ev.target.id === "code" ? '[data-act="setcode"]' : ev.target.id === "pitchText" ? '[data-act="save"]' : null;
     if (!btn) return;
-    ev.preventDefault();                                  // a pitch is one sentence: Enter saves it
+    ev.preventDefault();                                  // a reason is one sentence: Enter saves it
     ev.target.blur();
     var b = document.querySelector(btn);
     if (b && !b.disabled) b.click();
@@ -274,17 +239,17 @@
       if (!S.code) return Promise.resolve();
       return api.state(S.code, S.token).then(function (st) {
         if (st) ui.syncClock(st.now);
-        var before = S.st && S.st.game ? S.st.game.phase + S.st.game.round : "";
+        var before = S.st && S.st.game ? E.caseStep(S.st.game) + S.st.game.phase + S.st.game.round : "";
         S.st = st;
         if (st && st.game) {
           // a new round starts with an empty page; until this player types, the page follows the team's saved pitch
           if (S.draft.round !== st.game.round) S.draft = { round: st.game.round, text: "", tag: "", dirty: false };
           if (!S.draft.dirty && st.pitch && document.activeElement && document.activeElement.id !== "pitchText") { S.draft.text = st.pitch.text; S.draft.tag = st.pitch.tag; }
           // a new step starts at the top of the page
-          if (before !== st.game.phase + st.game.round) {
+          if (before !== E.caseStep(st.game) + st.game.phase + st.game.round) {
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
             window.scrollTo(0, 0);
-            if (before && navigator.vibrate && (st.game.phase === "open" || st.game.phase === "defend" || st.game.phase === "vote")) navigator.vibrate(120);
+            if (before && navigator.vibrate && st.game.phase === "open") navigator.vibrate(120);
             render(true);
           }
         }
@@ -293,7 +258,9 @@
     }, function () {
       var p = S.st && S.st.game && S.st.game.phase;
       if (B2B.mode === "local") return 700;
-      return p && p !== "lobby" && p !== "locked" ? cfg.pollMs.market : cfg.pollMs.idle;
+      // between cases (the talk goes on for minutes) a phone asks less often
+      var waiting = p === "reveal" && E.caseStep(S.st.game) === "truth";
+      return p && p !== "lobby" && p !== "locked" && !waiting ? cfg.pollMs.market : cfg.pollMs.idle;
     });
   }, function () { app.innerHTML = '<div class="card warn">Could not load the game files. Check your connection and reload.</div>'; });
 })();

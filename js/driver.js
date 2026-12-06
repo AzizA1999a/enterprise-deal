@@ -1,6 +1,7 @@
 /* Runs on the host laptop only.
-   driver: the automatic steps (split the class into teams, late joiners, and each round on the clock:
-           write -> defend out loud -> vote -> result). The result waits for the host, so the room can discuss.
+   driver: the automatic steps (split the class into teams, late joiners, and collecting the answers when
+           the writing time of a case is up). Everything after that waits for the host: the room's split,
+           what the company really did, and the next case, which may come much later in the talk.
    bots:   simulated players for demo mode. They use the same calls as phones.
    speed:  a test speed (2x to 16x) for rehearsing alone. It only ever applies to a
            game that has simulated players in it; a real class runs at normal speed.
@@ -91,10 +92,6 @@
   var driver = {
     busy: false,
     writeMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.writeSeconds * 1000); },
-    voteMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, ctx.cfg.voteSeconds * 1000); },
-    slotMs: function (ctx, hs) { return speed.ms(ctx.code, hs.players, (ctx.cfg.defendSeconds || 0) * 1000); },
-    // How many teams will speak this round: those with a pitch that is not hidden.
-    speakers: function (hs) { return hs.pitches.filter(function (p) { return p.round === hs.game.round && !p.hidden; }).length; },
 
     // The host pressed Start: form the teams (by table, or at random), then begin the briefing.
     start: function (ctx, hs) {
@@ -109,27 +106,21 @@
         return ctx.api.host(ctx.code, ctx.pin, "start", { briefing_ms: speed.ms(ctx.code, hs.players, seconds * 1000), rules: rules });
       });
     },
-    // The next buyer appears and the teams write.
+    // The next case appears and the tables choose and write.
     openRound: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "open", { ms: driver.writeMs(ctx, hs) }); },
-    // Does this round have the "defend it out loud" step? cfg.defendRounds: "last" (default: only the final buyer), "all" or "none".
-    defends: function (cfg, g) {
-      var d = cfg.defendRounds || "all";
-      return (cfg.defendSeconds || 0) > 0 && (d === "all" || (d === "last" && g.round >= (g.rounds || (g.rules && g.rules.rounds) || 0)));
+    // Writing is over: the room's split goes on the screen and stays there. The referee only knows the path
+    // open -> vote -> reveal, so the vote step is passed through at once; nobody votes. "HOLD" is the clock that
+    // marks the split step (see caseStep in js/engine.js); it never runs out during a class.
+    HOLD_MS: 12 * 3600 * 1000,
+    closeRound: function (ctx) { return ctx.api.host(ctx.code, ctx.pin, "close", { reveal_ms: driver.HOLD_MS }); },
+    collect: function (ctx) {
+      return ctx.api.host(ctx.code, ctx.pin, "vote", { ms: 1000 }).then(function () { return driver.closeRound(ctx); });
     },
-    // Writing is over: each team defends its pitch out loud, one after the other. (With no pitches, in a round
-    // without that step, or with defendSeconds set to 0, the vote opens at once.)
-    openDefend: function (ctx, hs) {
-      var n = driver.speakers(hs), slot = driver.slotMs(ctx, hs);
-      if (!n || !(slot > 0) || !driver.defends(ctx.cfg, hs.game)) return driver.openVote(ctx, hs);
-      return ctx.api.host(ctx.code, ctx.pin, "defend", { ms: n * slot, slot_ms: slot });
+    // The room has talked: show what the company really did.
+    showTruth: function (ctx, game) {
+      return game.phase === "locked" ? ctx.api.host(ctx.code, ctx.pin, "view", { view: "quick" }) : ctx.api.host(ctx.code, ctx.pin, "hold");
     },
-    // The team that is speaking has finished: the next one starts now.
-    nextSpeaker: function (ctx) { return ctx.api.host(ctx.code, ctx.pin, "skip"); },
-    // Everyone votes.
-    openVote: function (ctx, hs) { return ctx.api.host(ctx.code, ctx.pin, "vote", { ms: driver.voteMs(ctx, hs) }); },
-    // Voting is over: the result stays on the screen until the host opens the next round (after the last round, the game is over).
-    closeRound: function (ctx) { return ctx.api.host(ctx.code, ctx.pin, "close", { reveal_ms: 0 }); },
-    // The host takes a pitch off the screen and out of the vote, or puts it back.
+    // The host takes an answer off the screen, or puts it back.
     hide: function (ctx, pitchId, hidden) { return ctx.api.host(ctx.code, ctx.pin, "hide", { id: pitchId, hidden: !!hidden }); },
 
     // Call on every host refresh. Does at most one automatic step.
@@ -144,13 +135,9 @@
       } else if (g.phase === "briefing" && hs.now >= g.briefing_ends_at) {
         step = function () { return driver.openRound(ctx, hs); };
       } else if (g.phase === "open" && hs.now >= g.ends_at) {
-        step = function () { return driver.openDefend(ctx, hs); };
-      } else if (g.phase === "defend" && hs.now >= g.ends_at) {
-        step = function () { return driver.openVote(ctx, hs); };
-      } else if (g.phase === "vote" && hs.now >= g.ends_at) {
-        step = function () { return driver.closeRound(ctx, hs); };
-      } else if (g.phase === "reveal" && g.ends_at && hs.now >= g.ends_at) {
-        step = function () { return driver.openRound(ctx, hs); };
+        step = function () { return driver.collect(ctx); };
+      } else if (g.phase === "vote") {
+        step = function () { return driver.closeRound(ctx); };      // a collect that was cut off half-way
       }
       if (!step) return Promise.resolve(false);
       driver.busy = true;
@@ -191,45 +178,38 @@
       });
     },
 
-    // When in a step (as a share of its time) a simulated player acts. Drawn once per player and round.
+    // When in the writing time (as a share of it) a simulated player acts. Drawn once per player and round.
     plan: function (p, round) {
       var key = p.id + ":" + round, pl = bots.plans[key];
-      if (!pl) pl = bots.plans[key] = { writeAt: 0.15 + bots.rnd() * 0.6, voteAt: 0.1 + bots.rnd() * 0.7 };
+      if (!pl) pl = bots.plans[key] = { writeAt: 0.15 + bots.rnd() * 0.6 };
       return pl;
     },
-    // A simulated team's pitch for this buyer: one of the sample lines in data/cards.json.
+    // A simulated table's answer to this case: one of the sample lines in data/cards.json.
     sample: function (ctx, round, used) {
-      var list = ((ctx.cards.samples || [])[round - 1] || []).filter(function (s) { return !used[s.text]; });
-      if (!list.length) list = (ctx.cards.samples || [])[round - 1] || [];
-      return list.length ? E.pick(list, bots.rnd) : { tag: E.pick(E.TAGS, bots.rnd), text: "We would like to show you what we do." };
+      var c = E.caseOf(ctx.cards, round) || {}, all = c.samples || [], n = (c.options || []).length || 1;
+      var list = all.filter(function (s) { return !used[s.text]; });
+      if (!list.length) list = all;
+      var s = list.length ? E.pick(list, bots.rnd) : { pick: 1 + Math.floor(bots.rnd() * n), text: "It seemed the safest move for us." };
+      return { tag: E.SLOTS[E.clamp((s.pick || 1) - 1, 0, n - 1)], text: s.text };
     },
 
     // Call on every host refresh. Bots act through the normal player calls.
     tick: function (ctx, hs) {
       var g = hs.game, jobs = [];
       if (g.phase === "lobby") { bots.plans = {}; return Promise.resolve(0); }
-      if ((g.phase !== "open" && g.phase !== "vote") || !g.total_ms) return Promise.resolve(0);
+      if (g.phase !== "open" || !g.total_ms) return Promise.resolve(0);
       var frac = (g.total_ms - Math.max(0, g.ends_at - hs.now)) / g.total_ms;
-      var now = hs.pitches.filter(function (p) { return p.round === g.round; }), used = {}, wrote = {}, voted = {};
+      var now = hs.pitches.filter(function (p) { return p.round === g.round; }), used = {}, wrote = {};
       now.forEach(function (p) { used[p.text] = true; wrote[p.team_id] = true; });
-      hs.votes.forEach(function (v) { if (v.round === g.round) voted[v.player_id] = true; });
-      var call = function (job) { jobs.push(job.catch(function () {})); };
       hs.players.filter(function (p) { return p.is_bot && p.role && p.token && p.card; }).forEach(function (p) {
         var pl = bots.plan(p, g.round);
-        if (g.phase === "open") {
-          // the first simulated member whose moment has come writes the team's pitch; a team with a real player leaves it to them
-          var realMate = hs.players.some(function (x) { return !x.is_bot && x.card && x.card.team === p.card.team; });
-          if (wrote[p.card.team] || (realMate && frac < 0.85) || frac < pl.writeAt) return;
-          wrote[p.card.team] = true;
-          var s = bots.sample(ctx, g.round, used);
-          used[s.text] = true;
-          call(ctx.api.write(ctx.code, p.token, s.text, s.tag));
-        } else if (!voted[p.id] && frac >= pl.voteAt) {
-          var others = now.filter(function (x) { return !x.hidden && x.team_id !== p.card.team; });
-          if (!others.length) return;
-          voted[p.id] = true;
-          call(ctx.api.vote(ctx.code, p.token, E.pick(others, bots.rnd).id));
-        }
+        // the first simulated member whose moment has come answers for the table; a table with a real player leaves it to them
+        var realMate = hs.players.some(function (x) { return !x.is_bot && x.card && x.card.team === p.card.team; });
+        if (wrote[p.card.team] || (realMate && frac < 0.85) || frac < pl.writeAt) return;
+        wrote[p.card.team] = true;
+        var s = bots.sample(ctx, g.round, used);
+        used[s.text] = true;
+        jobs.push(ctx.api.write(ctx.code, p.token, s.text, s.tag).catch(function () {}));
       });
       return Promise.all(jobs).then(function () { return jobs.length; });
     }

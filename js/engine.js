@@ -1,14 +1,20 @@
-/* Game rules for "The Pitch". Pure functions with no network or page access, so the same code runs on the
-   host laptop, on phones and in the offline demo.
+/* Game rules for "What would you do?". Pure functions with no network or page access, so the same code runs
+   on the host laptop, on phones and in the offline demo.
 
-   The game in one paragraph: the class is split into teams (tables), and each team is one start-up.
-   There are a few rounds. In each round a buyer at a big company appears with one worry. Every team writes
-   one sentence to win that buyer over, and labels it with the kind of answer it is (trust, proof, a small
-   first step, a partner, or price). Then each team defends its pitch out loud for a few seconds, and every
-   player votes, as the buyer, for the best pitch that is not their own team's. The pitch with the most votes
-   gets that buyer's yes. The three buyers are one company's buying group: the team with the most yeses signs
-   the company (votes break a tie). After each vote the result stays on the screen until the host moves on,
-   so the room can discuss it. */
+   The game in one paragraph: the class is split into teams (tables). There are a few cases, one per round.
+   Each case is a real company at a turning point, with its name hidden. Every table decides as the founder:
+   it picks one move and writes one sentence saying why. Then the screen shows how the room split, and tables
+   that chose differently explain why. Last, the screen shows what the company really did, and its source.
+   There are no points and no winner.
+
+   How a case maps onto the referee's phases (the database is the one written for the earlier pitch game,
+   used unchanged):
+     open            the tables choose and write                               step "write"
+     vote            passes in a moment; nobody votes
+     reveal          with a clock (ends_at set): the room's split               step "split"
+                     held (ends_at empty): what the company really did          step "truth"
+     locked          the last case. view "closed": the split; any other view: what really happened
+   A table's answer is stored as a pitch: its text is the reason, its tag is the option ("a" for the first...). */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -40,18 +46,25 @@
       return (c === "x" ? r : (r & 3) | 8).toString(16);
     });
   }
-  // The labels a team can put on its pitch. The order is the order of the buttons.
-  var TAGS = ["trust", "proof", "step", "partner", "price"];
+  // An answer is stored with the letter of the option the table picked: "a" is the case's first option, and so on.
+  var SLOTS = ["a", "b", "c", "d", "e"];
+  // The four ways in, and price: an option may be tied to one of them ("way" in data/cards.json), for the slides.
+  var WAYS = ["trust", "proof", "step", "partner", "price"];
 
   // ---------- card file checks ----------
   function validateCards(cards, cfg) {
     var problems = [], rounds = (cfg && cfg.game && cfg.game.rounds) || 3;
-    if (!cards || !Array.isArray(cards.sellers) || !Array.isArray(cards.buyers)) return ["cards.json must contain sellers (the start-ups) and buyers."];
+    if (!cards || !Array.isArray(cards.sellers) || !Array.isArray(cards.cases)) return ["cards.json must contain sellers (the start-ups) and cases."];
     if (cards.sellers.length < 8) problems.push("cards.json needs at least 8 start-ups, one for each team.");
     cards.sellers.forEach(function (s) { if (!s.name || !s.tagline) problems.push("A start-up card needs a name and a tagline: " + JSON.stringify(s.name || "?")); });
-    if (cards.buyers.length < rounds) problems.push("cards.json needs " + rounds + " buyers, one for each round.");
-    cards.buyers.forEach(function (b, i) { if (!b.who || !b.worry) problems.push("Buyer " + (i + 1) + ' needs "who" and "worry".'); });
-    TAGS.forEach(function (t) { if (!cards.tags || !cards.tags[t] || !cards.tags[t].title) problems.push('cards.json "tags" needs "' + t + '" with a title.'); });
+    if (cards.cases.length < rounds) problems.push("cards.json needs " + rounds + " cases, one for each round.");
+    cards.cases.forEach(function (c, i) {
+      var n = "Case " + (i + 1);
+      if (!c.title || !c.ask) problems.push(n + ' needs "title" and "ask".');
+      if (!Array.isArray(c.options) || c.options.length < 2 || c.options.length > SLOTS.length) problems.push(n + " needs 2 to " + SLOTS.length + " options.");
+      else c.options.forEach(function (o) { if (!o.title) problems.push(n + ": every option needs a title."); if (o.way && WAYS.indexOf(o.way) < 0) problems.push(n + ': "way" must be one of ' + WAYS.join(", ") + "."); });
+      if (!c.reveal || !c.reveal.who || !c.reveal.did || !c.reveal.src) problems.push(n + ' needs "reveal" with "who", "did" and "src" (the source).');
+    });
     return problems;
   }
 
@@ -77,14 +90,41 @@
   // Everything the referee (the database, or the offline store) needs. Nothing in it is secret.
   function makeRules(nTeams, cards, cfg, rnd, split) {
     var G = cfg.game;
-    return { mode: "pitch", split: split === "random" ? "random" : "pick", teams: nTeams, rounds: G.rounds, limit: G.limit, tags: TAGS.slice() };
+    // mode stays "pitch": that is the name the referee knows. kind "cases" marks this game for every page.
+    return { mode: "pitch", kind: "cases", split: split === "random" ? "random" : "pick", teams: nTeams,
+             rounds: Math.min(G.rounds, (cards.cases || []).length || G.rounds), limit: G.limit, tags: SLOTS.slice() };
   }
   // A game started by an older version of this site (a host page left open, or a cached copy) is not a
-  // pitch game. Every page checks this and says so, instead of failing on data it cannot read.
+  // game of cases. Every page checks this and says so, instead of failing on data it cannot read.
   function stale(game) {
     if (!game || game.phase === "lobby") return false;
     var R = game.rules;
-    return !(R && R.mode === "pitch" && R.rounds > 0);
+    return !(R && R.mode === "pitch" && R.kind === "cases" && R.rounds > 0);
+  }
+  // Where the current case is: "write", "split" (the room's answers), "truth" (what the company did), or null.
+  function caseStep(game) {
+    if (!game) return null;
+    if (game.phase === "open" || game.phase === "defend" || game.phase === "vote") return "write";
+    if (game.phase === "reveal") return game.ends_at ? "split" : "truth";
+    if (game.phase === "locked") return game.view === "closed" ? "split" : "truth";
+    return null;
+  }
+  // The case of a round, and the option behind an answer's letter.
+  function caseOf(cards, round) { return ((cards && cards.cases) || [])[round - 1] || null; }
+  function optionOf(c, tag) { var i = SLOTS.indexOf(tag); return (c && c.options && c.options[i]) || { title: "Option " + String(tag || "?").toUpperCase(), sub: "" }; }
+  // How the room split on one case. rows: the answers [{team_no, tag, text}]. Returns one line per option, in the
+  // order of the case: { tag, title, sub, way, n, tables: [team numbers] }.
+  function split(c, rows) {
+    return ((c && c.options) || []).map(function (o, i) {
+      var mine = (rows || []).filter(function (r) { return r.tag === SLOTS[i]; }).sort(function (x, y) { return x.team_no - y.team_no; });
+      return { tag: SLOTS[i], title: o.title, sub: o.sub || "", way: o.way || null, n: mine.length, tables: mine.map(function (r) { return r.team_no; }), rows: mine };
+    });
+  }
+  // Two tables to ask "why?": one from the most chosen option and one from another option, lowest table numbers.
+  // Returns [] when fewer than two options were chosen.
+  function pair(c, rows) {
+    var used = split(c, rows).filter(function (o) { return o.n; }).sort(function (x, y) { return y.n - x.n; });
+    return used.length < 2 ? [] : [used[0].rows[0], used[used.length - 1].rows[0]];
   }
   // Rounds whose votes are counted.
   function closedRounds(game) {
@@ -204,7 +244,7 @@
   function cleanPitch(text, limit) { return String(text == null ? "" : text).replace(/\s+/g, " ").trim().slice(0, limit || 140); }
 
   B2B.engine = {
-    TAGS: TAGS,
+    SLOTS: SLOTS, WAYS: WAYS, caseStep: caseStep, caseOf: caseOf, optionOf: optionOf, split: split, pair: pair,
     makeRng: makeRng, shuffle: shuffle, pick: pick, clone: clone, clamp: clamp, uid: uid,
     validateCards: validateCards, setupOf: setupOf, groupRandom: groupRandom, groupByPick: groupByPick, assignGroups: assignGroups, maxTeams: maxTeams, minTeams: minTeams,
     defaultTeams: defaultTeams, teamSizes: teamSizes, makeRules: makeRules, stale: stale, closedRounds: closedRounds, newState: newState, newMemberState: newMemberState,

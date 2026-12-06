@@ -23,10 +23,9 @@
     } catch (e) { out = ""; }
     return (V.qr[url] = out);
   }
-  function buyer(round) { return (V.cards.buyers || [])[round - 1] || { who: "Buyer " + round, title: "", worry: "" }; }
-  function tag(k) { return (V.cards.tags || {})[k] || { title: k, sub: "" }; }
+  function caseOf(n) { return E.caseOf(V.cards, n) || { place: "", title: "Case " + n, story: "", ask: "", options: [], reveal: {} }; }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : /(ch|s)$/.test(w) ? "es" : "s"); }
-  function d1(n) { return n == null ? "–" : (Math.round(n * 10) / 10).toFixed(1); }
+  function tablesText(list) { return !list.length ? "" : (list.length === 1 ? "table " : "tables ") + list.join(", "); }
 
   // ---------- building blocks ----------
   // items: [{label, width (0..100), value, note, base, empty}]
@@ -42,30 +41,6 @@
   }
   function stat(n, d) { return '<div class="stat"><div class="n num">' + esc(n) + '</div><div class="d">' + esc(d) + "</div></div>"; }
   function counter(n, label, cls) { return '<div class="s-panel counter' + (cls ? " " + cls : "") + '"><div class="n num">' + esc(n) + '</div><div class="label">' + esc(label) + "</div></div>"; }
-  function buyerBlock(g, small) {
-    var b = buyer(g.round);
-    return '<div class="s-panel buyerbox' + (small ? " small" : "") + '"><div class="label">Buyer ' + g.round + " of " + g.rounds + " · " + esc(b.who) + (b.title ? ", " + esc(b.title) : "") +
-      '</div><div class="quote">“' + esc(b.worry) + "”</div></div>";
-  }
-  // The table of teams: yeses first, the bar shows the votes.
-  function leaderboard(rows, compact) {
-    var top = rows.reduce(function (a, s) { return Math.max(a, s.votes); }, 0);
-    return bars(rows.map(function (s) {
-      return { label: s.place + ". Table " + s.no + " · " + s.name, width: top ? (s.votes / top) * 100 : 0, value: s.wins + " yes", note: plural(s.votes, "vote"), base: s.place !== 1 };
-    }), rows.length > 6 ? "tighter" : rows.length > 5 ? "tight" : compact);
-  }
-  function company() { return V.cards.company || "the company"; }
-  // The contract: one line per buyer, signed with the table that won that buyer's yes.
-  // signed: [{round, team_no, team_name}]   rounds: how many buyers there are
-  function contract(signed, rounds, small) {
-    var html = '<div class="contract' + (small ? " small" : "") + '"><div class="label">The contract with ' + esc(company()) + "</div>";
-    for (var r = 1; r <= rounds; r++) {
-      var who = (signed || []).filter(function (x) { return x.round === r; });
-      html += '<div class="sig' + (who.length ? " yes" : "") + '"><span class="k">' + (who.length ? "✓" : r) + '</span><span class="b">' + esc(buyer(r).who) + '</span><span class="w">' +
-        (who.length > 1 ? "Tables " + who.map(function (x) { return x.team_no; }).join(" and ") : who.length ? "Table " + who[0].team_no + " · " + esc(who[0].team_name) : "not signed yet") + "</span></div>";
-    }
-    return html + "</div>";
-  }
   // Who is in which team: shown while people settle.
   function roster(pub) {
     var teams = (pub.teams || []).slice().sort(function (a, b) { return a.no - b.no; });
@@ -97,169 +72,144 @@
   };
   V.briefing = function (pub) {
     var seated = pub.game.rules && pub.game.rules.split === "pick";
-    return '<div class="roundtop" style="grid-template-columns:1fr auto"><div><div class="label" style="font-size:1rem">' + (seated ? "Your table is one start-up" : "Find your team and sit together") + '</div><div class="s-h1">' + (seated ? "Your table is your team." : "Sit with your team.") + "</div></div>" +
-      '<div style="text-align:right"><div class="label" style="font-size:0.9rem">First buyer in</div><div class="giant num" style="font-size:6rem" data-clock></div></div></div>' +
+    return '<div class="roundtop" style="grid-template-columns:1fr auto"><div><div class="label" style="font-size:1rem">' + (seated ? "Your table decides together" : "Find your team and sit together") + '</div><div class="s-h1">' + (seated ? "Your table is your team." : "Sit with your team.") + "</div></div>" +
+      '<div style="text-align:right"><div class="label" style="font-size:0.9rem">First case in</div><div class="giant num" style="font-size:6rem" data-clock></div></div></div>' +
       roster(pub) + '<ol class="rules small" style="padding:0;margin:1.2rem 0 0">' + (V.cards.rules || []).map(function (r) { return "<li><span>" + esc(r) + "</span></li>"; }).join("") + "</ol>";
   };
-  // Step 1: the buyer, the clock, and how many tables have a pitch.
-  V.round = function (pub) {
-    var g = pub.game, tags = (g.rules && g.rules.tags) || E.TAGS, n = (pub.teams || []).length;
-    return '<div class="roundtop" style="grid-template-columns:1fr auto"><div><div class="label" style="font-size:1rem">Round ' + g.round + " of " + g.rounds + ' · write your pitch</div><div class="s-h1" style="font-size:3.2rem">One sentence to win this buyer.</div></div>' +
-      '<div class="giant num" style="font-size:6.5rem" data-clock></div></div>' +
-      buyerBlock(g) +
-      '<div class="writefoot"><div class="taglegend">' + tags.map(function (k) { return '<div class="tg"><b>' + esc(tag(k).title) + "</b><span>" + esc(tag(k).sub) + "</span></div>"; }).join("") + "</div>" +
-      counter(pub.wrote + " of " + n, "tables have a pitch") + "</div>";
-  };
-  // Step 2: each table defends its pitch out loud. The one speaking now is large; the clock is its own.
-  V.defend = function (pub) {
-    var g = pub.game, list = pub.ballot || [];
-    if (!list.length) return '<div style="flex:1;display:grid;place-items:center"><div class="s-panel"><div class="s-h2">No table wrote a pitch this round.</div></div></div>';
-    return '<div class="roundtop" style="grid-template-columns:1fr auto"><div><div class="label" style="font-size:1rem">Round ' + g.round + " of " + g.rounds + " · defend your pitch out loud · " + esc(buyer(g.round).who) +
-      '</div><div class="s-h2" style="font-size:1.9rem">“' + esc(buyer(g.round).worry) + '”</div></div><div class="giant num" style="font-size:6rem" data-slot></div></div>' +
-      '<div class="defend" data-speakers="' + list.length + '"><div class="stagebox">' + list.map(function (p, i) {
-        return '<div class="s-panel speaking" data-speaker="' + i + '"><div class="label">Now speaking · table ' + p.team_no + " · " + esc(p.team_name) + '</div><div class="quote">“' + esc(p.text) + "”</div>" +
-          '<div class="s-sub" style="font-size:1.15rem;margin-top:0.8rem">Read it out loud and tell the buyer why it should win.</div></div>';
-      }).join("") + '</div><div class="queue' + (list.length > 6 ? " many" : "") + '">' + list.map(function (p, i) {
-        return '<div class="q" data-speaker="' + i + '"><b class="num">' + p.team_no + "</b><span>" + esc(p.team_name) + "</span></div>";
-      }).join("") + "</div></div>";
-  };
-  // Step 2: every pitch, with no team on it, and the clock.
-  V.vote = function (pub) {
-    var g = pub.game, list = pub.ballot || [], voters = pub.players.filter(function (p) { return p.role; }).length;
-    var cols = list.length <= 4 ? 2 : list.length <= 6 ? 3 : 4, size = list.length <= 4 ? "big" : list.length <= 6 ? "mid" : "small";
-    return '<div class="roundtop" style="grid-template-columns:1fr auto auto"><div><div class="label" style="font-size:1rem">Round ' + g.round + " of " + g.rounds + " · you are the buyer now · " + esc(buyer(g.round).who) +
-      '</div><div class="s-h2" style="font-size:1.9rem">“' + esc(buyer(g.round).worry) + "”</div></div>" +
-      counter(pub.cast + " of " + voters, "have voted") + '<div class="giant num" style="font-size:6rem" data-clock></div></div>' +
-      (list.length ? '<div class="pitchgrid ' + size + '" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + list.map(function (p, i) {
-        return '<div class="s-panel pitchcard"><div class="ltr num">' + p.team_no + '</div><div class="tx">“' + esc(p.text) + "”</div></div>";
-      }).join("") + "</div>" + '<div class="s-sub" style="text-align:center;margin-top:0.8rem;font-size:1.15rem">Vote on your phone for the best pitch that is not your own table\'s.</div>'
-        : '<div style="flex:1;display:grid;place-items:center"><div class="s-panel"><div class="s-h2">No table wrote a pitch this round.</div></div></div>');
-  };
-  // Step 4: who got this buyer's yes; and at the end, who signs the company. It stays until the host moves on.
-  // The result of a round. Left: who got the buyer's yes, the winning pitch, and the question to discuss
-  // (after the last buyer: who signs the company). Right: the contract, and one list.
-  V.reveal = function (pub) {
-    var g = pub.game, r = g.round, last = g.phase === "locked", rows = pub.results || [], top = rows.filter(function (x) { return x.win; }), max = rows.length ? rows[0].votes : 0, b = buyer(r);
-    var lead = (pub.standings || []).filter(function (s) { return s.place === 1; });
-    var list = last
-      ? '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">Final result · yeses, then votes</div>' + leaderboard(pub.standings || [], true)
-      : '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">Every pitch this round</div>' +
-        bars(rows.map(function (x) { return { label: "Table " + x.team_no + " · " + tag(x.tag).title, width: max ? (x.votes / max) * 100 : 0, value: String(x.votes), note: x.votes === 1 ? "vote" : "votes", base: !x.win }; }), rows.length > 6 ? "tighter" : rows.length > 5 ? "tight" : true);
-    var st = pub.standings || [], level = lead.length === 1 ? st.filter(function (s) { return s.wins === lead[0].wins; }).length : 0;
-    var how = !lead.length ? "" : lead.length > 1 ? "Level on yeses and on votes." : level > 1 ? level + " tables have " + plural(lead[0].wins, "yes") + " each, so the votes decide: " + lead[0].votes + " for table " + lead[0].no + "."
-      : plural(lead[0].wins, "yes") + " out of " + g.rounds + ": more than any other table.";
-    var talk = last
-      ? '<div class="s-panel next talk"><div class="label">The contract is signed</div><div class="q">' + (lead.length ? "Table " + lead.map(function (s) { return s.no; }).join(" and ") + (lead.length > 1 ? " share " + esc(company()) + "." : " signs " + esc(company()) + ".") : "The game is over.") +
-        '</div><div class="s-sub">' + esc(how) + '</div><div class="s-sub">Which kind of pitch won this room? Next slide.</div></div>'
-      : '<div class="s-panel next talk"><div class="label">Talk about it</div><div class="q">' + esc(b.ask || "Why did this pitch win?") + '</div><div class="s-sub">Buyer ' + (r + 1) + " of " + g.rounds + " is next, when the presenter moves on.</div></div>";
-    return '<div class="s-cols" style="grid-template-columns:1.25fr 1fr;align-items:stretch;gap:2rem"><div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
-      '<div><div class="label" style="font-size:1rem">' + (last ? "The last buyer" : "Buyer " + r + " of " + g.rounds) + " · " + esc(b.who) + '</div><div class="s-h1" style="font-size:' + (top.length > 1 ? 2.4 : 3) + 'rem">' +
-      (top.length ? esc(b.who) + " says yes to " + (top.length > 1 ? "two tables" : "table " + top[0].team_no) : esc(b.who) + " says yes to nobody") + "</div></div>" +
-      top.slice(0, 2).map(function (x) {
-        return '<div class="s-panel winbox' + (top.length > 1 ? " two" : "") + '"><div class="label">Table ' + x.team_no + " · " + esc(x.team_name) + " · " + plural(x.votes, "vote") + " · " + esc(tag(x.tag).title) + '</div><div class="quote">“' + esc(x.text) + "”</div></div>";
-      }).join("") + talk + "</div>" +
-      '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0"><div class="s-panel">' + contract(pub.signed, g.rounds, false) + "</div>" +
-      '<div class="s-panel" style="flex:1;min-height:0;overflow:hidden">' + list + "</div></div></div>";
-  };
-  V.closed = function (pub) { return V.reveal(pub); };
-  V.stale = function () {
-    return '<div style="flex:1;display:grid;place-items:center"><div class="s-panel" style="max-width:46rem"><div class="s-h2">This game needs a restart</div>' +
-      '<p class="s-sub" style="margin-top:0.6rem">It was started from an out-of-date page. Reload the host panel, press Reset game, and start again.</p></div></div>';
-  };
-  // The live game slide: follows the phase to the end.
-  V.game = function (pub, code) {
-    if (E.stale(pub.game)) return V.stale();
-    var p = pub.game.phase;
-    return p === "lobby" ? V.lobby(pub, code) : p === "briefing" ? V.briefing(pub) : p === "open" ? V.round(pub) : p === "defend" ? V.defend(pub) : p === "vote" ? V.vote(pub) : V.reveal(pub);
-  };
 
-  // ---------- results (st = B2B.stats.compute) ----------
-  function tagBars(tags, field, compact) {
-    var used = tags.filter(function (t) { return t.pitches; }), top = used.reduce(function (a, t) { return Math.max(a, t[field] || 0); }, 0);
-    if (!used.length) return '<p class="muted">No pitches.</p>';
-    return bars(used.slice().sort(function (a, b) { return (b[field] || 0) - (a[field] || 0); }).map(function (t) {
-      var value = field === "share" || field === "used" ? pct(t[field]) : field === "perPitch" ? d1(t.perPitch) : String(t[field]);
-      var note = field === "share" ? plural(t.votes, "vote") + " for " + plural(t.pitches, "pitch")
-        : field === "used" ? plural(t.pitches, "pitch") : field === "perPitch" ? "from " + plural(t.pitches, "pitch") : "";
-      return { label: t.title, width: top ? ((t[field] || 0) / top) * 100 : 0, value: value, note: note, base: t.key === "price" };
-    }), compact);
+  // ---------- one case ----------
+  function caseLabel(g, n, what) {
+    var c = caseOf(n), total = g ? g.rounds : (V.cards.cases || []).length;
+    return '<div class="label" style="font-size:1rem">Case ' + n + " of " + total + (c.place ? " · " + esc(c.place) : "") + " · " + esc(what) + "</div>";
   }
-  function winnersList(st, compact) {
-    return '<div class="winlist' + (compact ? " compact" : "") + '">' + st.rounds.map(function (b) {
-      var w = b.winners[0];
-      return '<div class="wl"><div class="label">' + esc(b.buyer.who) + (w ? " · table " + w.team_no + " · " + esc(tag(w.tag).title) + " · " + plural(w.votes, "vote") + (b.winners.length > 1 ? " (tied)" : "") : "") + "</div>" +
-        (w ? "<p>“" + esc(w.text) + "”</p>" : '<p class="muted">No votes.</p>') + "</div>";
+  function optionCards(c) {
+    return '<div class="optgrid" style="grid-template-columns:repeat(' + Math.max(2, c.options.length) + ',minmax(0,1fr))">' + c.options.map(function (o, i) {
+      return '<div class="tg"><i class="num">' + (i + 1) + "</i><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></div>";
     }).join("") + "</div>";
   }
+  // How the room split: one bar per option, with the tables that chose it.
+  function splitBars(c, rows, compact) {
+    var sp = E.split(c, rows), top = sp.reduce(function (a, o) { return Math.max(a, o.n); }, 0);
+    return bars(sp.map(function (o) { return { label: o.title, width: top ? (o.n / top) * 100 : 0, value: String(o.n), note: tablesText(o.tables), empty: !o.n }; }), compact);
+  }
+  function reasonList(c, rows) {
+    return '<div class="reasons' + (rows.length > 6 ? " many" : rows.length > 4 ? " some" : "") + '">' + rows.slice().sort(function (x, y) { return x.team_no - y.team_no; }).map(function (r) {
+      return '<div class="rs"><b class="num">' + r.team_no + "</b><p><small>" + esc(E.optionOf(c, r.tag).title) + "</small>“" + esc(r.text) + "”</p></div>";
+    }).join("") + "</div>";
+  }
+  function centered(html) { return '<div style="flex:1;display:grid;place-items:center">' + html + "</div>"; }
 
-  V.quick = function (st, noHead) {
-    var c = st.counts, lead = st.standings[0];
-    return (noHead ? "" : '<div class="pagehead"><div class="s-h2">What just happened in this room</div><div class="s-sub num">' + plural(c.teams, "table") + " · " + plural(c.players, "player") + " · " + c.pitches + " pitches · " + plural(c.votes, "vote") + "</div></div>") +
-      '<div class="s-cols" style="grid-template-columns:1fr 1.15fr;align-items:stretch;gap:2rem"><div class="s-panel" style="display:flex;flex-direction:column;min-height:0;gap:0.8rem">' +
-      '<div class="label" style="font-size:1rem">Which kind of pitch won your votes</div>' + tagBars(st.tags, "share", false) +
-      '<p class="muted" style="margin-top:auto">Share of all votes. You were the buyers: this is your own judgment, with no chances set by us.</p></div>' +
-      '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
-      (lead ? '<div class="s-panel">' + stat("Table " + lead.no, esc(lead.name) + " signed " + esc(company()) + ": " + lead.wins + " of " + st.counts.rounds + " buyers said yes (" + plural(lead.votes, "vote") + ").") + "</div>" : "") +
-      '<div class="s-panel" style="flex:1;min-height:0;overflow:hidden"><div class="label" style="font-size:1rem;margin-bottom:0.5rem">The pitch that won each buyer</div>' + winnersList(st, true) + "</div></div></div>";
+  // Step 1: the case with its name hidden, the choices, the clock, and how many tables have answered.
+  V.caseWrite = function (pub, n) {
+    var g = pub.game, c = caseOf(n), teams = (pub.teams || []).length;
+    return '<div class="roundtop" style="grid-template-columns:1fr auto"><div>' + caseLabel(g, n, "a real company, name hidden") +
+      '<div class="s-h1" style="font-size:2.9rem;margin-top:0.3rem">' + esc(c.title) + '</div></div><div style="text-align:right"><div class="giant num" style="font-size:5.6rem;line-height:0.95" data-clock></div><div class="label" style="margin-top:0.35rem"><b class="num">' + pub.wrote + " of " + teams + '</b> tables have answered</div></div></div>' +
+      '<div class="s-panel casebox"><div class="story">' + esc(c.story) + '</div><div class="ask">' + esc(c.ask) + "</div></div>" +
+      '<div style="margin-top:1.1rem">' + optionCards(c) + "</div>";
+  };
+  // Step 2: how the room split, every table's reason, and two tables that chose differently.
+  V.caseSplit = function (pub, n, rows) {
+    var g = pub.game, c = caseOf(n), two = E.pair(c, rows);
+    if (!rows.length) return centered('<div class="s-panel"><div class="s-h2">No table answered this case.</div></div>');
+    var nos = two.map(function (r) { return r.team_no; }).sort(function (x, y) { return x - y; });
+    var talk = two.length ? '<div class="label">Tables ' + nos[0] + " and " + nos[1] + ' chose differently</div><div class="q">Why?</div>'
+                          : '<div class="label">Every table chose the same</div><div class="q">What would have to change for you to choose differently?</div>';
+    return '<div class="roundtop" style="grid-template-columns:1fr auto;margin-bottom:0.9rem"><div>' + caseLabel(g, n, "how this room split") +
+      '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">' + esc(c.ask) + '</div></div><div class="nowin">No points.<br>No winner.</div></div>' +
+      '<div class="s-cols" style="grid-template-columns:1fr 1.2fr;align-items:stretch;gap:1.6rem"><div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
+      '<div class="s-panel">' + splitBars(c, rows, true) + "</div>" +
+      '<div class="s-panel next talk">' + talk + (c.talk ? '<div class="s-sub">' + esc(c.talk) + "</div>" : "") + "</div></div>" +
+      '<div class="s-panel" style="min-height:0;overflow:hidden"><div class="label" style="font-size:0.95rem;margin-bottom:0.5rem">In each table\'s words</div>' + reasonList(c, rows) + "</div></div>";
+  };
+  // Step 3: what the company really did, with its source. Beside it: what this room chose (when there is a room).
+  V.caseTruth = function (pub, n, rows) {
+    var g = pub ? pub.game : null, c = caseOf(n), R = c.reveal || {};
+    var side = rows && rows.length
+      ? '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">What this room chose</div>' + splitBars(c, rows, true)
+      : '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">The choices on the table</div><ul class="optlist">' + c.options.map(function (o) { return "<li><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></li>"; }).join("") + "</ul>";
+    return '<div class="s-cols" style="grid-template-columns:1.45fr 1fr;align-items:stretch;gap:1.8rem"><div style="display:flex;flex-direction:column;gap:0.9rem;min-height:0">' +
+      "<div>" + caseLabel(g, n, "what really happened") + '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
+      '<div class="truth"><div class="s-panel"><div class="label">What they did</div><p>' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p>' + esc(R.then || "") + "</p></div></div>" +
+      '<div class="s-panel next talk"><div class="label">The lesson</div><div class="q">' + esc(R.lesson || "") + "</div></div>" +
+      '<div class="d-src" style="font-size:0.85rem">Source: ' + esc(R.src || "") + "</div></div>" +
+      '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0"><div class="s-panel">' + '<div class="label" style="font-size:0.95rem">The decision</div><div class="s-h2" style="font-size:1.5rem;margin-top:0.3rem">' + esc(c.ask) + "</div>" +
+      '<div class="s-sub" style="font-size:1rem;margin-top:0.4rem">' + esc(c.title) + '</div></div><div class="s-panel" style="flex:1;min-height:0;overflow:hidden">' + side + "</div></div></div>";
+  };
+  // Before a case opens (the cases are spread over the talk).
+  V.caseReady = function (pub, n, note) {
+    var g = pub.game;
+    return centered('<div style="text-align:center"><div class="label" style="font-size:1.1rem">Case ' + n + " of " + (g.rounds || (V.cards.cases || []).length) + ' · a real company, name hidden</div>' +
+      '<div class="giant" style="font-size:9rem;margin:1rem 0">Phones out.</div><div class="s-sub">' + esc(note || "Same tables. The case appears on your phone in a moment.") + "</div></div>");
+  };
+  // No game at all (someone reading the slides later): the case, and what really happened one click later.
+  V.caseCold = function (n) {
+    var c = caseOf(n), R = c.reveal || {};
+    return '<div class="s-cols" style="grid-template-columns:1fr 1fr;align-items:stretch;gap:1.8rem"><div style="display:flex;flex-direction:column;gap:0.9rem;min-height:0">' +
+      "<div>" + caseLabel(null, n, "decided in class, on phones") + '<div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">' + esc(c.title) + "</div></div>" +
+      '<div class="s-panel casebox cold"><div class="story">' + esc(c.story) + '</div><div class="ask">' + esc(c.ask) + "</div></div>" +
+      '<ul class="optlist' + (c.options.length > 3 ? " two" : "") + '">' + c.options.map(function (o) { return "<li><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></li>"; }).join("") + "</ul>" +
+      '<div class="s-sub" style="font-size:1rem">Each table picks one and writes why. Tables that chose differently explain. Then the right side is shown.</div></div>' +
+      '<div class="step" style="display:flex;flex-direction:column;gap:0.9rem;min-height:0"><div><div class="label" style="font-size:1rem">What really happened</div><div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
+      '<div class="s-panel"><div class="label">What they did</div><p class="tp">' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p class="tp">' + esc(R.then || "") + "</p></div>" +
+      '<div class="s-panel next talk"><div class="label">The lesson</div><div class="q" style="font-size:1.6rem">' + esc(R.lesson || "") + '</div></div><div class="d-src" style="font-size:0.8rem">Source: ' + esc(R.src || "") + "</div></div></div>";
   };
 
+  V.stale = function () {
+    return centered('<div class="s-panel" style="max-width:46rem"><div class="s-h2">This game needs a restart</div>' +
+      '<p class="s-sub" style="margin-top:0.6rem">It was started from an out-of-date page. Reload the host panel, press Reset game, and start again.</p></div>');
+  };
+  // The live view. n: which case this slide is for (the stand-alone projector follows the game: leave it out).
+  // rowsOf(k): the answers of an earlier case, when the page has them (the slides do, from the host or a saved game).
+  V.game = function (pub, code, n, rowsOf) {
+    if (E.stale(pub.game)) return V.stale();
+    var g = pub.game, p = g.phase, step = E.caseStep(g);
+    if (!n) n = Math.max(1, g.round);
+    if (p === "lobby") return n === 1 ? V.lobby(pub, code) : V.caseReady(pub, n, "This case comes after case " + (n - 1) + ".");
+    if (n > g.rounds) return V.caseReady(pub, n, "This game has " + plural(g.rounds, "case") + ".");
+    if (p === "briefing") return n === 1 ? V.briefing(pub) : V.caseReady(pub, n, "This case comes after case " + (n - 1) + ".");
+    if (n > g.round) return V.caseReady(pub, n, n > g.round + 1 ? "This case comes after case " + (n - 1) + "." : "");
+    if (n < g.round) return V.caseTruth(pub, n, rowsOf ? rowsOf(n) : null);
+    if (step === "write") return p === "open" ? V.caseWrite(pub, n) : centered('<div class="s-h2">Collecting the answers…</div>');
+    return step === "split" ? V.caseSplit(pub, n, pub.results || []) : V.caseTruth(pub, n, pub.results || []);
+  };
+
+  // ---------- "In this room" panels for the slides (st = B2B.stats.compute). Each returns "" when it has nothing yet. ----------
+  function quotes(rows, max) {
+    return rows.slice(0, max).map(function (r) {
+      return '<div class="quote small" style="margin-top:0.6rem">“' + esc(r.text) + '”</div><p class="muted">Table ' + r.team_no + " · case " + r.round + " · chose “" + esc(r.option) + "”</p>";
+    }).join("");
+  }
   V.panels = {
-    tags: function (st) { return panel("Which kind of pitch won votes", tagBars(st.tags, "share", true), "Share of all votes in this room, by the label the table chose"); },
-    used: function (st) { return panel("What the tables chose to say", tagBars(st.tags, "used", true), "Share of all pitches, by label"); },
-    perpitch: function (st) { return panel("Votes per pitch", tagBars(st.tags, "perPitch", true), "Average votes one pitch of each kind drew"); },
-    winners: function (st) { return panel("The pitch that won each buyer", winnersList(st, true), "As voted by this room"); },
-    leaders: function (st) { return panel("The tables", leaderboard(st.standings, true), "Buyers who said yes, then votes, over " + st.counts.rounds + " rounds"); },
-    price: function (st) {
-      var p = st.price.price, r = st.price.rest;
-      if (!p.pitches) return panel("Did anyone lead with price?", stat("0 of " + st.counts.pitches, "pitches in this room led with price."), "Pitches labeled \"Price\"");
-      return panel("Did price win the buyer?", stat(d1(p.perPitch) + " vs " + d1(r.perPitch), "votes per pitch: the " + plural(p.pitches, "pitch") + " that led with price, against the " + r.pitches + " that led with something else."),
-        "Pitches labeled \"Price\", as voted by this room");
-    },
-    // Who got each buyer's yes, and whether any table convinced all of them.
-    contract: function (st) {
-      var signed = [], won = {}, most = 0, n = st.rounds.length;
-      st.rounds.forEach(function (b) { b.winners.forEach(function (w) { signed.push({ round: b.round, team_no: w.team_no, team_name: w.team_name }); won[w.team_no] = (won[w.team_no] || 0) + 1; most = Math.max(most, won[w.team_no]); }); });
-      signed.sort(function (a, b) { return a.round - b.round || a.team_no - b.team_no; });
-      return panel("Who got each buyer's yes", contract(signed, n, true) + (most ? '<p class="muted" style="margin-top:0.5rem">' + (most >= n ? "One table convinced all " + n + " buyers." : "No table convinced all " + n + " buyers.") + "</p>" : ""), "As voted by this room");
-    },
-    // One line for the closing slide: the sentence this room believed most.
-    bestline: function (st) {
-      var b = st.best;
-      return b ? '<div class="echoline"><b>The sentence this room believed most:</b> “' + esc(b.text) + '” <small>Table ' + b.team_no + " · " + esc(tag(b.tag).title) + " · " + plural(b.votes, "vote") + "</small></div>" : "";
-    },
-    best: function (st) {
-      var b = st.best;
-      return panel("The room's favorite pitch", b ? '<div class="quote small">“' + esc(b.text) + '”</div><p class="muted">Table ' + b.team_no + " · " + esc(tag(b.tag).title) + " · " + plural(b.votes, "vote") + "</p>" : '<p class="muted">No pitches.</p>', "Most votes in any round");
+    // One line per case for the closing slide.
+    recap: function (st) {
+      if (!st.cases.length) return "";
+      return '<div class="echoline">' + st.cases.map(function (k) {
+        var who = (k.c.reveal || {}).name || "case " + k.round;
+        return "<span><b>" + esc(who) + ":</b> " + (k.top ? k.top.n + " of " + k.rows.length + " tables chose “" + esc(k.top.title) + "”" : "no answers") + "</span>";
+      }).join(" ") + "</div>";
     }
   };
-  // One panel per label: how the room judged the pitches that carried it.
-  ["trust", "proof", "step", "partner"].forEach(function (k) {
-    V.panels["tag_" + k] = function (st) {
-      var t = st.tags.filter(function (x) { return x.key === k; })[0], title = "Pitches labeled “" + tag(k).title + "”";
-      if (!t || !t.pitches) return panel(title, stat("0 of " + st.counts.pitches, "pitches in this room carried this label."), "As labeled by the tables");
-      return panel(title, stat(d1(t.perPitch) + " vs " + d1(st.avgPerPitch), "votes per pitch: the " + plural(t.pitches, "pitch") + " with this label, against the average pitch in this room.") +
-        (t.top ? '<div class="quote small" style="margin-top:0.7rem">“' + esc(t.top.text) + '”</div><p class="muted">The one the room liked best: table ' + t.top.team_no + ", " + plural(t.top.votes, "vote") + ".</p>" : ""),
-        "As labeled by the tables and voted by this room");
+  [1, 2, 3].forEach(function (n) {
+    // How this room split on case n.
+    V.panels["case" + n] = function (st) {
+      var k = st.cases[n - 1];
+      return !k || !k.rows.length ? "" : panel("Case " + n + " · " + k.c.ask, splitBars(k.c, k.rows, true), "What the " + plural(k.rows.length, "table") + " in this room chose");
+    };
+    // What this room wrote on case n.
+    V.panels["reasons" + n] = function (st) {
+      var k = st.cases[n - 1];
+      return !k || !k.rows.length ? "" : panel("Case " + n + " · in your own words", reasonList(k.c, k.rows), "Every table's reason for its move");
     };
   });
-  // One panel per buyer: which labels drew that buyer's votes.
-  [0, 1, 2].forEach(function (i) {
-    V.panels["buyer" + (i + 1)] = function (st) {
-      var b = st.rounds[i];
-      if (!b) return panel("Buyer " + (i + 1), '<p class="muted">Not played.</p>');
-      var by = {}, top = 0;
-      b.rows.forEach(function (x) { by[x.tag] = (by[x.tag] || 0) + x.votes; });
-      Object.keys(by).forEach(function (k) { top = Math.max(top, by[k]); });
-      var w = b.winners[0];
-      return panel(b.buyer.who, '<div class="quote small">“' + esc(b.buyer.worry) + "”</div>" +
-        bars(Object.keys(by).sort(function (a, c) { return by[c] - by[a]; }).map(function (k) { return { label: tag(k).title, width: top ? (by[k] / top) * 100 : 0, value: String(by[k]), note: by[k] === 1 ? "vote" : "votes", base: k === "price" }; }), true) +
-        (w ? '<p class="muted" style="margin-top:0.5rem">Winner: table ' + w.team_no + ", “" + esc(w.text) + "”</p>" : ""), "What won this buyer's vote in this room");
+  // One panel per way in (and price): the answers in this room that reached for it.
+  E.WAYS.forEach(function (key) {
+    V.panels["way_" + key] = function (st) {
+      var w = st.ways[key], title = "When this room reached for it";
+      if (!st.cases.length) return "";
+      if (!w.rows.length) return panel(title, stat("0 of " + st.counts.answers, "answers in this room chose a move of this kind."), "From the cases so far");
+      return panel(title, '<p class="muted" style="margin-top:0.3rem">' + w.rows.length + " of " + st.counts.answers + " answers so far chose a move of this kind.</p>" + quotes(w.rows, 2), "From the cases so far, in the tables' own words");
     };
   });
-  var Pn = V.panels;
-  function head(title, n) { return '<div class="pagehead"><div class="s-h2">' + esc(title) + '</div><div class="s-sub num">' + n + " of 2</div></div>"; }
-  V.full1 = function (st) { return head("Which kind of pitch won this room", 1) + '<div class="dash c4 even">' + Pn.tags(st) + Pn.used(st) + Pn.perpitch(st) + Pn.leaders(st) + "</div>"; };
-  V.full2 = function (st) { return head("Buyer by buyer", 2) + '<div class="dash c3">' + Pn.buyer1(st) + Pn.buyer2(st) + Pn.buyer3(st) + "</div>"; };
 
   V.redraw = function (el, html) { el.innerHTML = html; };
 

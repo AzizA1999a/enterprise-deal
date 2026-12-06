@@ -26,7 +26,6 @@
       if (!game) return null;
       if (game.phase === "briefing") return Math.max(0, game.briefing_ends_at - ui.now());
       if (game.phase === "open" || game.phase === "defend" || game.phase === "vote") return Math.max(0, game.ends_at - ui.now());
-      if (game.phase === "reveal" && game.ends_at) return Math.max(0, game.ends_at - ui.now());   // until the next round starts by itself
       return null;
     },
 

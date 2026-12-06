@@ -31,15 +31,15 @@ window.B2B_FACTS = {
       way: "Got in, then: land and expand", src: "Snowflake Inc., Form S-1, 2020." }
   ],
 
-  // The marketing terms on the bridge slide after the game.
-  termsSrc: "Buying center: Webster and Wind, 1972. Perceived risk: Bauer, 1960. Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 16th ed., 2022. Social proof: Cialdini, Influence, 2021.",
+  // The marketing terms on the bridge slide after the first case.
+  termsSrc: "Liability of newness: Stinchcombe, 1965. Perceived risk: Bauer, 1960. Buying center: Webster and Wind, 1972. Targeting and positioning: Kotler, Keller and Chernev, Marketing Management, 16th ed., 2022. Social proof: Cialdini, Influence, 2021.",
 
   // ================= 2. How and why does it work? =================
   chain: [
-    { t: "A new, unknown supplier", s: "The liability of newness", src: "Stinchcombe, 1965", game: "Your buyer 1" },
-    { t: "The buyer feels personal risk", s: "Personal value counts twice as much as business value", src: "CEB, 2013", game: "Your buyer 2" },
-    { t: "A committee has to agree", s: "5 to 16 people, any of whom can say no", src: "Gartner, 2025", game: "All 3 buyers" },
-    { t: "Doing nothing feels safest", s: "Status quo bias", src: "Samuelson and Zeckhauser, 1988", game: "Your buyer 3" },
+    { t: "A new, unknown supplier", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
+    { t: "The buyer feels personal risk", s: "Personal value counts twice as much as business value", src: "CEB, 2013" },
+    { t: "A committee has to agree", s: "5 to 16 people, any of whom can say no", src: "Gartner, 2025" },
+    { t: "Doing nothing feels safest", s: "Status quo bias", src: "Samuelson and Zeckhauser, 1988" },
     { t: "The deal stalls", s: "40-60% of deals are lost to no decision", src: "Dixon and McKenna, 2022" }
   ],
   risk: [
@@ -69,7 +69,7 @@ window.B2B_FACTS = {
       src: "Dave et al., Bain and Company, June 2026. Survey of 750 buyers. Measures familiarity, not introductions." },
     { t: "Why it works: outsiders who cannot judge a young firm judge the company it keeps. Start-ups with prominent partners went public faster and at higher valuations.",
       src: "Stuart, Hoang and Hybels, Administrative Science Quarterly, 1999. Biotechnology firms. Measures investors, not customers." },
-    { t: "We found no rigorous public study that compares warm introductions with cold outreach in B2B. The popular \"84% start with a referral\" traces back to a vendor's marketing page. One room's votes cannot settle it either.",
+    { t: "We found no rigorous public study that compares warm introductions with cold outreach in B2B. The popular \"84% start with a referral\" traces back to a vendor's marketing page. One room's answers cannot settle it either.",
       src: "Our own source check." }
   ],
   proof: [
