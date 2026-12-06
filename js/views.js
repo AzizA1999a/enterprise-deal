@@ -148,7 +148,7 @@
       "<div>" + caseLabel(null, n, "decided in class, on phones") + '<div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">' + esc(c.title) + "</div></div>" +
       '<div class="s-panel casebox cold"><div class="story">' + esc(c.story) + '</div><div class="ask">' + esc(c.ask) + "</div></div>" +
       '<ul class="optlist' + (c.options.length > 3 ? " two" : "") + '">' + c.options.map(function (o) { return "<li><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></li>"; }).join("") + "</ul>" +
-      '<div class="s-sub" style="font-size:1rem">Each table picks one and writes why. Tables that chose differently explain. Then the right side is shown.</div></div>' +
+      '<div class="s-sub" style="font-size:0.95rem;margin:0">Each table picks one and says why. Then: what really happened.</div></div>' +
       '<div class="step" style="display:flex;flex-direction:column;gap:0.9rem;min-height:0"><div><div class="label" style="font-size:1rem">What really happened</div><div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
       '<div class="s-panel"><div class="label">What they did</div><p class="tp">' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p class="tp">' + esc(R.then || "") + "</p></div>" +
       '<div class="s-panel next talk"><div class="label">The lesson</div><div class="q" style="font-size:1.6rem">' + esc(R.lesson || "") + '</div></div><div class="d-src" style="font-size:0.8rem">Source: ' + esc(R.src || "") + "</div></div></div>";
