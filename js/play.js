@@ -79,7 +79,7 @@
   }
   function splitStep(st) {
     return caseCard(st, true) + mine(st) +
-      '<div class="card note" style="text-align:center"><div class="bigname">Eyes on the big screen.</div><p>See how the room split. Be ready to say why your table chose its move.</p><p class="muted">No points and no winner.</p></div>';
+      '<div class="card note" style="text-align:center"><div class="bigname">Eyes on the big screen.</div><p>See how the room split. Be ready to say why your table chose its move.</p></div>';
   }
   function truthStep(st) {
     var g = st.game, c = caseOf(g.round), R = c.reveal || {}, last = g.round >= g.rounds;

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>The Enterprise Deal &middot; Speaking script</title>
-  <link rel="stylesheet" href="css/theme.css?v=2026-12-05d">
-  <link rel="stylesheet" href="css/app.css?v=2026-12-05d">
+  <link rel="stylesheet" href="css/theme.css?v=2026-12-05e">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-05e">
   <style>
     .script { max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; font-size: 17px; line-height: 1.5; }
     .script h1 { font-size: 2.6em; line-height: 1; font-weight: 800; margin-bottom: 8px; }
@@ -32,6 +32,11 @@
     .script ul { margin: 6px 0 0; padding-left: 20px; }
     .script li { margin-bottom: 4px; }
     .lead-in { font-size: 1.1em; }
+    @media (max-width: 640px) {
+      .read { white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      table.plan { font-size: 0.78em; }
+      table.plan th, table.plan td { padding: 5px 4px; }
+    }
     @media print {
       body { background: #fff !important; background-image: none !important; }
       .script { font-size: 12.5pt; padding: 0; max-width: none; }
@@ -49,6 +54,7 @@
   <div class="sl">
     <div class="say">
       <p><b>How to read it.</b> Normal text is what you say, in your own words. <span class="read">[read: ...]</span> means read it from the slide: it comes from this room, so nobody knows it in advance.</p>
+      <p><b>Every slide hands over to the next.</b> The orange line above a headline picks up where the slide before stopped. "Next", bottom right, names what the following slide answers. Say both in your own words: they are your transitions. The bar at the top shows which of the six questions the talk is in.</p>
       <p><b>Ask one table why.</b> After every decision, and on most "In this room" boxes, there is one "why" question for a table that chose a certain move. Take one answer, about twenty seconds. The count says what the room did; the answer says why, and that is what the room remembers.</p>
     </div>
     <div class="do"><b>Do</b>What to press or point at.</div>
@@ -59,16 +65,16 @@
   <h2><small>Before you start</small>Plan, roles and checks</h2>
   <table class="plan">
     <tr><th>Section of the brief</th><th>Slides</th><th>Lead</th><th>Time</th><th>Done by</th></tr>
-    <tr><td>Hook and roadmap (case 1)</td><td>1 to 5</td><td data-lead="1"></td><td>9:30</td><td>0:09:30</td></tr>
-    <tr><td>1 &middot; What is it, and why now?</td><td>6 to 7</td><td data-lead="1"></td><td>3:00</td><td>0:12:30</td></tr>
-    <tr><td>2 &middot; How and why does it work? (the buyer, then case 2)</td><td>8 to 12</td><td data-lead="2"></td><td>10:00</td><td>0:22:30</td></tr>
-    <tr><td>2 &middot; How and why does it work? (four ways in, and price)</td><td>13 to 19</td><td data-lead="3"></td><td>7:30</td><td>0:30:00</td></tr>
-    <tr><td>3 &middot; Who is it best for?</td><td>20 to 21</td><td data-lead="3"></td><td>3:30</td><td>0:33:30</td></tr>
-    <tr><td>4 &middot; Where does it fall short? (case 3)</td><td>22 to 24</td><td data-lead="4"></td><td>7:00</td><td>0:40:30</td></tr>
-    <tr><td>5 &middot; Your turn (group task)</td><td>25</td><td data-lead="4"></td><td>7:30</td><td>0:48:00</td></tr>
-    <tr><td>6 &middot; Where is it heading? (forecasts, then the playbook)</td><td>26 to 27</td><td data-lead="4"></td><td>3:00</td><td>0:51:00</td></tr>
-    <tr><td>To close: what surprised us, and the answer</td><td>28 to 29</td><td data-lead="1"></td><td>2:00</td><td>0:53:00</td></tr>
-    <tr><td>References and questions</td><td>30 to 34</td><td>Everyone</td><td>1:00</td><td>0:54:00</td></tr>
+    <tr><td>Why this topic, hook and roadmap (case 1)</td><td>1 to 6</td><td data-lead="1"></td><td>9:30</td><td>0:09:30</td></tr>
+    <tr><td>1 &middot; What is it, and why now?</td><td>7 to 8</td><td data-lead="1"></td><td>3:00</td><td>0:12:30</td></tr>
+    <tr><td>2 &middot; How and why does it work? (the buyer, then case 2)</td><td>9 to 13</td><td data-lead="2"></td><td>10:00</td><td>0:22:30</td></tr>
+    <tr><td>2 &middot; How and why does it work? (four ways in, and price)</td><td>14 to 20</td><td data-lead="3"></td><td>7:30</td><td>0:30:00</td></tr>
+    <tr><td>3 &middot; Who is it best for?</td><td>21 to 22</td><td data-lead="3"></td><td>3:30</td><td>0:33:30</td></tr>
+    <tr><td>4 &middot; Where does it fall short? (case 3)</td><td>23 to 25</td><td data-lead="4"></td><td>7:00</td><td>0:40:30</td></tr>
+    <tr><td>5 &middot; Your turn (group task)</td><td>26</td><td data-lead="4"></td><td>7:30</td><td>0:48:00</td></tr>
+    <tr><td>6 &middot; Where is it heading? (forecasts, then the playbook)</td><td>27 to 28</td><td data-lead="4"></td><td>3:00</td><td>0:51:00</td></tr>
+    <tr><td>To close: what surprised us, and the answer</td><td>29 to 30</td><td data-lead="1"></td><td>2:00</td><td>0:53:00</td></tr>
+    <tr><td>References and questions</td><td>31 to 35</td><td>Everyone</td><td>1:00</td><td>0:54:00</td></tr>
     <tr><td><b>Margin, left empty on purpose</b></td><td></td><td></td><td><b>6:00</b></td><td><b>1:00:00</b></td></tr>
   </table>
 
@@ -81,13 +87,13 @@
     </div>
     <div class="ifx"><b>If you are more than three minutes behind at a handover</b>Take these cuts in order until you are back on the plan. Do not cut for less than that: the margin covers it.
       <ul>
-        <li>Slide 19 (three that got in): skip it. The room has met two of the three in the cases. Saves 0:45.</li>
-        <li>Slide 18 (the clip): skip it and describe it in one sentence. Saves 1:15.</li>
-        <li>Slide 17 (partners): skip it. Saves 0:30.</li>
-        <li>Slide 21 (four companies, four tests): name two of the four. Saves 0:45.</li>
-        <li>Slide 28 (what surprised us): say only the first one. Saves 0:30.</li>
-        <li>Slide 11 (question for the room): take one answer. Saves 0:30.</li>
-        <li>Slide 25 (group task): three minutes instead of four, and only three tables report. Saves 2:00.</li>
+        <li>Slide 20 (three that got in): skip it. The room has met two of the three in the cases. Saves 0:45.</li>
+        <li>Slide 19 (the clip): skip it and describe it in one sentence. Saves 1:15.</li>
+        <li>Slide 18 (partners): skip it. Saves 0:30.</li>
+        <li>Slide 22 (four companies, four tests): name two of the four. Saves 0:45.</li>
+        <li>Slide 29 (what surprised us): say only the first one. Saves 0:30.</li>
+        <li>Slide 12 (question for the room): take one answer. Saves 0:30.</li>
+        <li>Slide 26 (group task): three minutes instead of four, and only three tables report. Saves 2:00.</li>
       </ul>
       Never drop a case, never drop the two tables explaining why they chose differently, never drop a question that opens a slide, and never skip a whole section: the brief asks for all six. With every cut taken the plan is still 47:45, above the 45-minute minimum.
     </div>
@@ -98,10 +104,10 @@
       <ul>
         <li>Open the host panel, press Create game, then Open the presentation. Put it on the projector and press F.</li>
         <li>Put a phone with a stopwatch where all four of you can see it. Start it on the first word of slide 1.</li>
-        <li>Go to slide 3 and scan the code with your own phone, to prove the Wi-Fi works. Then press Reset game in the host panel.</li>
-        <li>On slide 18 press "Play the clip" for a few seconds, to prove the room's speakers work.</li>
-        <li>Decide how you will number the tables (or rows), and set that number on slide 3 before the class arrives. Eight tables at most. A table can be any size; three to eight people works best.</li>
-        <li>One person presses the buttons for each case: the speaker who leads that slide. The buttons are bottom left of the slide; the one the game is waiting for is dark blue. Each case lives on its own slide (3, 12 and 22): a case slide never moves on to the next case by itself. After a case, carry on with the talk; "Jump to case 2" is there for rehearsing the cases back to back.</li>
+        <li>Go to slide 4 and scan the code with your own phone, to prove the Wi-Fi works. Then press Reset game in the host panel.</li>
+        <li>On slide 19 press "Play the clip" for a few seconds, to prove the room's speakers work.</li>
+        <li>Decide how you will number the tables (or rows), and set that number on slide 4 before the class arrives. Eight tables at most. A table can be any size; three to eight people works best.</li>
+        <li>One person presses the buttons for each case: the speaker who leads that slide. The buttons are bottom left of the slide; the one the game is waiting for is dark blue. Each case lives on its own slide (4, 13 and 23): a case slide never moves on to the next case by itself. After a case, carry on with the talk; "Jump to case 2" is there for rehearsing the cases back to back.</li>
         <li>While the tables decide, the other three walk the room and help with phones. At a silent table, ask: "What would you do on Monday morning?"</li>
       </ul>
     </div>
@@ -116,61 +122,72 @@
     </div>
     <table class="plan">
       <tr><th>In the cases</th><th>Point back to it on</th><th>What to say</th></tr>
-      <tr><td>Case 1: you were new, with no track record</td><td>4, 6, 8 (link 1)</td><td>"That was you, ten minutes ago." "What Celonis did has a name."</td></tr>
-      <tr><td>The reasons the tables wrote in case 1</td><td>9</td><td>"Read your own reasons. Product, or the buyer's risk?"</td></tr>
-      <tr><td>Case 1: one department said yes</td><td>10</td><td>"Audit tried it. Audit could not have signed for all of Siemens."</td></tr>
-      <tr><td>The moves the tables chose in cases 1 and 2</td><td>13 to 18</td><td>"These tables reached for this one. Here is why, in their words."</td></tr>
-      <tr><td>Case 2: the trial came before the announcement</td><td>16, 19</td><td>"You met this company twenty minutes ago."</td></tr>
-      <tr><td>Case 3: exclusive, with no promise to buy</td><td>23, 24, 27 (step five)</td><td>"You have just met this one." "Remember GT Advanced."</td></tr>
-      <tr><td>All three</td><td>29</td><td>Read the three lines under "In this room". "You decided these before we explained any of it."</td></tr>
+      <tr><td>Case 1: you were new, with no track record</td><td>5, 7, 9 (link 1)</td><td>"That was you, ten minutes ago." "What Celonis did has a name."</td></tr>
+      <tr><td>The reasons the tables wrote in case 1</td><td>10</td><td>"Read your own reasons. Product, or the buyer's risk?"</td></tr>
+      <tr><td>Case 1: one department said yes</td><td>11</td><td>"Audit tried it. Audit could not have signed for all of Siemens."</td></tr>
+      <tr><td>The moves the tables chose in cases 1 and 2</td><td>14 to 19</td><td>"These tables reached for this one. Here is why, in their words."</td></tr>
+      <tr><td>Case 2: the trial came before the announcement</td><td>17, 20</td><td>"You met this company twenty minutes ago."</td></tr>
+      <tr><td>Case 3: exclusive, with no promise to buy</td><td>24, 25, 28 (step five)</td><td>"You have just met this one." "Remember GT Advanced."</td></tr>
+      <tr><td>All three</td><td>30</td><td>Read the three lines under "In this room". "You decided these before we explained any of it."</td></tr>
     </table>
   </div>
 
   <div class="sl">
     <div class="say">
-      <p><b>A discussion in every section.</b> Every part of the talk has at least one moment where the room talks and we listen. On slides 7, 21, 26 and 28 the question comes first: the slide opens with only the question on it, and the facts appear on the next click. Do not click until the room has answered.</p>
+      <p><b>A discussion in every section.</b> Every part of the talk has at least one moment where the room talks and we listen. On slides 8, 22, 27 and 29 the question comes first: the slide opens with only the question on it, and the facts appear on the next click. Do not click until the room has answered.</p>
       <p><b>How to run one, in under a minute.</b> Ask for hands. Say the count out loud ("about half of you"). Then pick one table from each side by its number and ask why. Two answers are enough. Then click, and let the slide answer them: "Table 4 said ... here is what the research found."</p>
     </div>
     <table class="plan">
       <tr><th>Part</th><th>Slide</th><th>The room is asked</th></tr>
-      <tr><td>Hook</td><td>3</td><td>Case 1: what is your first move? Two tables that chose differently: why?</td></tr>
-      <tr><td>1 &middot; Why now</td><td>7</td><td>Who has bought something for work without talking to a salesperson? Why?</td></tr>
-      <tr><td>2 &middot; The buyer</td><td>9, 11, 12</td><td>Product or risk? What should your employer have replaced? Case 2: what do you ask for?</td></tr>
-      <tr><td>2 &middot; Four ways in</td><td>14 to 16, 18</td><td>A table that chose this move: would you still? After the clip: what did he sell?</td></tr>
-      <tr><td>3 &middot; Best for</td><td>21</td><td>Too cheap for a sales team: do you still go after giants?</td></tr>
-      <tr><td>4 &middot; Falls short</td><td>22</td><td>Case 3: do you sign? Who carries the risk in the deal you chose?</td></tr>
-      <tr><td>5 &middot; Your turn</td><td>25</td><td>Every table: two moves, in order, and what you gave up.</td></tr>
-      <tr><td>6 &middot; Heading</td><td>26, 27</td><td>A person or software first? Would you still skip that step?</td></tr>
-      <tr><td>Close</td><td>28</td><td>What surprised you most?</td></tr>
+      <tr><td>Hook</td><td>4</td><td>Case 1: what is your first move? Two tables that chose differently: why?</td></tr>
+      <tr><td>1 &middot; Why now</td><td>8</td><td>Who has bought something for work without talking to a salesperson? Why?</td></tr>
+      <tr><td>2 &middot; The buyer</td><td>10, 12, 13</td><td>Product or risk? What should your employer have replaced? Case 2: what do you ask for?</td></tr>
+      <tr><td>2 &middot; Four ways in</td><td>15 to 17, 19</td><td>A table that chose this move: would you still? After the clip: what did he sell?</td></tr>
+      <tr><td>3 &middot; Best for</td><td>22</td><td>Too cheap for a sales team: do you still go after giants?</td></tr>
+      <tr><td>4 &middot; Falls short</td><td>23</td><td>Case 3: do you sign? Who carries the risk in the deal you chose?</td></tr>
+      <tr><td>5 &middot; Your turn</td><td>26</td><td>Every table: two moves, in order, and what you gave up.</td></tr>
+      <tr><td>6 &middot; Heading</td><td>27, 28</td><td>A person or software first? Would you still skip that step?</td></tr>
+      <tr><td>Close</td><td>29</td><td>What surprised you most?</td></tr>
     </table>
     <div class="ifx"><b>If nobody answers</b>Do not answer for them. Name a table: "Table 2, you asked for a trial. Why not the whole contract?" A table that decided together will say something.</div>
   </div>
 
-  <h2><small>Slides 1 to 5 &middot; <span data-lead="1"></span></small>The hook: case 1</h2>
+  <h2><small>Slides 1 to 6 &middot; <span data-lead="1"></span></small>The hook: case 1</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">1</span><span class="ti">Title</span><span class="who" data-lead="1"></span><span class="tm">0:45</span></div>
+    <div class="hd"><span class="no">1</span><span class="ti">Title</span><span class="who" data-lead="1"></span><span class="tm">0:30</span></div>
     <div class="say">
       <p>You are MBA students. Some of you will start your own company. More of you will join one. Either way, one day your product has to win a customer far bigger than you are.</p>
-      <p>That is a marketing problem before it is a sales problem: which customer you target, what you promise them, and how you earn their trust before you have a track record.</p>
-      <p>So our question today: how does a start-up sell to a giant? We could tell you what the research says. First, you are going to decide it yourselves.</p>
+      <p>That is a marketing problem before it is a sales problem. So our question for the hour: how does a start-up sell to a giant?</p>
     </div>
-    <div class="aim"><b>The point</b>This is the room's own future, and it is marketing: targeting, positioning and trust, aimed at a business buyer.</div>
+    <div class="aim"><b>The point</b>This is the room's own future, and one question runs through the whole hour.</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">2</span><span class="ti">You are going to decide it</span><span class="who" data-lead="1"></span><span class="tm">0:45</span></div>
+    <div class="hd"><span class="no">2</span><span class="ti">What we are presenting, and why</span><span class="who" data-lead="1"></span><span class="tm">0:45</span></div>
     <div class="say">
-      <p>Three times in this hour we stop and hand you a real decision. A real company, at a real turning point. We hide the name.</p>
-      <p>Your table is the founder. You pick one move and write one sentence: why. You have ninety seconds, and one phone types for the table.</p>
-      <p>There are no points and no winner. What we want is your reason. Tables that chose differently will tell each other why. Then we show you what the company really did, and what happened to it.</p>
+      <p>First, what we are presenting, and why. The topic is B2B marketing: how a start-up wins a large company as a customer, before anyone has heard of it.</p>
+      <p>It matters because the buyer is not one person. It is a group, and each of them has something to lose if you fail. So who you target, what you promise and how you earn trust all work differently.</p>
+      <p>You will leave with four things: why big buyers say no, four ways to get a yes, how to tell if your company should try, and what can go wrong after the yes.</p>
+      <p>And the hour runs like the line at the bottom. You decide a real case, we show the research behind it, three times. Then your table plans its own.</p>
+    </div>
+    <div class="do"><b>Do</b>Do not read the cards out. One sentence for each, then move on.</div>
+    <div class="aim"><b>The point</b>The room knows the topic, why it is worth an hour, and what it will be able to do at the end. The last slide of the talk answers the same three things: target, promise, trust.</div>
+  </div>
+
+  <div class="sl">
+    <div class="hd"><span class="no">3</span><span class="ti">You are going to decide it</span><span class="who" data-lead="1"></span><span class="tm">0:30</span></div>
+    <div class="say">
+      <p>So we will not explain it first. You decide it first. Three times in this hour we hand you a real company at a real turning point, with the name hidden.</p>
+      <p>Your table is the founder. Pick one move and write one sentence: why. Ninety seconds, one phone for the table.</p>
+      <p>Then tell us why you chose it. Tables that chose differently explain, and only then do you see what the company really did.</p>
       <p>The first case is now. Scan the code and tap your table number.</p>
     </div>
-    <div class="do"><b>Do</b>Point at the four steps in order. Say "no points and no winner" clearly: it changes how the tables talk.</div>
+    <div class="do"><b>Do</b>Point at the four steps in order. Stress "tell us why": the reason matters more than the choice.</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">3</span><span class="ti">Case 1, live: Munich, 2011</span><span class="who" data-lead="1"></span><span class="tm">6:00</span></div>
+    <div class="hd"><span class="no">4</span><span class="ti">Case 1, live: Munich, 2011</span><span class="who" data-lead="1"></span><span class="tm">6:00</span></div>
     <div class="say">
       <p><b>Joining (1:30).</b> <i>(Point at each table and number it:)</i> This table is 1, that one is 2... Scan the code, type your first name, and tap your table's number. Check the screen: every table should show its people.</p>
       <p><b>Decide (1:30).</b> <i>(Read the case out loud, once.)</i> Your software company launched this year. It has no track record. You want one of the largest companies in Germany as a customer. What is your first move? Talk first. Then one phone picks the move and types one sentence: why.</p>
@@ -186,7 +203,7 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">4</span><span class="ti">What you just did is the whole talk</span><span class="who" data-lead="1"></span><span class="tm">1:15 &middot; 5 clicks</span></div>
+    <div class="hd"><span class="no">5</span><span class="ti">What you just did is the whole talk</span><span class="who" data-lead="1"></span><span class="tm">1:15 &middot; 5 clicks</span></div>
     <div class="say">
       <p>Why did we start with a case? Because in ninety seconds you touched every idea in this talk. Marketing has a name for each.</p>
       <p>You were new, with no track record. That is the liability of newness.</p>
@@ -201,29 +218,30 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">5</span><span class="ti">Six questions about selling to a giant</span><span class="who" data-lead="1"></span><span class="tm">0:45</span></div>
+    <div class="hd"><span class="no">6</span><span class="ti">Six questions about selling to a giant</span><span class="who" data-lead="1"></span><span class="tm">0:30</span></div>
     <div class="say">
-      <p>So: six questions about what you just decided. What is it, and why now? How and why does it work? Who is it best for? Where does it fall short? Then your turn, in groups. And last: where is it heading, and what should you do first?</p>
-      <p>You decide twice more. In part 2, a second company. In part 4, a contract: would you sign it? And in part 5 your table gets a start-up of its own.</p>
+      <p>So: six questions about what you just decided. What is it, and why now? How and why does it work? Who is it best for? Where does it fall short? Then your turn. And last: where is it heading?</p>
+      <p>You decide twice more, in parts 2 and 4, and in part 5 your table gets a start-up of its own. The bar at the top of every slide shows which question we are on.</p>
     </div>
-    <div class="do"><b>Do</b>Point at the three orange tags as you say the last paragraph.</div>
+    <div class="do"><b>Do</b>Point at the three orange tags, then at the bar at the top of the slide.</div>
   </div>
 
-  <h2><small>Slides 6 to 7 &middot; <span data-lead="1"></span></small>1 &middot; What is it, and why now?</h2>
+  <h2><small>Slides 7 to 8 &middot; <span data-lead="1"></span></small>1 &middot; What is it, and why now?</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">6</span><span class="ti">What Celonis did has a name</span><span class="who" data-lead="1"></span><span class="tm">1:30</span></div>
+    <div class="hd"><span class="no">7</span><span class="ti">What Celonis did has a name</span><span class="who" data-lead="1"></span><span class="tm">1:30</span></div>
     <div class="say">
       <p>What Celonis did has a name. A young company with no track record wins a large organization as a customer.</p>
       <p>Researchers call it using start-ups as suppliers. Others call it venture clienting. The large firm gets new technology by buying it, not by investing in the start-up.</p>
       <p>How common is it? Researchers at Wharton read the reports of the world's 500 largest companies. About 40 percent of them buy from start-ups.</p>
       <p>And how big is the prize? Take one market. Menlo Ventures puts enterprise AI applications at 77 billion dollars this year. A year ago it was 19.</p>
+      <p>So large companies already buy from start-ups. What changed?</p>
     </div>
     <div class="aim"><b>The point</b>Large companies already buy from start-ups, and the money is growing fast. Say that the 77 billion is an investor's estimate if anyone asks.</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">7</span><span class="ti">Why now</span><span class="who" data-lead="1"></span><span class="tm">1:30 &middot; 2 clicks</span></div>
+    <div class="hd"><span class="no">8</span><span class="ti">Why now</span><span class="who" data-lead="1"></span><span class="tm">1:30 &middot; 2 clicks</span></div>
     <div class="say">
       <p>Why now? Before I show you: hands up if you have ever bought something for work, software, a tool, a subscription, without talking to a salesperson. <i>(Say the count out loud. Pick one person:)</i> Why did you skip the salesperson?</p>
       <p><i>(Click: the two charts.)</i> You are the second chart. 67 percent of B2B buyers now say they prefer to buy without a sales rep. Last year it was 61.</p>
@@ -235,10 +253,10 @@
     <div class="ifx"><b>If no hands go up</b>"Then think of the last app your team started using. Who chose it? Did anyone meet a salesperson?"</div>
   </div>
 
-  <h2><small>Slides 8 to 12 &middot; <span data-lead="2"></span></small>2 &middot; How and why does it work? (the buyer, then case 2)</h2>
+  <h2><small>Slides 9 to 13 &middot; <span data-lead="2"></span></small>2 &middot; How and why does it work? (the buyer, then case 2)</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">8</span><span class="ti">The whole argument on one slide</span><span class="who" data-lead="2"></span><span class="tm">1:30 &middot; 6 clicks</span></div>
+    <div class="hd"><span class="no">9</span><span class="ti">The whole argument on one slide</span><span class="who" data-lead="2"></span><span class="tm">1:30 &middot; 6 clicks</span></div>
     <div class="say">
       <p>This is the heart of it: a chain of five links.</p>
       <p>One: the supplier is new and unknown. That was you, in case 1. Sociology calls it the liability of newness.</p>
@@ -253,12 +271,13 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">9</span><span class="ti">The buyer is buying a risk</span><span class="who" data-lead="2"></span><span class="tm">1:30 &middot; 1 click</span></div>
+    <div class="hd"><span class="no">10</span><span class="ti">The buyer is buying a risk</span><span class="who" data-lead="2"></span><span class="tm">1:30 &middot; 1 click</span></div>
     <div class="say">
       <p>On the right is what you wrote in case 1: every table's reason for its move. Read your own table's line. <i>(Give them ten seconds.)</i></p>
       <p>Now count with me. Hands up if your reason is about your product: how good it is, what it does. <i>(Say the count.)</i> Hands up if it is about the buyer: what they fear, what is safe for them. <i>(Say the count. Ask one table from the second group:)</i> What did you think the buyer was afraid of?</p>
       <p><i>(Click: the research.)</i> The buyer is not buying a product. The buyer is buying a risk. Forrester asked B2B buyers in 2023. 43 percent admitted that most of the time they buy defensively: the safest choice, not the best one.</p>
       <p>Psychology has a name for why: loss aversion. A loss weighs more than an equal gain. If your product works, the company gains. If it fails, the person who chose you loses.</p>
+      <p>That is one buyer. But it is never one buyer.</p>
     </div>
     <div class="do"><b>Do</b>The left side is empty until you click. Do not click until the room has counted its own reasons.</div>
     <div class="ifx"><b>If almost every reason is about the product</b>"That is the most common mistake a founder makes, and the research is about to say why." Then click.</div>
@@ -266,7 +285,7 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">10</span><span class="ti">A contract needs a committee</span><span class="who" data-lead="2"></span><span class="tm">0:45</span></div>
+    <div class="hd"><span class="no">11</span><span class="ti">A contract needs a committee</span><span class="who" data-lead="2"></span><span class="tm">0:45</span></div>
     <div class="say">
       <p>Link three. Go back to case 1. At Siemens the first yes came from one department: audit. One department can try something. It cannot sign for the whole company.</p>
       <p>Gartner says a real buying group has five to sixteen people, across as many as four functions. Forrester counts thirteen people inside the company and nine more outside it.</p>
@@ -276,7 +295,7 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">11</span><span class="ti">The safest choice is the one you already made</span><span class="who" data-lead="2"></span><span class="tm">1:45</span></div>
+    <div class="hd"><span class="no">12</span><span class="ti">The safest choice is the one you already made</span><span class="who" data-lead="2"></span><span class="tm">1:45</span></div>
     <div class="say">
       <p>Link four. A question first, from your own working life. What is one thing your employer should have replaced years ago, and has not? A system, a supplier, a tool. <i>(Take one or two answers.)</i></p>
       <p>And if someone had replaced it, and the new one had failed: who would have been blamed? <i>(One answer.)</i> So nobody replaced it.</p>
@@ -289,7 +308,7 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">12</span><span class="ti">Case 2, live: late 2022</span><span class="who" data-lead="2"></span><span class="tm">4:30</span></div>
+    <div class="hd"><span class="no">13</span><span class="ti">Case 2, live: late 2022</span><span class="who" data-lead="2"></span><span class="tm">4:30</span></div>
     <div class="say">
       <p><b>Set it up (0:15).</b> So the door is closed for three reasons: you are unknown, the buyer carries the risk, and doing nothing is safe. Now you get a second company, and this time the giant is interested. Phones out. Same tables.</p>
       <p><b>Decide (1:30).</b> <i>(Press "Open case 2". Read the case out loud, once.)</i> A large international law firm is interested in your AI assistant for lawyers. You are a start-up. The firm has thousands of lawyers, and a mistake in legal work is expensive. You can ask the firm for one thing. What do you ask for?</p>
@@ -300,13 +319,13 @@
     </div>
     <div class="do"><b>Do</b>The slide opens on "Phones out" with one button: "Open case 2". After that it is the same three steps as case 1: the clock, "Time is up: show the room's split", then "Show what really happened".</div>
     <div class="aim"><b>Answers you are aiming for</b>"A whole-firm contract needs the committee; a trial needs one partner to agree." "Their name is worth more than their money, but they will not give it before they have used it." If a table chose the contract, ask: "Who at the firm has to sign that?"</div>
-    <div class="ifx"><b>If the slide says "Case 1 is still on"</b>Case 1 was never closed. Go back to slide 3, press "Time is up" and then "Show what really happened", and come back.</div>
+    <div class="ifx"><b>If the slide says "Case 1 is still on"</b>Case 1 was never closed. Go back to slide 4, press "Time is up" and then "Show what really happened", and come back.</div>
   </div>
 
-  <h2><small>Slides 13 to 19 &middot; <span data-lead="3"></span></small>2 &middot; How and why does it work? (four ways in, and price)</h2>
+  <h2><small>Slides 14 to 20 &middot; <span data-lead="3"></span></small>2 &middot; How and why does it work? (four ways in, and price)</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">13</span><span class="ti">Four ways to lower the buyer's risk</span><span class="who" data-lead="3"></span><span class="tm">0:30 &middot; 4 clicks</span></div>
+    <div class="hd"><span class="no">14</span><span class="ti">Four ways to lower the buyer's risk</span><span class="who" data-lead="3"></span><span class="tm">0:30 &middot; 4 clicks</span></div>
     <div class="say">
       <p>Here is the research behind the moves you chose. Four ways to break the chain.</p>
       <p>One, borrow trust: arrive through someone the buyer already trusts. Two, show proof: customers, certificates, results others can check. Three, shrink the first step: a pilot turns one big yes into a small, safe one. Four, walk in with a partner who is already inside.</p>
@@ -315,57 +334,61 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">14</span><span class="ti">1 &middot; Borrow trust</span><span class="who" data-lead="3"></span><span class="tm">1:15</span></div>
+    <div class="hd"><span class="no">15</span><span class="ti">1 &middot; Borrow trust</span><span class="who" data-lead="3"></span><span class="tm">1:15</span></div>
     <div class="say">
       <p>First way. On the left: the tables that asked for an introduction in case 1. <span class="read">[read: how many answers, and one reason out loud]</span> <i>(Ask that table:)</i> You have heard what Celonis did. Would you still start there?</p>
       <p>In the real world, Bain found that about 90 percent of B2B buyers end up buying from a vendor already on their list on day one.</p>
       <p>Why does a name work? A study of young biotech firms found that outsiders who cannot judge a start-up judge its partners: the ones with prominent partners were valued higher. Those were investors, not customers, but the logic is the same.</p>
       <p>And when you know nobody? That was Celonis: no introduction, so about 1,500 handwritten letters.</p>
       <p>One honest note. You will see claims like "84 percent of deals start with a referral". We traced it. It leads back to a vendor's marketing page. We found no solid public study comparing warm introductions with cold ones. One room's answers cannot settle it either.</p>
+      <p>A name gets you the meeting. What gets you believed?</p>
     </div>
     <div class="ifx"><b>If no table chose an introduction</b>The box says so. "Nobody here reached for a name. Most founders do not have one to reach for. That is the Celonis story."</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">15</span><span class="ti">2 &middot; Show proof</span><span class="who" data-lead="3"></span><span class="tm">1:00</span></div>
+    <div class="hd"><span class="no">16</span><span class="ti">2 &middot; Show proof</span><span class="who" data-lead="3"></span><span class="tm">1:00</span></div>
     <div class="say">
       <p>Second way: proof. On the left: the tables that wanted customers, or a famous name, to show. <span class="read">[read: how many answers, and one reason out loud]</span></p>
       <p>G2 found that 80 percent of organizations require a security or privacy assessment before they buy software.</p>
       <p>And here is why buyers insist. Walgreens put Theranos blood tests in 40 of its stores. It later sued for 140 million dollars, and paid 44 million to patients.</p>
       <p>Economists call proof a signal. The buyer cannot see your quality, so you send something that is costly to fake: a certificate, a named customer. It is also what the buyer shows their boss.</p>
+      <p>Proof makes you believable. It does not make the decision any smaller.</p>
     </div>
     <div class="ifx"><b>If a table chose "Win small companies first"</b>Ask them: "How many small customers before a giant believes you?" There is no number in the research. That is the honest answer.</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">16</span><span class="ti">3 &middot; Shrink the first step</span><span class="who" data-lead="3"></span><span class="tm">1:15</span></div>
+    <div class="hd"><span class="no">17</span><span class="ti">3 &middot; Shrink the first step</span><span class="who" data-lead="3"></span><span class="tm">1:15</span></div>
     <div class="say">
       <p>Third way: make the first step small. On the left: the tables that asked for a trial. <span class="read">[read: how many answers, and one reason out loud]</span> This is the move both companies made: one department at Siemens, a beta at Allen and Overy.</p>
       <p>Why does a small step work? Two old findings. Rogers: an innovation you can try on a limited basis feels less risky. And the foot-in-the-door experiments: people who say yes to a small request are more likely to say yes to a bigger one.</p>
       <p>But a warning. Gartner finds that at least half of generative-AI projects were abandoned after the proof of concept. A pilot gets you in the door. It does not get you through it.</p>
       <p>Palantir told its investors it wins large accounts with pilots at no or low cost, and runs them at a loss.</p>
       <p><i>(To a table that asked for a trial:)</i> What would you want agreed before the trial starts? <i>(take one answer)</i></p>
+      <p>Even a small step needs a door. The fourth way is someone who is already inside.</p>
     </div>
-    <div class="aim"><b>Answer you are aiming for</b>"What counts as success, and what happens next if we reach it." That is step four of the playbook on slide 27.</div>
+    <div class="aim"><b>Answer you are aiming for</b>"What counts as success, and what happens next if we reach it." That is step four of the playbook on slide 28.</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">17</span><span class="ti">4 &middot; Walk in with a partner</span><span class="who" data-lead="3"></span><span class="tm">0:30</span></div>
+    <div class="hd"><span class="no">18</span><span class="ti">4 &middot; Walk in with a partner</span><span class="who" data-lead="3"></span><span class="tm">0:30</span></div>
     <div class="say">
       <p>Fourth way. On the left: the tables that went in with a partner, or took the buyer's money. <span class="read">[read: how many answers]</span> A partner is already a supplier there, so you arrive inside a relationship the buyer trusts.</p>
       <p>McKinsey found start-ups that partnered with one business unit were satisfied 84 percent of the time, against 57 percent for company-wide programs.</p>
+      <p>Four ways in. You will have noticed the one that is missing: price.</p>
     </div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">18</span><span class="ti">And price? It was not the way in</span><span class="who" data-lead="3"></span><span class="tm">2:15 &middot; clip</span></div>
+    <div class="hd"><span class="no">19</span><span class="ti">And price? It was not the way in</span><span class="who" data-lead="3"></span><span class="tm">2:15 &middot; clip</span></div>
     <div class="say">
       <p>What about price? First, a minute of television. This is The Office. A small paper company wants a county government as a customer. The buyer has just said he is there to save money, and the big chains are cheaper. Watch what the salesman does.</p>
       <p><i>(Play the clip: 1:15.)</i></p>
       <p>The question is on the slide: he was not the cheapest, so what did he sell? <i>(take two answers, from two tables)</i> He did not win by being cheapest. He sold being local, and still being there next year. And listen to the buyer's last line: the price still had to be good enough.</p>
       <p>In case 1, some of you offered it almost free. <span class="read">[read: how many tables, and one reason out loud]</span></p>
       <p>Bain asked buyers what matters most. They said cost. Then Bain measured what actually drives their loyalty. Cost reduction came 27th out of 36. And an older CEB survey found that only 14 percent of buyers see enough difference between suppliers to pay more.</p>
-      <p>Price is the ticket to the game. It is not how you win it.</p>
+      <p>Price is the ticket to the game. It is not how you win it. So who did get in, and how?</p>
     </div>
     <div class="do"><b>Do</b>Press "Play the clip" (top right of the slide) or the V key. It starts at the right moment and stops by itself after 1:15; Esc closes it. Play it once before class on the room's computer: YouTube sometimes shows an advert first, and the sound must be on.</div>
     <div class="ifx"><b>If the clip will not play</b>Skip it and say: "Picture a paper salesman who wins a county contract without ever being the cheapest. He sells being local." Then carry on. You gain 1:15.</div>
@@ -373,7 +396,7 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">19</span><span class="ti">Three that got in</span><span class="who" data-lead="3"></span><span class="tm">0:45 &middot; 4 clicks</span></div>
+    <div class="hd"><span class="no">20</span><span class="ti">Three that got in</span><span class="who" data-lead="3"></span><span class="tm">0:45 &middot; 4 clicks</span></div>
     <div class="say">
       <p>Three that got in. You have met two of them. <i>(Click, click.)</i> Harvey with a beta, Celonis with one department.</p>
       <p><i>(Click.)</i> The third is Snowflake. One early enterprise customer was about 17 percent of its revenue. Then existing customers kept spending more: 158 percent of the year before.</p>
@@ -381,22 +404,23 @@
     </div>
   </div>
 
-  <h2><small>Slides 20 to 21 &middot; <span data-lead="3"></span></small>3 &middot; Who is it best for?</h2>
+  <h2><small>Slides 21 to 22 &middot; <span data-lead="3"></span></small>3 &middot; Who is it best for?</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">20</span><span class="ti">Should your company sell to giants? Four tests</span><span class="who" data-lead="3"></span><span class="tm">1:30 &middot; 4 clicks</span></div>
+    <div class="hd"><span class="no">21</span><span class="ti">Should your company sell to giants? Four tests</span><span class="who" data-lead="3"></span><span class="tm">1:30 &middot; 4 clicks</span></div>
     <div class="say">
       <p>No. Four tests.</p>
       <p>One: is one deal worth months of selling? An investor's rule of thumb says about ten thousand dollars a year per account rarely pays for a sales team. And a Harvard Business Review classic says: learn how to sell before you hire a sales force.</p>
       <p>Two: how big a leap is it for the buyer? Buying from a start-up is what marketing calls a "new task" purchase, the most scrutinised kind. A contained problem that one department owns is far easier than replacing a core system.</p>
       <p>Three: can you prove it works? A reference, a certificate, a number the buyer can measure.</p>
       <p>Four: does it grow after the first sale? Larger accounts keep and grow their spending far better than small ones.</p>
+      <p>Four tests. Now four real companies.</p>
     </div>
     <div class="aim"><b>The point</b>Big, recurring deals for a contained problem you can prove: go. Cheap, one-off or unprovable: think twice.</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">21</span><span class="ti">Four companies, four tests</span><span class="who" data-lead="3"></span><span class="tm">2:00 &middot; 4 clicks</span></div>
+    <div class="hd"><span class="no">22</span><span class="ti">Four companies, four tests</span><span class="who" data-lead="3"></span><span class="tm">2:00 &middot; 4 clicks</span></div>
     <div class="say">
       <p>Before the examples, a decision. Your product works, but your price is far too low to pay for a sales team. Do you still go after giants? Hands up for yes. Hands up for no. <i>(Say the count. One table from each side:)</i> Why?</p>
       <p>Keep your answer. Four real companies. <i>(Click.)</i> Slack got into IBM through one team of 68 engineers. Six years later about 300,000 people there used it. A small leap, then it spread.</p>
@@ -408,10 +432,10 @@
     <div class="do"><b>Do</b>The slide opens with only the question. Take the vote and two answers before the first click.</div>
   </div>
 
-  <h2><small>Slides 22 to 24 &middot; <span data-lead="4"></span></small>4 &middot; Where does it fall short? (case 3)</h2>
+  <h2><small>Slides 23 to 25 &middot; <span data-lead="4"></span></small>4 &middot; Where does it fall short? (case 3)</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">22</span><span class="ti">Case 3, live: 2013</span><span class="who" data-lead="4"></span><span class="tm">4:30</span></div>
+    <div class="hd"><span class="no">23</span><span class="ti">Case 3, live: 2013</span><span class="who" data-lead="4"></span><span class="tm">4:30</span></div>
     <div class="say">
       <p><b>Set it up (0:15).</b> So far, getting the yes was the goal. Last case: the giant says yes. Phones out.</p>
       <p><b>Decide (1:30).</b> <i>(Press "Open case 3". Read the case out loud, once.)</i> The biggest customer you could wish for wants to buy from you. It will lend you the money to build a new plant. In return, you supply this customer only. It does not promise to buy any minimum amount. Do you sign?</p>
@@ -419,6 +443,7 @@
       <p><b>What really happened (1:15).</b> <i>(Press "Show what really happened".)</i> This was GT Advanced, and the customer was Apple. In October 2013 it signed: exclusive, a loan of up to 578 million dollars for the plant, and no minimum purchase.</p>
       <p>Apple did not use its sapphire for the iPhone 6 screen. GT Advanced filed for bankruptcy on 6 October 2014, less than a year after signing. <span class="read">[read: how many tables signed as it was]</span></p>
       <p>To be fair: GT Advanced was a listed supplier, not a start-up, and Apple disputed its version of the deal. But the terms are on the record.</p>
+      <p>And it is not the only yes that ended badly.</p>
     </div>
     <div class="do"><b>Do</b>Same three steps: "Open case 3", "Time is up: show the room's split", "Show what really happened". This is the last case: after it the phones show each table's card for the group task.</div>
     <div class="aim"><b>Answers you are aiming for</b>"We would sign only with a minimum purchase." "Exclusive is fine if they are tied to us too." "We would keep one other customer alive." Push back gently on "you do not say no to the biggest customer in the world": ask what happens to the plant if they do not buy.</div>
@@ -426,7 +451,7 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">23</span><span class="ti">Two that did not end well</span><span class="who" data-lead="4"></span><span class="tm">1:15 &middot; 2 clicks</span></div>
+    <div class="hd"><span class="no">24</span><span class="ti">Two that did not end well</span><span class="who" data-lead="4"></span><span class="tm">1:15 &middot; 2 clicks</span></div>
     <div class="say">
       <p>Two that went wrong. You have just met the second one, so first the other. <i>(Click.)</i> A start-up: Powa Technologies, in London. It said 1,200 businesses had signed up, with names like L'Oréal and Carrefour. Its founder said it was worth 2.7 billion dollars.</p>
       <p>The BBC later reported that none of them had signed a contract. They were letters of intent, and sales staff were paid a bonus for each one. In February 2016 its biggest investor called in its loans, and Powa went into administration.</p>
@@ -436,35 +461,36 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">24</span><span class="ti">The giant can also hurt you</span><span class="who" data-lead="4"></span><span class="tm">1:15</span></div>
+    <div class="hd"><span class="no">25</span><span class="ti">The giant can also hurt you</span><span class="who" data-lead="4"></span><span class="tm">1:15</span></div>
     <div class="say">
       <p>Those are two stories. Here are the numbers. After the signature, the risk is yours.</p>
       <p>BCG found that 45 percent of corporates and 55 percent of start-ups are dissatisfied with their partnerships.</p>
       <p>There is an entry cost. A first security audit runs from ten to eighty thousand dollars, often before the first sale.</p>
       <p>And depending on one large customer hurts profitability early in the relationship. Remember Snowflake: one customer was 17 percent of its revenue.</p>
       <p>So who should stay away, for now? If your price is near ten thousand dollars a year, if you cannot fund a long sale, or if one buyer would be most of your revenue.</p>
+      <p>That is everything we have. Now you use it.</p>
     </div>
     <div class="aim"><b>The point</b>Selling to giants is slow, costly to enter, and dangerous if one customer becomes the business.</div>
   </div>
 
-  <h2><small>Slides 25 to 27 &middot; <span data-lead="4"></span></small>5 &middot; Your turn &nbsp; 6 &middot; Where is it heading?</h2>
+  <h2><small>Slides 26 to 28 &middot; <span data-lead="4"></span></small>5 &middot; Your turn &nbsp; 6 &middot; Where is it heading?</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">25</span><span class="ti">Group task: 90 days, two moves, one card per table</span><span class="who" data-lead="4"></span><span class="tm">7:30 &middot; 1 click</span></div>
+    <div class="hd"><span class="no">26</span><span class="ti">Group task: 90 days, two moves, one card per table</span><span class="who" data-lead="4"></span><span class="tm">7:30 &middot; 1 click</span></div>
     <div class="say">
-      <p><b>Set it up (0:30).</b> Now you use all of it. Three times you decided for someone else's company. This time your table has its own. The target is a large bank: Northgate Bank. We invented it, and we invented your start-ups.</p>
+      <p><b>Set it up (0:30).</b> Three times you decided for someone else's company. This time your table has its own. The target is a large bank: Northgate Bank. We invented it, and we invented your start-ups.</p>
       <p>Every table is in a different position. Find your table's card on the screen; it is on your phone too. It says what your start-up already has and what it lacks. You have 90 days, which is time for two moves. Choose two of the four ways in, in order. Then one line back to the room: "First we do this, because the buyer fears that. We gave up this." You have four minutes.</p>
       <p><b>Tables work (4:00).</b> <i>(Walk the room. Ask each table: "What does your card make easy? What does it rule out?")</i></p>
       <p><b>Every table reports (2:00).</b> Table 1, your line. <i>(Go round in table order, about twenty seconds each. Do not comment yet. Note each first move.)</i></p>
       <p><b>Compare (1:00).</b> <i>(Say what you heard:)</i> "Three tables opened with trust, two with proof, one with a partner." Table <i>(n)</i> and table <i>(m)</i>: you made different first moves. Why? <i>(One sentence each. Then click.)</i> Our reading: no two tables should have the same plan. Lead with what you already have, and spend the second move on what the buyer fears most.</p>
     </div>
-    <div class="do"><b>Do</b>Press Start on the timer (4 minutes). The right side of the slide lists one card for each table. If a table cannot find its card, read it to them. Keep each report to one line: if a table starts a speech, say "Just the line." Remember two first moves: you use them on slide 27.</div>
+    <div class="do"><b>Do</b>Press Start on the timer (4 minutes). The right side of the slide lists one card for each table. If a table cannot find its card, read it to them. Keep each report to one line: if a table starts a speech, say "Just the line." Remember two first moves: you use them on slide 28.</div>
     <div class="aim"><b>Answers you are aiming for</b>Table 1 (an investor on a bank's board): "First the introduction, because the buyer fears a stranger. Then a small pilot. We gave up the partner." Table 3 (a certificate, but unknown): "First a partner who can bring us in, because nobody there knows us. Then our proof. We gave up the pilot." Push back gently on "lower the price" and "email everyone".</div>
     <div class="ifx"><b>If two tables give the same plan</b>"Your cards are different. Table 2, you have no certificate. Does proof really come second for you?"</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">26</span><span class="ti">Where it is heading</span><span class="who" data-lead="4"></span><span class="tm">1:30 &middot; 2 clicks</span></div>
+    <div class="hd"><span class="no">27</span><span class="ti">Where it is heading</span><span class="who" data-lead="4"></span><span class="tm">1:30 &middot; 2 clicks</span></div>
     <div class="say">
       <p>Keep your two moves in front of you. One more question before the forecasts: in 2028, who reads your pitch first, a person or software? Hands up for a person. For software. <i>(Say the count. Ask one table:)</i> Does your first move still work if it is software?</p>
       <p><i>(Click: three forecasts.)</i> Gartner predicts that by 2028, 90 percent of B2B buying will be intermediated by AI agents: more than 15 trillion dollars of spending.</p>
@@ -476,7 +502,7 @@
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">27</span><span class="ti">If you run that start-up: what to do, in order</span><span class="who" data-lead="4"></span><span class="tm">1:30 &middot; 5 clicks</span></div>
+    <div class="hd"><span class="no">28</span><span class="ti">If you run that start-up: what to do, in order</span><span class="who" data-lead="4"></span><span class="tm">1:30 &middot; 5 clicks</span></div>
     <div class="say">
       <p>So what should a manager do, and in what order? You had 90 days and two moves. With a year, this is the full order, for a company that passes the four tests.</p>
       <p>One: pick one kind of buyer and one problem they already feel. Do not chase every famous logo.</p>
@@ -489,22 +515,23 @@
     <div class="aim"><b>The point</b>The groups' own plans, set against a sequence: target, warm path, proof, small first step, expand. Under each step the slide names the evidence it rests on.</div>
   </div>
 
-  <h2><small>Slides 28 to 29 &middot; <span data-lead="1"></span></small>To close: what surprised us, and the answer</h2>
+  <h2><small>Slides 29 to 30 &middot; <span data-lead="1"></span></small>To close: what surprised us, and the answer</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">28</span><span class="ti">What surprised us</span><span class="who" data-lead="1"></span><span class="tm">1:15 &middot; 3 clicks</span></div>
+    <div class="hd"><span class="no">29</span><span class="ti">What surprised us</span><span class="who" data-lead="1"></span><span class="tm">1:15 &middot; 3 clicks</span></div>
     <div class="say">
       <p>Before we tell you what surprised us: what surprised you most in the last hour? <i>(Two tables, one sentence each. Thank them by table number.)</i></p>
       <p>Here is what surprised us. <i>(Say them as your own opinions. If a table already said one, say so: "Table 5 got there first.")</i></p>
       <p>One: the biggest competitor was nobody. 40 to 60 percent of deals are lost to no decision. We expected rival start-ups.</p>
       <p>Two: price. Buyers say it matters most, but it ranks 27th of 36 for loyalty. It is the ticket, not the win.</p>
       <p>Three: the statistic everyone quotes, 84 percent of deals from referrals, led us to a vendor's marketing page. Check the source before you build a plan on it.</p>
+      <p>So, back to the question on our first slide.</p>
     </div>
     <div class="aim"><b>The point</b>Selling to a giant is less about the product, and less about price, than we expected.</div>
   </div>
 
   <div class="sl">
-    <div class="hd"><span class="no">29</span><span class="ti">So, how does a start-up sell to a giant?</span><span class="who" data-lead="1"></span><span class="tm">0:45</span></div>
+    <div class="hd"><span class="no">30</span><span class="ti">So, how does a start-up sell to a giant?</span><span class="who" data-lead="1"></span><span class="tm">0:45</span></div>
     <div class="say">
       <p>We opened with three marketing questions. Here are our answers.</p>
       <p>Who you target: one kind of buyer, with one contained problem that a single department owns.</p>
@@ -516,10 +543,10 @@
     <div class="aim"><b>The point</b>End where the hour began: on the room's own decisions, then the recommendation. Say the last sentence slowly, then stop.</div>
   </div>
 
-  <h2><small>Slides 30 to 34 &middot; everyone</small>References and questions</h2>
+  <h2><small>Slides 31 to 35 &middot; everyone</small>References and questions</h2>
 
   <div class="sl">
-    <div class="hd"><span class="no">30-34</span><span class="ti">References, then questions</span><span class="who">Everyone</span><span class="tm">1:00</span></div>
+    <div class="hd"><span class="no">31-35</span><span class="ti">References, then questions</span><span class="who">Everyone</span><span class="tm">1:00</span></div>
     <div class="say">
       <p>Every number we showed is in our references. Some are from vendors and some are several years old; we marked those on the slides.</p>
       <p>Questions?</p>
@@ -527,7 +554,7 @@
     <div class="aim"><b>Questions you may get</b><ul><li><b>"Was there a right answer in the cases?"</b> No. There was what one company did, and what happened to it. One company's result does not prove a rule; the research on the slides is what we lean on.</li><li><b>"Why hide the names?"</b> So that you decide before you know the ending. Once you know it was Apple, everybody "would have" refused.</li><li><b>"So what does our room's split prove?"</b> Nothing by itself: it is one room on one day. It shows how this room reasons, and the research sits beside it.</li><li><b>"Is GT Advanced a fair example? It was not a start-up."</b> It was a listed supplier, and we say so. We use it for the terms of the deal, which are on the public record. Apple disputed the company's account of who was to blame.</li><li><b>"Where do the case facts come from?"</b> Celonis: the company's own telling. Harvey: the law firm's press release. GT Advanced: its filings. Each source is under the case on the slide.</li><li><b>"Did you use AI?"</b> Answer this one honestly, as a team.</li></ul></div>
   </div>
 </main>
-<script src="js/config.js?v=2026-12-05d"></script>
+<script src="js/config.js?v=2026-12-05e"></script>
 <script>
   (function () {
     var team = (window.B2B_CONFIG || {}).team || [];

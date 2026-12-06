@@ -272,9 +272,9 @@ html.deck { font-size: 20.8px; }
 .d-empty { border: 0.14rem dashed var(--ink); border-radius: 1rem; padding: 1.4rem; font-size: 1.2rem; color: var(--muted); font-weight: 600; background: rgba(255, 246, 230, 0.6); }
 .d-sources { columns: 2; column-gap: 2.5rem; font-size: 0.78rem; line-height: 1.35; }
 .d-sources li { margin-bottom: 0.5rem; break-inside: avoid; }
-.presenter { position: absolute; left: 2.5rem; bottom: 0.55rem; display: flex; gap: 0.4rem; align-items: center; opacity: 0.38; transition: opacity 0.15s; z-index: 5; }
+.presenter { position: absolute; left: 2.5rem; bottom: 0.4rem; display: flex; gap: 0.4rem; align-items: center; opacity: 0.38; transition: opacity 0.15s; z-index: 5; }
 .presenter:hover, .presenter:has(button.go) { opacity: 1; } /* the game is waiting for the presenter: make the next button plain to see */
-.presenter:has(button.go) button.go { font-size: 0.9rem; padding: 0.3rem 1rem; box-shadow: 0.14rem 0.14rem 0 var(--accent); }
+.presenter:has(button.go) button.go { font-size: 0.85rem; padding: 0.2rem 0.9rem; box-shadow: 0.12rem 0.12rem 0 var(--accent); }
 .presenter button { border: 0.1rem solid var(--ink); background: var(--surface); border-radius: 999px; padding: 0.2rem 0.8rem; font-size: 0.75rem; font-weight: 700; }
 .presenter button.go { background: var(--brand); color: var(--brand-ink); }
 .presenter span { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
@@ -474,7 +474,7 @@ html.deck { font-size: 20.8px; }
 .teamcard { padding: 0.9rem 1.1rem; position: relative; }
 .teamcard .no { position: absolute; right: 0.9rem; top: 0.6rem; font-family: var(--display); font-weight: 800; font-size: 3rem; line-height: 1; color: var(--accent); text-shadow: 0.14rem 0.14rem 0 var(--ink); }
 .teamcard .nm { font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.05; padding-right: 3rem; }
-.teamcard .mates { font-size: 1.15rem; font-weight: 600; line-height: 1.3; margin-top: 0.5rem; }
+.teamcard .mates { font-size: 1.15rem; font-weight: 600; line-height: 1.3; margin-top: 0.5rem; padding-right: 3rem; }
 .teamcard .tg { font-size: 0.95rem; color: var(--muted); margin-top: 0.4rem; }
 .rules.small { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
 .rules.small li { font-size: 1.05rem; grid-template-columns: 2.2rem 1fr; gap: 0.7rem; }
@@ -706,3 +706,38 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 [data-panel] .reasons .rs small { font-size: 0.68rem; }
 .card.buyer .story { margin-top: 10px; line-height: 1.35; opacity: 0.95; }
 .echoline span { display: block; margin-top: 0.15rem; }
+
+/* the no-game view of a case: the right side (what really happened) must hold three boxes and a source line */
+.coldr .s-panel { padding: 0.75rem 1.1rem; flex: none; }
+.coldr .s-panel p.tp { font-size: 1.15rem; margin-top: 0.25rem; }
+.coldr .s-panel.next .q { font-size: 1.4rem; line-height: 1.12; }
+
+/* ---- the story strip in the top bar, and the "Next" line beside the page number ---- */
+.chrome .part { display: flex; align-items: center; gap: 1.2rem; min-width: 0; white-space: nowrap; }
+.chrome .story { display: flex; align-items: center; gap: 0.3rem; }
+.chrome .story > span { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.75rem; padding: 0 0.6rem; border-radius: 999px;
+  border: 0.1rem solid var(--ink); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); }
+.chrome .story > span.done { background: var(--ink); color: var(--surface); }
+.chrome .story > span.on { background: var(--accent); color: var(--accent-ink); padding: 0 0.95rem; font-size: 0.78rem; }
+.foot { display: flex; align-items: baseline; gap: 1.4rem; }
+.foot .nx { font-weight: 600; letter-spacing: 0.02em; }
+.foot .nx b { color: var(--accent-text); font-weight: 800; }
+/* a headline with its linking line on the same row (the four ways, and price) */
+.d-hrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 0.95rem; }
+.d-hrow .d-h { flex: none; white-space: nowrap; }
+.d-hrow .d-kicker { text-align: right; font-size: 0.9rem; min-width: 0; padding-bottom: 0.45rem; }
+.d-hrow + .d-cols [id^="fact-"] { gap: 0.8rem !important; }
+/* the context slide */
+.d-grid3.tall.d-answer.d-context .d-fact .q { font-size: 1.9rem; white-space: nowrap; }
+.d-grid3.tall.d-answer.d-context .d-fact .t { font-size: 1.7rem; line-height: 1.28; margin-top: 1rem; }
+.d-context ul.t { list-style: none; padding: 0; display: grid; gap: 0.75rem; align-content: start; }
+.d-context ul.t li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.7rem; align-items: baseline; }
+.d-context ul.t li::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--accent); box-shadow: 0.08rem 0.08rem 0 var(--ink); }
+.d-hour { flex: none; display: flex; align-items: center; gap: 0.9rem; margin-top: 1.4rem; padding: 0.8rem 1.3rem; background: var(--brand); color: var(--brand-ink); border-radius: 1rem;
+  box-shadow: 0.3rem 0.3rem 0 var(--accent); font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+.d-hour b { flex: none; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0.25em 0.9em; margin-right: 0.5rem; }
+.d-hour i { font-style: normal; color: var(--accent-soft); font-weight: 800; }
+/* the clip button sits on the tag row, clear of the headline's linking line and of the first card */
+.d-vidbtn { top: 6.05rem; font-size: 1rem; padding: 0.35rem 1.1rem; }
+/* "Why now": room for the linking line above the headline */
+.d-grid3.tall.two .d-fact.charted .d-chart { height: 8.8rem; }

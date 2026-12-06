@@ -69,7 +69,7 @@ window.B2B_FACTS = {
       src: "Dave et al., Bain and Company, June 2026. Survey of 750 buyers. Measures familiarity, not introductions." },
     { t: "Why it works: outsiders who cannot judge a young firm judge the company it keeps. Start-ups with prominent partners went public faster and at higher valuations.",
       src: "Stuart, Hoang and Hybels, Administrative Science Quarterly, 1999. Biotechnology firms. Measures investors, not customers." },
-    { t: "We found no rigorous public study that compares warm introductions with cold outreach in B2B. The popular \"84% start with a referral\" traces back to a vendor's marketing page. One room's answers cannot settle it either.",
+    { t: "We found no solid public study that compares warm introductions with cold outreach in B2B. The popular \"84% start with a referral\" traces back to a vendor's marketing page.",
       src: "Our own source check." }
   ],
   proof: [

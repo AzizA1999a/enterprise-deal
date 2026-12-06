@@ -28,7 +28,7 @@ are open in the same browser, only one of them does that work.
 
 ## How the slides follow the assignment brief
 
-Hook (the game) and a one-slide roadmap, then the six required sections in order: 1 what it is and why
+A context slide (what we present and why), the hook (the first case) and a one-slide roadmap, then the six required sections in order: 1 what it is and why
 now, 2 how and why it works, 3 who it is best for, 4 where it falls short, 5 audience engagement (the
 room's results and a table-group task), 6 where it is heading and a sequenced playbook. References are
 in APA format on the last slides. The wording is a draft for the team to rewrite in its own words.
@@ -38,19 +38,19 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
 1. Open `host.html`, press **Create game**, then **Open the presentation**. Move that window to the
    projector and press **F** for full screen.
 2. Arrow keys (or a clicker) move through the slides. Some slides reveal one item per click.
-3. On a case slide (3, 12 and 22), small controls sit at the bottom left. They are faint until you point at
-   them. On slide 3: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
+3. On a case slide (4, 13 and 23), small controls sit at the bottom left. They are faint until you point at
+   them. On slide 4: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
    **Time is up: show the room's split**, **Show what really happened**. On the next case's slide:
    **Open case 2** (or 3). A case never opens by itself, and each case stays on its own slide: when the game is
    on another case, the controls say which slide and offer a button that goes there.
-4. Students scan the QR code on slide 3, type their name and tap their table number.
+4. Students scan the QR code on slide 4, type their name and tap their table number.
 5. The orange "In this room" boxes on later slides fill in from the answers as the talk goes on.
 6. In the host panel, **Download CSV files** saves every answer, every player and the event log.
    **Reset game** clears players and results but keeps the game code.
 
 ## How the game is played
 
-- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 3): students tap their
+- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 4): students tap their
   table number and each table becomes a team (the default, eight tables at most), or the app splits everyone
   evenly at random and people move to sit together. A late joiner is asked which table they are at.
 - **A case has three steps.**
@@ -143,8 +143,11 @@ Phones can never read a table directly, so nobody sees another table's answer ea
 
 ## Changes of 5 December 2026
 
-- **The game is now three real cases, not a contest.** Celonis and Siemens (slide 3), Harvey and Allen & Overy (slide 12), GT Advanced and Apple (slide 22). No buyers, no votes, no points, no winner. No database change.
-- **"In this room" boxes** show what the tables wrote: every reason from case 1 (slide 9), the answers that reached for each way in (slides 14 to 18), and one line per case at the end (slide 29). A box shrinks by itself when a room writes a lot.
-- **34 slides.** Removed: the result dashboard, "Which pitch did you not believe?", "Who won the room" and "Your call". "Three that got in" moved to slide 19. The script plan is still 54:00.
+- **The game is now three real cases, not a contest.** Celonis and Siemens (slide 4), Harvey and Allen & Overy (slide 13), GT Advanced and Apple (slide 23). No buyers, no votes, no points, no winner. No database change.
+- **"In this room" boxes** show what the tables wrote: every reason from case 1 (slide 10), the answers that reached for each way in (slides 15 to 19), and one line per case at the end (slide 30). A box shrinks by itself when a room writes a lot.
+- **35 slides.** Removed: the result dashboard, "Which pitch did you not believe?", "Who won the room" and "Your call". "Three that got in" is slide 20. The script plan is still 54:00.
+- **A context slide (slide 2):** what the topic is, why it matters, what the room leaves with, and how the hour works. Its 45 seconds came from the title, set-up and roadmap slides, so the opening is no longer than before.
+- **One connected story.** The top bar of every slide is a strip: Start, the six questions, Close, with the current part written out and the finished parts filled in. The orange line above a headline picks up where the slide before stopped, and "Next" at the bottom right names what the following slide answers (`data-next` on the slide in `deck.html`; leave it out and nothing shows).
+- **"Tell us why you chose it"** replaces "No points. No winner." on the slides, the projector and the phones.
 - **The link without a game.** Opened with no game, each case slide shows the case and its choices, then what the company did on the next click.
 - **Saving a room's answers into the site.** `node tools/freeze.js CODE` writes a finished game to `data/room.json` (players' names removed). Commit and push it and the slides show that room's answers to anyone, with no game code and no database. `node tools/freeze.js --clear` empties it.

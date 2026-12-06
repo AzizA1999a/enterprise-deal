@@ -7,6 +7,7 @@
      data-part="..."   section label in the top bar        data-lead="2"   speaker number (config.js team)
      data-live="case" data-case="2"                        the whole slide is one case of the live game
      data-bare         no top bar (title slide)
+     data-next="..."   the "Next" line beside the page number: what the following slide answers
    Inside a slide:
      class="step"              appears one click at a time
      data-panel="case1"        one "in this room" panel (names in js/views.js)
@@ -25,6 +26,24 @@
   function pin() { return host && host.code === D.code ? host.pin : null; }
   function ctx() { return { code: D.code, pin: pin(), cards: D.cards, cfg: cfg, api: api }; }
 
+  // The story strip in the top bar: Start, the six questions of the brief, Close. The part the talk
+  // is in is written out; the parts already done are filled in. It is the same on every slide, so the
+  // room always sees where this slide sits in the hour.
+  var STAGES = [["start", "Start"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["close", "Close"]];
+  function stageOf(part) {
+    var m = /^(\d)/.exec(part);
+    if (m) return m[1];
+    return /close|reference/i.test(part) ? "close" : "start";
+  }
+  function storyHtml(part) {
+    var now = stageOf(part), passed = false;
+    return '<span class="story">' + STAGES.map(function (st) {
+      var on = st[0] === now, cls = on ? "on" : passed ? "" : "done";
+      if (on) passed = true;
+      return '<span class="' + cls + '">' + (on ? esc(part || st[1]) : st[1]) + "</span>";
+    }).join("") + "</span>";
+  }
+
   // ---------- build each slide's frame ----------
   slides.forEach(function (s, n) {
     var body = document.createElement("div");
@@ -35,7 +54,7 @@
       var name = lead ? (cfg.team || [])[Number(lead) - 1] || "Speaker " + lead : "";
       var chrome = document.createElement("div");
       chrome.className = "chrome";
-      chrome.innerHTML = '<div class="part">' + esc(cfg.title) + (s.getAttribute("data-part") ? " &nbsp;·&nbsp; <b>" + esc(s.getAttribute("data-part")) + "</b>" : "") + "</div>" +
+      chrome.innerHTML = '<div class="part"><span class="ttl">' + esc(cfg.title) + "</span>" + storyHtml(s.getAttribute("data-part") || "") + "</div>" +
         '<div style="display:flex;gap:0.6rem;align-items:center"><span class="simchip"></span>' + (name ? '<span class="lead">Lead: ' + esc(name) + "</span>" : "") + "</div>";
       s.appendChild(chrome);
     }
@@ -47,7 +66,8 @@
     }
     var foot = document.createElement("div");
     foot.className = "foot num";
-    foot.textContent = n + 1 + " / " + slides.length;
+    // "Next: ..." names what the following slide answers, so each slide hands over to the next one.
+    foot.innerHTML = (s.getAttribute("data-next") ? '<span class="nx">Next &nbsp;<b>' + esc(s.getAttribute("data-next")) + "</b></span>" : "") + "<span>" + (n + 1) + " / " + slides.length + "</span>";
     if (!s.hasAttribute("data-bare")) s.appendChild(foot);
   });
 

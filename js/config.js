@@ -36,11 +36,11 @@ window.B2B_CONFIG = {
   // src: the source note shown under the clip (the brief asks for one on every slide with outside material).
   video: { url: "https://www.youtube.com/watch?v=vYWwfdb2A88", start: 181, end: 256,
            title: "The Office (US): a small paper company goes after a county contract",
-           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 18 },
+           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 19 },
 
   // "How to play": an optional film over the rules slide. Leave file empty and no button shows.
   // (The film made for the earlier door game was removed with that game.)
-  howto: { slide: 2, file: "", poster: "", title: "How to play", note: "" },
+  howto: { slide: 3, file: "", poster: "", title: "How to play", note: "" },
 
   // How often phones and screens ask the server for news (milliseconds).
   pollMs: { market: 1500, idle: 3000 }

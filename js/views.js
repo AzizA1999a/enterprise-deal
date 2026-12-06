@@ -73,7 +73,7 @@
   V.briefing = function (pub) {
     var seated = pub.game.rules && pub.game.rules.split === "pick";
     return '<div class="roundtop" style="grid-template-columns:1fr auto"><div><div class="label" style="font-size:1rem">' + (seated ? "Your table decides together" : "Find your team and sit together") + '</div><div class="s-h1">' + (seated ? "Your table is your team." : "Sit with your team.") + "</div></div>" +
-      '<div style="text-align:right"><div class="label" style="font-size:0.9rem">First case in</div><div class="giant num" style="font-size:6rem" data-clock></div></div></div>' +
+      '<div style="text-align:right"><div class="label" style="font-size:0.9rem;margin-bottom:0.35rem">First case in</div><div class="giant num" style="font-size:6rem" data-clock></div></div></div>' +
       roster(pub) + '<ol class="rules small" style="padding:0;margin:1.2rem 0 0">' + (V.cards.rules || []).map(function (r) { return "<li><span>" + esc(r) + "</span></li>"; }).join("") + "</ol>";
   };
 
@@ -103,7 +103,7 @@
   V.caseWrite = function (pub, n) {
     var g = pub.game, c = caseOf(n), teams = (pub.teams || []).length;
     return '<div class="roundtop" style="grid-template-columns:1fr auto"><div>' + caseLabel(g, n, "a real company, name hidden") +
-      '<div class="s-h1" style="font-size:2.9rem;margin-top:0.3rem">' + esc(c.title) + '</div></div><div style="text-align:right"><div class="giant num" style="font-size:5.6rem;line-height:0.95" data-clock></div><div class="label" style="margin-top:0.35rem"><b class="num">' + pub.wrote + " of " + teams + '</b> tables have answered</div></div></div>' +
+      '<div class="s-h1" style="font-size:2.9rem;margin-top:0.3rem">' + esc(c.title) + '</div></div><div style="text-align:right"><div class="giant num" style="font-size:5.6rem;line-height:0.95" data-clock></div><div class="label" style="margin-top:0.85rem"><b class="num">' + pub.wrote + " of " + teams + '</b> tables have answered</div></div></div>' +
       '<div class="s-panel casebox"><div class="story">' + esc(c.story) + '</div><div class="ask">' + esc(c.ask) + "</div></div>" +
       '<div style="margin-top:1.1rem">' + optionCards(c) + "</div>";
   };
@@ -115,7 +115,7 @@
     var talk = two.length ? '<div class="label">Tables ' + nos[0] + " and " + nos[1] + ' chose differently</div><div class="q">Why?</div>'
                           : '<div class="label">Every table chose the same</div><div class="q">What would have to change for you to choose differently?</div>';
     return '<div class="roundtop" style="grid-template-columns:1fr auto;margin-bottom:0.9rem"><div>' + caseLabel(g, n, "how this room split") +
-      '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">' + esc(c.ask) + '</div></div><div class="nowin">No points.<br>No winner.</div></div>' +
+      '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">' + esc(c.ask) + '</div></div><div class="nowin">Tell us why<br>you chose it.</div></div>' +
       '<div class="s-cols" style="grid-template-columns:1fr 1.2fr;align-items:stretch;gap:1.6rem"><div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
       '<div class="s-panel">' + splitBars(c, rows, true) + "</div>" +
       '<div class="s-panel next talk">' + talk + (c.talk ? '<div class="s-sub">' + esc(c.talk) + "</div>" : "") + "</div></div>" +
@@ -149,9 +149,9 @@
       '<div class="s-panel casebox cold"><div class="story">' + esc(c.story) + '</div><div class="ask">' + esc(c.ask) + "</div></div>" +
       '<ul class="optlist' + (c.options.length > 3 ? " two" : "") + '">' + c.options.map(function (o) { return "<li><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></li>"; }).join("") + "</ul>" +
       '<div class="s-sub" style="font-size:0.95rem;margin:0">Each table picks one and says why. Then: what really happened.</div></div>' +
-      '<div class="step" style="display:flex;flex-direction:column;gap:0.9rem;min-height:0"><div><div class="label" style="font-size:1rem">What really happened</div><div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
+      '<div class="step coldr" style="display:flex;flex-direction:column;gap:0.8rem;min-height:0"><div><div class="label" style="font-size:1rem">What really happened</div><div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
       '<div class="s-panel"><div class="label">What they did</div><p class="tp">' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p class="tp">' + esc(R.then || "") + "</p></div>" +
-      '<div class="s-panel next talk"><div class="label">The lesson</div><div class="q" style="font-size:1.6rem">' + esc(R.lesson || "") + '</div></div><div class="d-src" style="font-size:0.8rem">Source: ' + esc(R.src || "") + "</div></div></div>";
+      '<div class="s-panel next talk"><div class="label">The lesson</div><div class="q">' + esc(R.lesson || "") + '</div></div><div class="d-src" style="font-size:0.8rem">Source: ' + esc(R.src || "") + "</div></div></div>";
   };
 
   V.stale = function () {
