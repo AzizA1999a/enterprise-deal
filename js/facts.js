@@ -118,20 +118,20 @@ window.B2B_FACTS = {
   // ================= 3. Who is it best for? =================
   fit: [
     { crit: "Deal size and margin", test: "Is one deal worth months of selling?",
-      yes: "A contract is large and recurring enough to pay for a long, staffed sale.",
-      no: "The price is low enough that customers should simply buy it online.",
+      yes: "A large, recurring contract.",
+      no: "Cheap enough to buy online.",
       src: "Janz, 2014; Leslie and Holloway, 2006" },
     { crit: "Product type", test: "How big a leap is it for the buyer?",
-      yes: "It solves a contained problem that one department owns.",
-      no: "It replaces a core system the whole company runs on, from day one.",
+      yes: "A contained problem that one department owns.",
+      no: "It replaces a core system.",
       src: "Robinson, Faris and Wind, 1967; Anderson, Chu and Weitz, 1987" },
     { crit: "Proof", test: "Can you prove it works?",
-      yes: "You have a reference customer, a certification, or a result the buyer can measure.",
-      no: "Proof only arrives after years of use.",
+      yes: "A reference customer, a certificate, or a result the buyer can measure.",
+      no: "Proof takes years of use.",
       src: "Spence, 1973; G2, 2024" },
     { crit: "Purchase frequency and relationship", test: "Does it grow after the first sale?",
-      yes: "Users and usage can spread from one unit to the next.",
-      no: "It is a one-off purchase with nothing to expand into.",
+      yes: "Use spreads from one unit to the next.",
+      no: "A one-off purchase.",
       src: "Jain, ChartMogul, 2023" }
   ],
   // Named cases for the four tests. fit: "good" or "poor"; tag is the small label on the card.
@@ -168,20 +168,20 @@ window.B2B_FACTS = {
   failures: [
     { title: "Powa, a start-up, 2015\u201316",
       points: [
-        { t: "It claimed 1,200 businesses had signed up. Its founder said it was valued at $2.7 billion.", s: "The brands it named included L'Or\u00e9al and Carrefour." },
-        { t: "None of them had signed a contract. They were letters of intent that committed nobody.", s: "Sales staff got a \u00a32,000 bonus for each letter, an insider told the BBC." },
-        { t: "February 2016: its biggest investor called in its loans. Powa went into administration.", s: "74 head-office staff lost their jobs." }
+        { t: "It said 1,200 businesses had signed up.", s: "Its founder said it was worth $2.7 billion." },
+        { t: "None of them had signed a contract.", s: "They were letters of intent." },
+        { t: "February 2016: it went into administration.", s: "Its biggest investor had called in its loans." }
       ],
       lesson: "A letter of intent from a giant is interest, not revenue.",
       src: "Cellan-Jones, BBC News, March 2016, from unnamed insiders; Warmoll, Accountancy Age, March 2016. The lesson is our reading." },
     { title: "GT Advanced and Apple, 2013\u201314",
       points: [
-        { t: "October 2013: it signs to supply sapphire to Apple, exclusively.", s: "Apple lends up to $578 million for the plant, and commits to no minimum purchase." },
-        { t: "Apple decides not to use the sapphire for the iPhone 6 screen.", s: "GT Advanced has one customer, and that customer is not buying." },
-        { t: "6 October 2014: bankruptcy, less than a year after signing.", s: "It said the deal put all the risk on the supplier. Apple disputed that." }
+        { t: "October 2013: it signs with Apple, exclusively.", s: "A loan of up to $578 million. No minimum purchase." },
+        { t: "Apple does not use its sapphire for the iPhone 6 screen.", s: "Its only customer is not buying." },
+        { t: "6 October 2014: bankruptcy.", s: "Less than a year after signing." }
       ],
       lesson: "Exclusivity without a commitment to buy leaves all the risk with the small firm.",
-      src: "GT Advanced Technologies, Form 10-Q, 2014; Heller, CFO, Nov 2014. A listed supplier, not a start-up." }
+      src: "GT Advanced Technologies, Form 10-Q, 2014; Heller, CFO, Nov 2014. A listed supplier, not a start-up. It blamed the terms; Apple disputed that." }
   ],
 
   // ================= 6. Where is it heading? =================
@@ -194,15 +194,15 @@ window.B2B_FACTS = {
       src: "Forrester, 2027 B2B predictions, Oct 2026." }
   ],
   playbook: [
-    { t: "Pick one kind of buyer and one problem they already feel.", watch: "chasing every famous logo at once.",
+    { t: "One kind of buyer, one problem they already feel.", watch: "chasing every famous logo.",
       src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020: one unit, one topic." },
-    { t: "Find a warm path in: investors, advisers, former colleagues, their current suppliers.", watch: "a cold pitch to a committee that has never heard of you.",
+    { t: "Find a warm path in.", watch: "a cold pitch to a committee.",
       src: "Dave et al., Bain, 2026: about 90% buy from a vendor already on their list." },
-    { t: "Get your proof ready before the first meeting.", watch: "the security review arriving before you are ready for it.",
+    { t: "Get your proof ready before the first meeting.", watch: "the security review arriving first.",
       src: "G2, 2024: 80% require a security assessment; Spence, 1973." },
-    { t: "Offer a small first step in one business unit, with the next step agreed in writing.", watch: "a free pilot with no path to a contract.",
+    { t: "A small first step, with the next step in writing.", watch: "a free pilot with no path to a contract.",
       src: "D\u00f6rner et al., McKinsey, 2020; Powa, 2016: letters of intent are not contracts." },
-    { t: "Expand from that unit, and keep selling to others.", watch: "one giant customer becoming most of your revenue.",
+    { t: "Expand from that unit. Keep selling to others.", watch: "one customer becoming most of your revenue.",
       src: "Irvine, Park and Y\u0131ld\u0131zhan, 2016; GT Advanced, 2014." }
   ],
 

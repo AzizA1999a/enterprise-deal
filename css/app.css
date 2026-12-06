@@ -741,3 +741,21 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-vidbtn { top: 6.05rem; font-size: 1rem; padding: 0.35rem 1.1rem; }
 /* "Why now": room for the linking line above the headline */
 .d-grid3.tall.two .d-fact.charted .d-chart { height: 8.8rem; }
+
+/* ---- the three densest slides, with less text and larger type ---- */
+.d-fit { border-spacing: 0 0.7rem; }
+.d-fit td { font-size: 1.4rem; padding: 0.7rem 1.2rem; vertical-align: middle; font-weight: 600; }
+.d-fit .q { font-size: 1.45rem; }
+.d-fit td:first-child { width: 36%; }
+.d-fit .crit { font-size: 0.78rem; margin-bottom: 0.3rem; }
+.d-fail ol { gap: 1.1rem; margin-top: 0.7rem; }
+.d-fail li { font-size: 1.5rem; grid-template-columns: 2.4rem 1fr; column-gap: 1rem; }
+.d-fail li::before { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
+.d-fail li span { font-size: 1.2rem; margin-top: 0.15rem; }
+.d-fail .lesson { font-size: 1.3rem; padding: 0.8rem 1.1rem; }
+.d-play { gap: 0.85rem; }
+.d-play > div { padding: 0.8rem 1.2rem; grid-template-columns: 2.8rem 1.25fr 1fr; }
+.d-play i { width: 2.8rem; height: 2.8rem; font-size: 1.5rem; }
+.d-play b { font-size: 1.55rem; }
+.d-play b .d-src { font-size: 0.8rem; margin-top: 0.3rem; }
+.d-play span { font-size: 1.25rem; }

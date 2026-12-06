@@ -149,6 +149,7 @@ Phones can never read a table directly, so nobody sees another table's answer ea
 - **A context slide (slide 2):** what the topic is, why it matters, what the room leaves with, and how the hour works. Its 45 seconds came from the title, set-up and roadmap slides, so the opening is no longer than before.
 - **One connected story.** The top bar of every slide is a strip: Start, the six questions, Close, with the current part written out and the finished parts filled in. The orange line above a headline picks up where the slide before stopped, and "Next" at the bottom right names what the following slide answers (`data-next` on the slide in `deck.html`; leave it out and nothing shows).
 - **Questions, then references.** The "Questions?" slide is slide 31; the references (32 to 35) are the last thing in the deck.
+- **Less text on the three densest slides** (four tests, two failures, the playbook): shorter lines, larger type. The detail that left the slides is in the speaking script.
 - **"Tell us why you chose it"** replaces "No points. No winner." on the slides, the projector and the phones.
 - **The link without a game.** Opened with no game, each case slide shows the case and its choices, then what the company did on the next click.
 - **Saving a room's answers into the site.** `node tools/freeze.js CODE` writes a finished game to `data/room.json` (players' names removed). Commit and push it and the slides show that room's answers to anyone, with no game code and no database. `node tools/freeze.js --clear` empties it.
