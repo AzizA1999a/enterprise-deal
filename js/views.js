@@ -114,7 +114,7 @@
     var nos = two.map(function (r) { return r.team_no; }).sort(function (x, y) { return x - y; });
     var talk = two.length ? '<div class="label">Tables ' + nos[0] + " and " + nos[1] + ' chose differently</div><div class="q">Why?</div>'
                           : '<div class="label">Every table chose the same</div><div class="q">What would have to change for you to choose differently?</div>';
-    return '<div class="roundtop" style="grid-template-columns:1fr auto;margin-bottom:0.9rem"><div>' + caseLabel(g, n, "how this room split") +
+    return '<div class="roundtop" style="grid-template-columns:1fr auto;margin-bottom:0.9rem"><div>' + caseLabel(g, n, "how the tables split") +
       '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">' + esc(c.ask) + '</div></div><div class="nowin">Tell us why<br>you chose it.</div></div>' +
       '<div class="s-cols" style="grid-template-columns:1fr 1.2fr;align-items:stretch;gap:1.6rem"><div style="display:flex;flex-direction:column;gap:1rem;min-height:0">' +
       '<div class="s-panel">' + splitBars(c, rows, true) + "</div>" +
@@ -125,7 +125,7 @@
   V.caseTruth = function (pub, n, rows) {
     var g = pub ? pub.game : null, c = caseOf(n), R = c.reveal || {};
     var side = rows && rows.length
-      ? '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">What this room chose</div>' + splitBars(c, rows, true)
+      ? '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">What the tables chose</div>' + splitBars(c, rows, true)
       : '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">The choices on the table</div><ul class="optlist">' + c.options.map(function (o) { return "<li><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></li>"; }).join("") + "</ul>";
     return '<div class="s-cols" style="grid-template-columns:1.45fr 1fr;align-items:stretch;gap:1.8rem"><div style="display:flex;flex-direction:column;gap:0.9rem;min-height:0">' +
       "<div>" + caseLabel(g, n, "what really happened") + '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
@@ -173,7 +173,7 @@
     return step === "split" ? V.caseSplit(pub, n, pub.results || []) : V.caseTruth(pub, n, pub.results || []);
   };
 
-  // ---------- "In this room" panels for the slides (st = B2B.stats.compute). Each returns "" when it has nothing yet. ----------
+  // ---------- "Your answers" panels for the slides (st = B2B.stats.compute). Each returns "" when it has nothing yet. ----------
   function quotes(rows, max) {
     return rows.slice(0, max).map(function (r) {
       return '<div class="quote small" style="margin-top:0.6rem">“' + esc(r.text) + '”</div><p class="muted">Table ' + r.team_no + " · case " + r.round + " · chose “" + esc(r.option) + "”</p>";
@@ -193,7 +193,7 @@
     // How this room split on case n.
     V.panels["case" + n] = function (st) {
       var k = st.cases[n - 1];
-      return !k || !k.rows.length ? "" : panel("Case " + n + " · " + k.c.ask, splitBars(k.c, k.rows, true), "What the " + plural(k.rows.length, "table") + " in this room chose");
+      return !k || !k.rows.length ? "" : panel("Case " + n + " · " + k.c.ask, splitBars(k.c, k.rows, true), "What your " + plural(k.rows.length, "table") + " chose");
     };
     // What this room wrote on case n.
     V.panels["reasons" + n] = function (st) {
@@ -204,9 +204,9 @@
   // One panel per way in (and price): the answers in this room that reached for it.
   E.WAYS.forEach(function (key) {
     V.panels["way_" + key] = function (st) {
-      var w = st.ways[key], title = "When this room reached for it";
+      var w = st.ways[key], title = "The tables that chose this";
       if (!st.cases.length) return "";
-      if (!w.rows.length) return panel(title, stat("0 of " + st.counts.answers, "answers in this room chose a move of this kind."), "From the cases so far");
+      if (!w.rows.length) return panel(title, stat("0 of " + st.counts.answers, "answers chose a move of this kind."), "From the cases so far");
       return panel(title, '<p class="muted" style="margin-top:0.3rem">' + w.rows.length + " of " + st.counts.answers + " answers so far chose a move of this kind.</p>" + quotes(w.rows, 2), "From the cases so far, in the tables' own words");
     };
   });

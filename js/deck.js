@@ -10,7 +10,7 @@
      data-next="..."   the "Next" line beside the page number: what the following slide answers
    Inside a slide:
      class="step"              appears one click at a time
-     data-panel="case1"        one "in this room" panel (names in js/views.js)
+     data-panel="case1"        one "Your answers" panel (names in js/views.js)
      class="d-timer" data-seconds="180"                    a discussion timer                    */
 (function () {
   "use strict";
@@ -206,7 +206,7 @@
     if (s.getAttribute("data-live")) setHtml(s.querySelector(".body"), "live" + key + stKey + !!D.frozen, liveHtml(s));
     Array.prototype.forEach.call(s.querySelectorAll("[data-panel]"), function (el) {
       var name = el.getAttribute("data-panel"), html = D.st && V.panels[name] ? V.panels[name](D.st) : "";
-      setHtml(el, name + stKey, html || empty(el.getAttribute("data-empty") || "Filled in class with this room's answers."));
+      setHtml(el, name + stKey, html || empty(el.getAttribute("data-empty") || "Filled in class with your answers."));
     });
     // the group task: one card per table (the tables in this game, or every card when no game is running)
     Array.prototype.forEach.call(s.querySelectorAll("[data-tablecards]"), function (el) {
