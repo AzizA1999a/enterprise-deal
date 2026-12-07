@@ -21,7 +21,7 @@
     }).join("") + "</div>";
   }
   function fact(f) {
-    return '<div class="d-fact' + (f.chart ? " charted" : "") + '">' + (f.n ? '<div class="n num">' + esc(f.n) + "</div>" : "") + (f.chart ? chart(f.chart) : "") + '<div class="t">' + esc(f.t) + "</div>" +
+    return '<div class="d-fact' + (f.chart ? " charted" : "") + '">' + (f.k ? '<div class="k">' + esc(f.k) + "</div>" : "") + (f.n ? '<div class="n num">' + esc(f.n) + "</div>" : "") + (f.chart ? chart(f.chart) : "") + '<div class="t">' + esc(f.t) + "</div>" +
       (f.src ? '<div class="d-src">' + esc(f.src) + "</div>" : "") + "</div>";
   }
   // every <div id="fact-KEY"> is filled from F.KEY
@@ -94,7 +94,7 @@
 
   if ($("playbook")) {
     $("playbook").innerHTML = !(F.playbook || []).length ? EMPTY : '<div class="d-play">' + F.playbook.map(function (x, i) {
-      return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + (x.src ? '<small class="d-src">' + esc(x.src) + "</small>" : "") + "</b><span><em>Watch out: </em>" + esc(x.watch) + "</span></div>";
+      return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + (x.src ? '<small class="d-src">' + esc(x.short || x.src) + "</small>" : "") + "</b><span><em>Watch out: </em>" + esc(x.watch) + "</span></div>";
     }).join("") + "</div>" +
       // the same sources in one line, for a layout too tight to carry one under every step
       '<div class="d-src pb-src">Sources. ' + F.playbook.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(String(x.src).replace(/\.$/, "")) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>";

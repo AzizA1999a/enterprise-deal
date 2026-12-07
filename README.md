@@ -152,7 +152,7 @@ The deck was cut from 31 slides to 19 (plus four reference slides, 20 to 23). Th
 | 6 | What it is, and why now | Two slides. Three numbers instead of four. |
 | 7, 8 | The chain; the buyer is buying a risk | The committee and "do nothing" slides are now links of the chain; their question for the room opens slide 7. |
 | 9 | Case 2 | |
-| 10, 11 | The four ways, two per slide | Five slides. Each row: the way, "Your answers", two findings. |
+| 10, 11 | The four ways, two per slide | Five slides. One band per way (see "Later on 6 December" below). |
 | 12 | And price? (the clip; `video.slide` in `js/config.js`) | |
 | 13 | Four tests, each with a real company | Two slides: the tests table gained a fourth column (`co` on each test in `js/facts.js`). "Three that got in" is gone: the room meets two of the three in the cases. |
 | 14 | Case 3 | |
@@ -164,6 +164,13 @@ The deck was cut from 31 slides to 19 (plus four reference slides, 20 to 23). Th
 - Six references that no slide cites any more were removed from the list (56 remain).
 - The script has 19 cards and still totals 54:00.
 - Slide 4 ("what you just did") was rebuilt from case 1 as the room plays it, and the invented start-up names are no longer shown anywhere. `node test/simulate.js` fails if slide 4's five moves differ from case 1's options, or if any file in `js/` does not parse.
+
+### Later on 6 December: the four ways redesigned, and depth put back
+
+- **Slides 10 and 11** are now one band per way: the picture with what the buyer says, the way and why it works, the tables' answers in one orange strip (`wayline_*` in `js/views.js`), and one number on navy. The picture and the name are on the slide from the start; a click fills in the rest. In `js/facts.js` each way has one "Why it works" entry and one entry with a number (`k` is the small label on a fact).
+- **Slide 6** shows the size of the market again, above the chart. **Slide 7**: links 3 and 4 name their theory (buying center; status quo bias and switching costs) with a second source each. **Slide 13**: each test carries its criterion label again. **Slide 17**: every playbook step has its own source line.
+- **Script**: the opening is 0:30 shorter (slides 2 and 4) and the four ways are 0:30 longer (slides 10 and 11). Still 54:00. Handovers: 0:12:00, 0:21:45, 0:33:15, 0:51:00.
+- 57 references (Heide and Weiss, 1995, is back, for switching costs).
 
 ## Changes of 5 December 2026
 

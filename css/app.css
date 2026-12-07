@@ -787,26 +787,6 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-grid3.tall.d-now + .d-take { margin-top: 0.8rem; font-size: 1.6rem; }
 
 /* slides 10 and 11: two ways per slide. Each row: the way, your answers, the research */
-.d-wrows { flex: 1; min-height: 0; display: grid; gap: 0.9rem; align-content: start; }
-.d-wrow { display: grid; grid-template-columns: 14rem 1fr 1.3fr; gap: 1.3rem; align-items: stretch; }
-.d-wrow .wt { background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1rem; overflow: hidden; box-shadow: 0.3rem 0.3rem 0 var(--ink); display: flex; flex-direction: column; }
-.d-wrow .wt img { display: block; width: 100%; flex: 1 1 5.5rem; min-height: 0; height: 5.5rem; object-fit: cover; border-bottom: 0.14rem solid var(--ink); }
-.d-wrow .wt > div { padding: 0.6rem 0.9rem 0.75rem; display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.6rem; row-gap: 0.3rem; align-items: center; }
-.d-wrow .wt i { font-style: normal; font-family: var(--display); font-weight: 800; background: var(--accent); color: var(--accent-ink); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; }
-.d-wrow .wt b { font-family: var(--display); font-weight: 800; font-size: 1.4rem; line-height: 1.05; }
-.d-wrow .wt span { grid-column: 1 / -1; font-size: 0.92rem; color: var(--muted); font-weight: 600; line-height: 1.2; }
-.d-wrow .wa, .d-wrow .wf { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
-.d-wrow .wa .d-tag, .d-wrow .wf .d-tag { align-self: flex-start; }
-.d-wrow .wa .d-small { font-size: 0.95rem; margin: 0; }
-/* the answers box here is short: the count and one reason, in the table's words */
-.d-wrow .s-panel { padding: 0.7rem 1rem; box-shadow: 0.2rem 0.2rem 0 var(--ink); }
-.d-wrow .s-panel h3 { display: none; }
-.d-wrow .s-panel h3 + .muted { display: none; }
-.d-wrow .s-panel p.muted { font-size: 0.95rem; margin: 0.15rem 0 0; }
-.d-wrow .s-panel .quote.small { font-size: 1.05rem; margin-top: 0.35rem !important; }
-.d-wrow .s-panel p.muted:first-of-type { margin-top: 0 !important; font-weight: 700; color: var(--ink); }
-.d-wrow .s-panel .quote ~ .quote, .d-wrow .s-panel .quote ~ .quote + p { display: none; }
-.d-wrow .s-panel .stat .n { font-size: 2.2rem; }
 .d-wfacts { display: grid; gap: 0.5rem; align-content: start; }
 .d-wfacts .d-fact { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; padding: 0.5rem 1rem; box-shadow: 0.2rem 0.2rem 0 var(--ink); }
 .d-wfacts .d-fact .n { font-size: 2.3rem; white-space: nowrap; }
@@ -819,7 +799,7 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-fit.co td { font-size: 1.15rem; padding: 0.32rem 1rem; vertical-align: middle; }
 .d-fitbox .d-fit th { padding-bottom: 0; }
 .d-fit.co td:first-child { width: 25%; }
-.d-fit.co .crit { display: none; }
+.d-fit.co .crit { font-size: 0.64rem; margin-bottom: 0.1rem; white-space: nowrap; }
 .d-fit.co .q { font-size: 1.35rem; }
 .d-fit.co td.yes { width: 23%; }
 .d-fit.co td.no { width: 17%; }
@@ -853,11 +833,9 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-head .d-play { gap: 0.4rem; }
 .d-head .d-play > div { grid-template-columns: 2.2rem 1fr; row-gap: 0; column-gap: 0.9rem; padding: 0.38rem 0.9rem; }
 .d-head .d-play i { width: 2.1rem; height: 2.1rem; font-size: 1.15rem; grid-row: span 2; }
-.d-head .d-play b { font-size: 1.3rem; }
-.d-head .d-play b .d-src { display: none; }
+.d-head .d-play b { font-size: 1.25rem; line-height: 1.15; }
+.d-head .d-play b .d-src { display: block; font-weight: 500; margin-top: 0.05rem; }
 .pb-src { display: none; }
-.d-head .pb-src { display: block; margin-top: 0.5rem; visibility: hidden; }
-.d-head:has(.d-play .step.shown) .pb-src { visibility: visible; }
 .d-head .d-play span { grid-column: 2; font-size: 1.08rem; }
 .d-head .pb-tag { visibility: hidden; }
 .d-head:has(.d-play .step.shown) .pb-tag { visibility: visible; }
@@ -868,3 +846,42 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-qa .d-team span { color: var(--ink); }
 /* slide 13 opens on its question alone: the table's headings and sources wait for the first row */
 .d-fitbox:not(:has(.step.shown)) th, .d-fitbox:not(:has(.step.shown)) .d-src { visibility: hidden; }
+
+/* slides 10 and 11, the four ways: one band per way. Left, the picture and what the buyer says. Middle, the way and why it works,
+   then the room's answers. Right, the one number. The picture and the name are there from the start; a click brings the rest. */
+.d-bands { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 1rem; }
+.d-band { min-height: 0; display: grid; grid-template-columns: 15.5rem minmax(0, 1fr) 23rem; grid-template-rows: auto 1fr auto; grid-template-areas: "art name hero" "art why hero" "art room hero";
+  background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1.1rem; box-shadow: 0.3rem 0.3rem 0 var(--ink); overflow: hidden; }
+.d-band .ba { grid-area: art; margin: 0; min-height: 0; display: flex; flex-direction: column; border-right: 0.14rem solid var(--ink); }
+.d-band .ba img { display: block; width: 100%; flex: 1 1 0; height: 0; min-height: 0; object-fit: cover; }
+.d-band .ba figcaption { background: var(--ink); color: var(--surface); padding: 0.4rem 0.9rem 0.5rem; font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
+.d-band .ba figcaption small { display: block; font-family: var(--font); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-soft); margin-bottom: 0.1rem; }
+.d-band .bn { grid-area: name; display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 1.3rem 0; }
+.d-band .bn i { flex: none; font-style: normal; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
+.d-band .bn b { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+.d-band .bx, .d-band .bf { display: contents; }
+.d-band .d-fact { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; min-width: 0; }
+.d-band .d-fact .k { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); }
+.d-band .d-fact:not(:has(.n)) { grid-area: why; align-self: center; padding: 0.3rem 1.3rem; }
+.d-band .d-fact:not(:has(.n)) .t { font-size: 1.12rem; font-weight: 600; line-height: 1.25; margin-top: 0.12rem; }
+.d-band .d-fact:not(:has(.n)) .d-src { margin-top: 0.25rem; font-size: 0.66rem; }
+.d-band .d-fact:has(.n) { grid-area: hero; background: var(--brand); color: var(--brand-ink); padding: 0.7rem 1.4rem; display: flex; flex-direction: column; justify-content: center; }
+.d-band .d-fact:has(.n) .k { color: var(--accent-soft); }
+.d-band .d-fact:has(.n) .n { font-size: 4.1rem; margin-top: 0.2rem; text-shadow: 0.2rem 0.2rem 0 var(--accent); white-space: nowrap; }
+.d-band .d-fact:has(.n) .t { font-size: 1.08rem; line-height: 1.26; margin-top: 0.5rem; }
+.d-band .d-fact:has(.n) .d-src { color: rgba(255, 246, 230, 0.72); margin-top: 0.45rem; font-size: 0.66rem; }
+.d-band .br { grid-area: room; position: relative; margin: 0.5rem 1.3rem 0.8rem; min-width: 0; }
+.d-band .br > .d-tag { position: absolute; left: 0.75rem; top: -0.55rem; z-index: 1; font-size: 0.58rem; }
+.d-roomline { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; background: var(--accent-soft); border-radius: 0.8rem; padding: 0.7rem 0.9rem 0.5rem; }
+.d-roomline .c { border-right: 0.1rem solid rgba(28, 33, 80, 0.25); padding-right: 1rem; }
+.d-roomline .c b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1; white-space: nowrap; }
+.d-roomline .c small { display: block; font-size: 0.62rem; font-weight: 700; color: var(--accent-text); line-height: 1.2; margin-top: 0.15rem; white-space: nowrap; }
+.d-roomline .q { min-width: 0; }
+.d-roomline .q span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.95rem; font-weight: 700; line-height: 1.24; }
+.d-roomline .q small { display: block; font-size: 0.66rem; color: var(--muted); font-weight: 600; margin-top: 0.22rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-roomline .q.none span { font-weight: 600; color: var(--muted); }
+.d-band .br .d-empty { padding: 0.7rem 0.9rem 0.5rem; font-size: 0.9rem; border-radius: 0.8rem; border-width: 0.1rem; }
+/* a label on a fact card (js/facts.js: k). On slide 6 it carries the size of the market, above the chart. */
+.d-fact .k { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); }
+.d-grid3.tall.d-now .d-fact .k { font-size: 1rem; letter-spacing: 0; text-transform: none; white-space: nowrap; margin-bottom: 0.35rem; }
+.d-grid3.tall.d-now .d-fact.charted:has(.k) .d-chart { height: 6.3rem; }

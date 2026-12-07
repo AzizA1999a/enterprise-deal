@@ -13,8 +13,9 @@ window.B2B_FACTS = {
     { n: "~40%", t: "of the world's 500 largest companies buy from start-ups as a \"venture client\".",
       src: "Dushnitsky, Garcia, Netessine and Yakubovich, Mack Institute (Wharton), 2025. Read from annual reports and websites as of January 2024, coded with AI and spot-checked; not confirmed with the companies." },
     { chart: { unit: "%", max: 100, bars: [{ label: "2024", value: 36, base: true }, { label: "2025", value: 63, base: true }, { label: "2026", value: 77 }] },
+      k: "A $77.3 bn market in 2026, up from $19 bn",
       t: "Share of enterprise AI application spending that goes to AI-native companies.",
-      src: "Menlo Ventures, Dec 2025 and Nov 2026. Investor source. 2026 includes OpenAI and Anthropic; without them, start-ups take 61%." },
+      src: "Menlo Ventures, Dec 2025 and Nov 2026: an investor's own estimate, at annualized run rate. 2026 includes OpenAI and Anthropic; without them: 61%." },
     { chart: { unit: "%", max: 100, bars: [{ label: "2025", value: 61, base: true }, { label: "2026", value: 67 }] },
       t: "B2B buyers who prefer to buy without a sales rep.",
       src: "Gartner sales surveys, June 2025 and March 2026." }
@@ -27,8 +28,8 @@ window.B2B_FACTS = {
   chain: [
     { t: "A new, unknown supplier", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
     { t: "The buyer feels personal risk", s: "Personal value counts twice as much as business value", src: "CEB, 2013" },
-    { t: "A committee has to agree", s: "5 to 16 people, any of whom can say no", src: "Gartner, 2025" },
-    { t: "Doing nothing feels safest", s: "Status quo bias", src: "Samuelson and Zeckhauser, 1988" },
+    { t: "A committee has to agree", s: "5 to 16 people, any of whom can say no: the buying center", src: "Gartner, 2025; Webster and Wind, 1972" },
+    { t: "Doing nothing feels safest", s: "Status quo bias, and switching costs that tie buyers to the vendor they have", src: "Samuelson and Zeckhauser, 1988; Heide and Weiss, 1995" },
     { t: "The deal stalls", s: "40-60% of deals are lost to no decision", src: "Dixon and McKenna, 2022" }
   ],
   risk: [
@@ -38,28 +39,28 @@ window.B2B_FACTS = {
       src: "Kahneman and Tversky, Econometrica, 1979 (prospect theory). The second sentence is our reading." }
   ],
   trust: [
-    { n: "~90%", t: "of B2B buyers end up buying from a vendor that was already on their list on day one.",
+    { k: "In the real world", n: "~90%", t: "of B2B buyers end up buying from a vendor that was already on their list on day one.",
       src: "Dave et al., Bain and Company, June 2026. Survey of 750 buyers. Measures familiarity, not introductions." },
-    { t: "Why it works: outsiders who cannot judge a young firm judge the company it keeps.",
-      src: "Stuart, Hoang and Hybels, Administrative Science Quarterly, 1999. Biotechnology firms. Measures investors, not customers." }
+    { k: "Why it works", t: "Outsiders who cannot judge a young firm judge the company it keeps.",
+      src: "Stuart, Hoang and Hybels, 1999. Biotechnology firms; measures investors, not customers." }
   ],
   proof: [
-    { n: "80%", t: "of organizations require a security or privacy assessment before they buy software.",
+    { k: "In the real world", n: "80%", t: "of organizations require a security or privacy assessment before they buy software.",
       src: "G2, 2024 Buyer Behavior Report. Over 1,900 software buyers. G2 sells related products." },
-    { t: "Why it works: the buyer cannot see quality, so the seller sends a signal that is costly to fake, such as a reference customer.",
-      src: "Spence, 1973; Kirmani and Rao, Journal of Marketing, 2000; Wiik et al., Industrial Marketing Management, 2025." }
+    { k: "Why it works", t: "The buyer cannot see quality, so the seller sends a signal that is costly to fake, such as a reference customer.",
+      src: "Spence, 1973; Kirmani and Rao, 2000; Wiik et al., Industrial Marketing Management, 2025." }
   ],
   pilot: [
-    { t: "Why it works: what can be tried on a small scale feels less risky. And a small yes makes a larger yes more likely.",
-      src: "Rogers, Diffusion of Innovations, 2003 (trialability); Freedman and Fraser, 1966 (experiments with individuals)." },
-    { n: "50%+", t: "of generative-AI projects were abandoned after the proof of concept, Gartner finds.",
+    { k: "Why it works", t: "What can be tried on a small scale feels less risky. And a small yes makes a larger yes more likely.",
+      src: "Rogers, 2003 (trialability); Freedman and Fraser, 1966 (experiments with individuals)." },
+    { k: "In the real world \u00b7 the catch", n: "50%+", t: "of generative-AI projects were abandoned after the proof of concept, Gartner finds.",
       src: "Gartner (Chandrasekaran), Jan 2026. All generative-AI projects, not only those with start-ups." }
   ],
   partner: [
-    { n: "84%", t: "of start-ups that partnered with one business unit were satisfied. With a company-wide program: 57%.",
+    { k: "In the real world", n: "84%", t: "of start-ups that partnered with one business unit were satisfied. With a company-wide program: 57%.",
       src: "D\u00f6rner et al., McKinsey, Can't buy love, 2020. Start-ups in Germany, Austria and Switzerland." },
-    { n: "95%", t: "of Microsoft's commercial revenue flows through its partner ecosystem.",
-      src: "Schuster, Official Microsoft Blog, Feb 2019. The company's own claim." }
+    { k: "Why it works", t: "The partner is already an approved supplier, so you arrive inside a relationship the buyer trusts.",
+      src: "Our reasoning. Microsoft says 95% of its commercial revenue flows through partners (Schuster, 2019; its own claim)." }
   ],
   // Our own view, said as opinions: "What surprised us was..." Each one repeats a sourced finding from the slides before it.
   surprised: [
@@ -136,15 +137,15 @@ window.B2B_FACTS = {
   ],
   playbook: [
     { t: "One kind of buyer, one problem they already feel.", watch: "chasing every famous logo.",
-      src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020: one unit, one topic." },
+      src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020: one unit, one topic.", short: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in.", watch: "a cold pitch to a committee.",
-      src: "Dave et al., Bain, 2026: about 90% buy from a vendor already on their list." },
+      src: "Dave et al., Bain, 2026: about 90% buy from a vendor already on their list.", short: "Dave et al., Bain, 2026: about 90% buy from a vendor already on their list" },
     { t: "Get your proof ready before the first meeting.", watch: "the security review arriving first.",
-      src: "G2, 2024: 80% require a security assessment; Spence, 1973." },
+      src: "G2, 2024: 80% require a security assessment; Spence, 1973.", short: "G2, 2024: 80% require a security assessment; Spence, 1973" },
     { t: "A small first step, with the next step in writing.", watch: "a free pilot with no path to a contract.",
-      src: "D\u00f6rner et al., McKinsey, 2020; Powa, 2016: letters of intent are not contracts." },
+      src: "D\u00f6rner et al., McKinsey, 2020; Powa, 2016: letters of intent are not contracts.", short: "D\u00f6rner et al., McKinsey, 2020; Powa (Cellan-Jones, BBC, 2016)" },
     { t: "Expand from that unit. Keep selling to others.", watch: "one customer becoming most of your revenue.",
-      src: "Irvine, Park and Y\u0131ld\u0131zhan, 2016; GT Advanced, 2014." }
+      src: "Irvine, Park and Y\u0131ld\u0131zhan, 2016; GT Advanced, 2014.", short: "Irvine, Park and Y\u0131ld\u0131zhan, 2016; GT Advanced, Form 10-Q, 2014" }
   ],
 
   // ================= References (APA 7) =================
@@ -178,6 +179,7 @@ window.B2B_FACTS = {
     "Gartner. (2025d, November 14). *Strategic predictions for 2026: How AI's underestimated influence is reshaping business*. https://www.gartner.com/en/articles/strategic-predictions-for-2026",
     "Gartner. (2026, March 9). *Gartner sales survey finds 67% of B2B buyers prefer a rep-free experience* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2026-03-09-gartner-sales-survey-finds-67-percent-of-b2b-buyers-prefer-a-rep-free-experience",
     "GT Advanced Technologies Inc. (2014). *Form 10-Q for the quarterly period ended June 28, 2014*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/0001394954/000144530514003496/gtatq2cy2014-10q.htm",
+    "Heide, J. B., & Weiss, A. M. (1995). Vendor consideration and switching behavior for buyers in high-technology markets. *Journal of Marketing, 59*(3), 30-43. https://doi.org/10.1177/002224299505900303",
     "Heller, M. (2014, November 12). Glass supplier accuses Apple of \"bait and switch\". *CFO*. https://www.cfo.com/news/glass-supplier-accuses-apple-of-bait-and-switch/664792/",
     "Irvine, P. J., Park, S. S., & Y\u0131ld\u0131zhan, \u00c7. (2016). Customer-base concentration, profitability, and the relationship life cycle. *The Accounting Review, 91*(3), 883-906. https://doi.org/10.2308/accr-51246",
     "Jain, S. (2023, November 1). *SaaS retention report 2023*. ChartMogul. https://chartmogul.com/reports/saas-retention-report/",

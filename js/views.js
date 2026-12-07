@@ -211,6 +211,17 @@
     };
   });
 
+  // The same per way, as one line for the four-ways slides: how many answers, then one reason in a table's own words.
+  E.WAYS.forEach(function (key) {
+    V.panels["wayline_" + key] = function (st) {
+      var w = st.ways[key], r = w.rows[0];
+      if (!st.cases.length) return "";
+      return '<div class="d-roomline"><div class="c"><b>' + w.rows.length + " of " + st.counts.answers + "</b><small>answers so far</small></div>" +
+        (r ? '<div class="q"><span>\u201c' + esc(r.text) + '\u201d</span><small>Table ' + r.team_no + " \u00b7 case " + r.round + " \u00b7 chose \u201c" + esc(r.option) + "\u201d</small></div>"
+           : '<div class="q none"><span>No table reached for this one.</span></div>') + "</div>";
+    };
+  });
+
   V.redraw = function (el, html) { el.innerHTML = html; };
 
   B2B.views = V;
