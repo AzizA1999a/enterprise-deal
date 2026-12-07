@@ -130,7 +130,7 @@ window.B2B_FACTS = {
   ],
   // One line under "Our reading" on the same slide: a second firm, on proof.
   futureNote: "Forrester, 2026: 2 in 3 providers will lose deals over claims buyers cannot verify.",
-  // Five short steps. The watch-outs are spoken (script, slide 17); one source line sits under the list.
+  // Five short steps. The watch-outs are spoken (script, slide 18); one source line sits under the list.
   playbook: [
     { t: "One kind of buyer, one problem.", src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in.", src: "Dave et al., Bain, 2026" },

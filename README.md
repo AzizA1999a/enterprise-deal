@@ -39,18 +39,18 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
    projector and press **F** for full screen.
 2. Arrow keys (or a clicker) move through the slides. Some slides reveal one item per click.
 3. On a case slide (4, 13 and 23), small controls sit at the bottom left. They are faint until you point at
-   them. On slide 3: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
+   them. On slide 4: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
    **Time is up: show the room's split**, **Show what really happened**. On the next case's slide:
    **Open case 2** (or 3). A case never opens by itself, and each case stays on its own slide: when the game is
    on another case, the controls say which slide and offer a button that goes there.
-4. Students scan the QR code on slide 3, type their name and tap their table number.
+4. Students scan the QR code on slide 4, type their name and tap their table number.
 5. The orange "Your answers" boxes on later slides fill in from the answers as the talk goes on.
 6. In the host panel, **Download CSV files** saves every answer, every player and the event log.
    **Reset game** clears players and results but keeps the game code.
 
 ## How the game is played
 
-- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 3): students tap their
+- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 4): students tap their
   table number and each table becomes a team (the default, eight tables at most), or the app splits everyone
   evenly at random and people move to sit together. A late joiner is asked which table they are at.
 - **A case has three steps.**
@@ -187,6 +187,11 @@ Asked for because the deck felt packed. No slide was added or removed (19 + refe
 - **Slide 17**: the playbook is five short steps with one source line under the list. The watch-outs are spoken, not shown.
 - **Script**: about 2,250 spoken words, down from about 3,300. The plan is now 51:00 (was 54:00): 10 percent slow is 56:06, 10 percent fast is 45:54. Questions get 2:00. Handovers: 0:10:45, 0:19:45, 0:30:00, 0:46:30.
 - Checked: layout of every changed slide with 8 tables, 6 tables and no game, opened and fully clicked; each script card re-read against its slide; both tests.
+
+### 7 December: the explaining slide is back (20 slides + references)
+- **Slide 3, "You decide it first"**: how the cases work, in four short steps, before case 1. It was cut on 6 December to get under 20 slides; asked back. Every slide after it moved up one: the cases are slides 4, 10 and 15, the clip is slide 13 (`video.slide` in `js/config.js`), references are 21 to 24.
+- **Slide 2** lost its "How the hour works" bar: slide 3 now does that job.
+- **Script**: 20 cards. The new card is 0:30, so the plan is 51:30 (10 percent slow 56:39, fast 46:21). Handovers: 0:11:15, 0:20:15, 0:30:30, 0:47:00. On case 1 the three rules on the screen are no longer read out: slide 3 has just said them.
 
 ## Changes of 5 December 2026
 
