@@ -205,6 +205,15 @@ Asked for because the slides felt generic. Still 20 slides + references; no sour
 - Kickers say "Stop 1" to "Stop 6"; the bar at the top still names the brief's six questions.
 - **Script**: plan unchanged at 51:30.
 
+### 7 December, evening: three facts corrected to match their sources
+
+An independent grader checked numbers against their sources and found three that did not say what the source says. Each was opened again and corrected.
+
+- **Slide 12, way 4 (McKinsey 84% / 57%)**: the source compares one focused, topic-specific partnership with institutional programmes (accelerators and the like). It does not mention business units. The slide, its source note and the script now say that, and say the partner there is the big company itself.
+- **Slide 11, way 1 (Bain, about 90%)**: Bain gives this as known research and names no study; its 750-buyer survey measured something else. "750 buyers" is gone from the note.
+- **Case 1 (Celonis)**: the cited article says the founders already had one project, at Bavarian Broadcasting. "No track record" and "no customers to show" became "one project" in the case, on slide 5 and in the script.
+- Not yet re-checked at source: "27th of 36", the CEB 2013 figures, Slack's "68 engineers in 2014".
+
 ## Changes of 5 December 2026
 
 - **The game is now three real cases, not a contest.** Celonis and Siemens (slide 4), Harvey and Allen & Overy (slide 13), GT Advanced and Apple (slide 23). No buyers, no votes, no points, no winner. No database change.

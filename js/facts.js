@@ -40,7 +40,7 @@ window.B2B_FACTS = {
   ],
   trust: [
     { k: "In the real world", n: "~90%", t: "of B2B buyers buy from a vendor already on their list on day one.",
-      src: "Dave et al., Bain, 2026. 750 buyers. Measures familiarity, not introductions." },
+      src: "Dave et al., Bain, 2026: \"research continues to show\"; it names no study. Measures familiarity, not introductions." },
     { k: "Why it works", t: "Outsiders who cannot judge a young firm judge the company it keeps.",
       src: "Stuart, Hoang and Hybels, 1999. Biotech firms; investors, not customers." }
   ],
@@ -57,8 +57,8 @@ window.B2B_FACTS = {
       src: "Gartner (Chandrasekaran), Jan 2026. All generative-AI projects, not only start-ups'." }
   ],
   partner: [
-    { k: "In the real world", n: "84%", t: "of start-ups that partnered with one business unit were satisfied. Company-wide: 57%.",
-      src: "D\u00f6rner et al., McKinsey, 2020. Germany, Austria and Switzerland." },
+    { k: "In the real world", n: "84%", t: "of start-ups in a focused, one-topic partnership with a big company were satisfied. In broad programmes: 57%.",
+      src: "D\u00f6rner et al., McKinsey, 2020. Germany, Austria, Switzerland. The partner is the big company itself; programmes are accelerators and the like." },
     { k: "Why it works", t: "The partner is already an approved supplier. You arrive inside that trust.",
       src: "Our reasoning. Microsoft: 95% of commercial revenue through partners (Schuster, 2019; its own claim)." }
   ],
