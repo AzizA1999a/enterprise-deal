@@ -885,3 +885,7 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-fact .k { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); }
 .d-grid3.tall.d-now .d-fact .k { font-size: 1rem; letter-spacing: 0; text-transform: none; white-space: nowrap; margin-bottom: 0.35rem; }
 .d-grid3.tall.d-now .d-fact.charted:has(.k) .d-chart { height: 6.3rem; }
+/* slide 7: the chain ends on one line. The four ways are not named here: they belong to slides 10 and 11. */
+.d-break.one { display: flex; align-items: baseline; gap: 1.4rem; padding: 1.3rem 1.8rem; margin-top: 1.8rem; }
+.d-break.one small { font-size: 1rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-soft); white-space: nowrap; }
+.d-break.one b { font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1; letter-spacing: -0.02em; }
