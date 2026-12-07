@@ -94,10 +94,10 @@
   story($("failure-body"), F.failure, "art/risk.jpg");
 
   if ($("playbook")) {
+    // five short steps, one per click; a watch-out is shown only if the step has one; one source line for the list
     $("playbook").innerHTML = !(F.playbook || []).length ? EMPTY : '<div class="d-play">' + F.playbook.map(function (x, i) {
-      return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + (x.src ? '<small class="d-src">' + esc(x.short || x.src) + "</small>" : "") + "</b><span><em>Watch out: </em>" + esc(x.watch) + "</span></div>";
+      return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + "</b>" + (x.watch ? "<span><em>Watch out: </em>" + esc(x.watch) + "</span>" : "") + "</div>";
     }).join("") + "</div>" +
-      // the same sources in one line, for a layout too tight to carry one under every step
       '<div class="d-src pb-src">Sources. ' + F.playbook.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(String(x.src).replace(/\.$/, "")) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>";
   }
 

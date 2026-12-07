@@ -177,6 +177,17 @@ The deck was cut from 31 slides to 19 (plus four reference slides, 20 to 23). Th
 - **Slide 15** ends on a third click: the two failures compared ("Two different mistakes"). **Slide 17** carries the Forrester prediction again, as one small line under "Our reading" (57 references).
 - **Slide 17 lightened:** two forecasts instead of three (the two Gartner predictions that pull apart), shown larger. The Forrester 2027 prediction and its reference are gone (56 references).
 
+### Night of 6 December: fewer words, on the slides and in the script
+Asked for because the deck felt packed. No slide was added or removed (19 + references); no source was removed from the reference list.
+- **Slide 1**: the title, the three marketing questions as three short lines, and the team. The paragraph is gone.
+- **Slide 2**: a few words per card. **Slide 4**: two columns (in case 1, what marketing calls it) and the five moves with their term; "where it comes back" is gone. **Slide 5**: the six questions only.
+- **Slide 6**: one-line definition, shorter card text, no market-size label. **Slide 7**: shorter lines under each link.
+- **Slides 8, 10, 11, 13, 15, 18, 19**: shorter sentences; the numbers and source notes are unchanged in meaning.
+- **Slide 12**: two facts, not three (the G2 line about pricing information is no longer shown or said). **Slide 15**: three facts, not four (the "stay away for now" line was our own reading and is gone).
+- **Slide 17**: the playbook is five short steps with one source line under the list. The watch-outs are spoken, not shown.
+- **Script**: about 2,250 spoken words, down from about 3,300. The plan is now 51:00 (was 54:00): 10 percent slow is 56:06, 10 percent fast is 45:54. Questions get 2:00. Handovers: 0:10:45, 0:19:45, 0:30:00, 0:46:30.
+- Checked: layout of every changed slide with 8 tables, 6 tables and no game, opened and fully clicked; each script card re-read against its slide; both tests.
+
 ## Changes of 5 December 2026
 
 - **The game is now three real cases, not a contest.** Celonis and Siemens (slide 4), Harvey and Allen & Overy (slide 13), GT Advanced and Apple (slide 23). No buyers, no votes, no points, no winner. No database change.
