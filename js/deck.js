@@ -271,7 +271,7 @@
   });
 
   // ---------- an optional clip (config.js "video"), opened over the slide ----------
-  var vid = cfg.video && cfg.video.url ? cfg.video : null, vidBox = null;
+  var clips = [cfg.video, cfg.ad].filter(function (v) { return v && v.url; }), vidBox = null;
   function ytId(v) {
     var u = v.url, m;
     if ((m = u.match(/youtu\.be\/([\w-]{6,})/)) || (m = u.match(/[?&]v=([\w-]{6,})/)) || (m = u.match(/\/embed\/([\w-]{6,})/))) return m[1];
@@ -287,7 +287,7 @@
   }
   function watchUrl(v) { return "https://www.youtube.com/watch?v=" + ytId(v) + (v.start ? "&t=" + Math.floor(v.start) + "s" : ""); }
   function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
-  function openClip() {
+  function openClip(vid) {
     if (!vid || vidBox) return;
     var yt = embedUrl(vid), media;
     var link = yt ? watchUrl(vid) : null;
@@ -298,11 +298,15 @@
     else media = '<video src="' + esc(vid.url) + (vid.start ? "#t=" + vid.start + (vid.end ? "," + vid.end : "") : "") + '" controls autoplay></video>';
     vidBox = document.createElement("div");
     vidBox.className = "d-vid";
-    vidBox.innerHTML = '<div class="d-vid-in">' + media + '<div class="d-vid-cap"><span>' + esc(vid.title || "") + (vid.src ? ' <span class="d-src">' + esc(vid.src) + "</span>" : "") +
+    // a clip with a question (config "ask"): the question sits beside the film and shows when the film ends
+    if (vid.ask) media = '<div class="d-vid-row">' + media + '<div class="d-vid-ask"><b>' + esc(vid.ask) + '</b>' + (vid.askSub ? '<span>' + esc(vid.askSub) + '</span>' : '') + '</div></div>';
+    vidBox.innerHTML = '<div class="d-vid-in' + (vid.tall ? ' tall' : '') + '">' + media + '<div class="d-vid-cap"><span>' + esc(vid.title || "") + (vid.src ? ' <span class="d-src">' + esc(vid.src) + "</span>" : "") +
       '</span>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">Open on YouTube</a>' : "") +
       '<button type="button" data-vid="close">Close (Esc)</button></div></div>';
     vidBox.addEventListener("click", function (ev) { if (ev.target === vidBox || ev.target.getAttribute("data-vid") === "close") closeClip(); });
     document.body.appendChild(vidBox);
+    var film = vidBox.querySelector("video"), askEl = vidBox.querySelector(".d-vid-ask");
+    if (film && askEl) { var showAsk = function () { askEl.classList.add("on"); }; film.addEventListener("ended", showAsk); film.addEventListener("error", showAsk); }
     if (yt) watchClip(vidBox);
   }
   // A YouTube player that is alive answers messages from this page. One that never answers (blocked by the network,
@@ -329,18 +333,19 @@
     clipWatch = function () { window.removeEventListener("message", onMsg); clearInterval(ping); clearTimeout(late); };
   }
   function closeClip() { if (clipWatch) { clipWatch(); clipWatch = null; } if (vidBox) { vidBox.remove(); vidBox = null; } }
-  if (vid) {
-    var clipSlide = slides[(Number(vid.slide) || 8) - 1];
-    if (clipSlide) {
+  if (clips.length) {
+    clips.forEach(function (v) {
+      v.at = slides[(Number(v.slide) || 8) - 1];
+      if (!v.at) return;
       var btn = document.createElement("button");
-      btn.type = "button"; btn.className = "d-vidbtn"; btn.textContent = "\u25B6  Play the clip";
-      btn.addEventListener("click", function (ev) { ev.stopPropagation(); openClip(); });
-      clipSlide.querySelector(".body").appendChild(btn);
-    }
+      btn.type = "button"; btn.className = "d-vidbtn"; btn.textContent = "\u25B6  " + (v.label || "Play the clip");
+      btn.addEventListener("click", function (ev) { ev.stopPropagation(); openClip(v); });
+      (v.at.querySelector(".body") || v.at).appendChild(btn);
+    });
     document.addEventListener("keydown", function (ev) {
       if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
       if (ev.key === "Escape") closeClip();
-      else if ((ev.key === "v" || ev.key === "V") && slides[D.i] === clipSlide) openClip();
+      else if (ev.key === "v" || ev.key === "V") clips.forEach(function (v) { if (v.at && slides[D.i] === v.at) openClip(v); });
     }, true);
   }
 

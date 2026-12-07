@@ -1043,3 +1043,14 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .body:has(.d-mvline.shown) .d-mv5 .no em { color: var(--bad); }
 .d-mvline { margin-top: 1rem; font-family: var(--display); font-weight: 800; font-size: 1.75rem; line-height: 1.15; }
 .d-mvline em { font-style: normal; color: var(--accent-text); }
+
+/* a phone-shaped clip with a question beside it (config.js "ad") */
+.d-vid-in.tall { width: auto; max-width: 94vw; }
+.d-vid-row { display: flex; align-items: center; gap: 4vw; }
+.d-vid-in.tall video { width: auto; height: min(82vh, calc(52vw * 7 / 4)); aspect-ratio: 4 / 7; }
+.d-vid-ask { width: min(34vw, 30rem); color: #fff; display: none; flex-direction: column; gap: 1.2rem; }
+.d-vid-ask.on { display: flex; animation: d-vid-ask-in 0.6s ease both; }
+@keyframes d-vid-ask-in { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
+.d-vid-ask b { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 4.2vw, 4rem); line-height: 1.02; letter-spacing: -0.02em; }
+.d-vid-ask span { font-size: clamp(1.1rem, 1.7vw, 1.6rem); font-weight: 600; color: rgba(255, 255, 255, 0.8); }
+.slide[data-bare] .d-vidbtn { top: 2rem; right: 2rem; }

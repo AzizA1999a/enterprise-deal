@@ -236,6 +236,7 @@ Every new fact below was opened at its source before it went in.
 - **Slide 5, again**: the five tall cards were mostly empty and the way numbers ran out of order. It is now five rows that read left to right: the move, how many tables took it (one dot per table), an arrow, the marketing name (an empty dashed box until the click), and a tag "A way in" or "Not a way in". The pricing row turns dashed after the click.
 - **Script, a read-through of all 20 cards**: remaining fragments joined into sentences, a few repeated openings ("So", "To be fair") varied, the roadmap on slide 6 said as a sequence, and the hand-over lines smoothed. No fact changed. About 25 seconds more speech in all; card times and the 53:30 plan are unchanged.
 - **Slide 7 moved to speaker 2** (Aziz asked). Speaker 1 now hands over after the roadmap, at 0:09:15. Speaking time: 11:45, 11:30, 10:45, 17:30. The plan is still 53:30.
+- **The talk opens with Aziz's own company's ad** (his idea). `art/ad/design-pattern-15s.mp4` (15 s, phone-shaped) plays over the title slide: a "Play our ad" button or the V key (`ad` in `js/config.js`; `js/deck.js` now handles more than one clip). When it ends, the question "Would a giant see this and buy from us?" appears beside it and the room votes by hands; Esc shows the title. Slide 20's script comes back to the ad. Slide 1 is 1:00, so the plan is 54:00 (10 percent slow 59:24, fast 48:36), the margin 6:00. Handovers: 0:09:45, 0:21:15, 0:32:00, 0:49:30. Speaking time: 12:15, 11:30, 10:45, 17:30.
 
 ## Changes of 5 December 2026
 

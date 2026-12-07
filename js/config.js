@@ -38,6 +38,14 @@ window.B2B_CONFIG = {
            title: "The Office (US): a small paper company goes after a county contract",
            src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 13 },
 
+  // Aziz's own company's 15-second ad, played over the title slide (a "Play our ad" button, or press V there).
+  // It is a phone-shaped video (tall: true). When it ends, the question in "ask" appears beside it; Esc closes it.
+  // Leave url empty and nothing shows.
+  ad: { url: "art/ad/design-pattern-15s.mp4", slide: 1, tall: true, label: "Play our ad",
+        title: "Design Pattern, Riyadh: a 15-second ad",
+        src: "The first speaker's own company, 2026.",
+        ask: "Would a giant see this and buy from us?", askSub: "Hands up for yes. Hands up for no." },
+
   // "How to play": an optional film over the rules slide. Leave file empty and no button shows.
   // (The film made for the earlier door game was removed with that game.)
   howto: { slide: 2, file: "", poster: "", title: "How to play", note: "" },
