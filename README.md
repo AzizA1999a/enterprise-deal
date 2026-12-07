@@ -171,6 +171,7 @@ The deck was cut from 31 slides to 19 (plus four reference slides, 20 to 23). Th
 - **Slide 6** shows the size of the market again, above the chart. **Slide 7**: links 3 and 4 name their theory (buying center; status quo bias and switching costs) with a second source each. **Slide 13**: each test carries its criterion label again. **Slide 17**: every playbook step has its own source line.
 - **Script**: the opening is 0:30 shorter (slides 2 and 4) and the four ways are 0:30 longer (slides 10 and 11). Still 54:00. Handovers: 0:12:00, 0:21:45, 0:33:15, 0:51:00.
 - 57 references (Heide and Weiss, 1995, is back, for switching costs).
+- **Slide 17 lightened:** two forecasts instead of three (the two Gartner predictions that pull apart), shown larger. The Forrester 2027 prediction and its reference are gone (56 references).
 
 ## Changes of 5 December 2026
 

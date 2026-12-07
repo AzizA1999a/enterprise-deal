@@ -131,9 +131,7 @@ window.B2B_FACTS = {
     { n: "90%", t: "of B2B buying will be \"AI-agent intermediated\" by 2028, Gartner predicts: more than $15 trillion of spending.",
       src: "Gartner, Strategic Predictions for 2026, Nov 2025." },
     { n: "75%", t: "of B2B buyers will prefer sales experiences that put human interaction ahead of AI by 2030, Gartner also predicts.",
-      src: "Gartner press release, 25 Aug 2025." },
-    { n: "2 in 3", t: "providers will lose deals because buyers cannot verify their claims, Forrester predicts for 2027.",
-      src: "Forrester, 2027 B2B predictions, Oct 2026." }
+      src: "Gartner press release, 25 Aug 2025." }
   ],
   playbook: [
     { t: "One kind of buyer, one problem they already feel.", watch: "chasing every famous logo.",
@@ -170,7 +168,6 @@ window.B2B_FACTS = {
     "D\u00f6rner, K., Fl\u00f6totto, M., Henz, T., & Str\u00e5lin, T. (2020, September 30). *Can't buy love: Corporate-start-up partnerships in the DACH region*. McKinsey & Company. https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/cant-buy-love-corporate-start-up-partnerships-in-the-dach-region",
     "Dushnitsky, G., Garcia, C., Netessine, S., & Yakubovich, V. (2025). *When Goliath needs David: How corporations and startups are redefining corporate venturing*. Mack Institute for Innovation Management, The Wharton School. https://mackinstitute.wharton.upenn.edu/wp-content/uploads/2025/06/Mack-Institute-Corporate-Venturing-Report.pdf",
     "Feiner, L. (2020, February 10). Slack downplays report that sent stock soaring 15%, shares fall after hours. *CNBC*. https://www.cnbc.com/2020/02/10/slack-downplays-report-that-sent-stock-soaring-15percent-shares-fall-after-hours.html",
-    "Forrester. (2026, October 21). *Forrester's 2027 B2B go-to-market predictions* [Press release]. https://www.forrester.com/press-newsroom/forresters-2027-b2b-go-to-market-predictions-ai-agents-will-influence-75-of-b2b-purchase-decisions/",
     "Freedman, J. L., & Fraser, S. C. (1966). Compliance without pressure: The foot-in-the-door technique. *Journal of Personality and Social Psychology, 4*(2), 195-202. https://doi.org/10.1037/h0023552",
     "G2. (2024). *2024 buyer behavior report: Proving value in the age of AI*. https://research.g2.com/2024-buyer-behavior-report",
     "Gartner. (2025a, May 7). *Gartner sales survey finds 74% of B2B buyer teams demonstrate \"unhealthy conflict\" during the decision process* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-05-07-gartner-sales-survey-finds-74-percent-of-b2b-buyer-teams-demonstrate-unhealthy-conflict-during-the-decision-process",
