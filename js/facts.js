@@ -20,11 +20,11 @@ window.B2B_FACTS = {
       src: "Gartner sales surveys, June 2025 and March 2026." }
   ],
 
-  // The marketing terms under the five moves on slide 5.
-  termsSrc: "Marketing terms. Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022.",
+  // The marketing terms on the bridge slide after the first case (slide 5).
+  termsSrc: "Liability of newness: Stinchcombe, 1965. Perceived risk: Bauer, 1960. Buying center: Webster and Wind, 1972. Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022.",
 
   // ================= 2. How and why does it work? =================
-  // The causal chain, told as five thoughts of the buyer (slide 8). q = what she thinks, s = what research calls it.
+  // The causal chain, told as five thoughts of a buyer (slide 8). q = the thought, in our own words; s = what research calls it.
   chain: [
     { q: "Who are these people?", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
     { q: "If it fails, it is my name on it.", s: "Perceived risk. Personal value counts twice as much", src: "Bauer, 1960; CEB, 2013" },

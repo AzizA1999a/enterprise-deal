@@ -936,19 +936,8 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 #fact-surprised .d-fact .t { font-size: 1.9rem; line-height: 1.22; }
 #chain .d-link .s { font-size: 1.2rem; }
 
-/* ---------- The deck follows one buyer (7 December) ---------- */
-/* Slide 5: the buyer, large, and the five moves aimed at her */
-.d-anna { flex: 1; min-height: 0; display: grid; grid-template-columns: 21rem 1fr; gap: 2.6rem; align-items: center; }
-.d-anna .pic { margin: 0; border: 0.16rem solid var(--ink); border-radius: 1.3rem; overflow: hidden; box-shadow: 0.5rem 0.5rem 0 var(--accent); transform: rotate(-1.2deg); }
-.d-anna .pic img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.d-anna .d-big { font-size: 5.2rem; margin: 0.4rem 0 1rem; }
-.d-anna p { font-family: var(--display); font-weight: 800; font-size: 2.3rem; line-height: 1.22; }
-.d-anna p.no { color: var(--accent); text-shadow: 0.12rem 0.12rem 0 var(--ink); }
-.d-anna .note { margin-top: 1rem; font-size: 0.85rem; }
-.d-anna + .d-moves { margin-top: 1rem; }
-.d-anna + .d-moves .row > div { padding: 0.6rem 0.9rem 0.7rem; row-gap: 0.3rem; }
-.d-anna + .d-moves em { font-size: 1.5rem; }
-/* Slide 6: the hour as a walk to her door */
+/* ---------- Varied slide builds (7 December) ---------- */
+/* Slide 6: the hour as a walk to the door */
 .d-walk { position: relative; flex: 1; min-height: 0; }
 .d-walk svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .d-walk svg path { fill: none; stroke: var(--ink); stroke-width: 0.22rem; stroke-dasharray: 0.15rem 0.75rem; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -968,7 +957,7 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-grid3.tall.d-knock .d-fact:first-child .n { font-size: 6rem; text-shadow: 0.22rem 0.22rem 0 var(--accent); }
 .d-grid3.tall.d-knock .d-fact:first-child .t { flex: none; font-size: 1.6rem; font-weight: 600; margin-bottom: 1.2rem; }
 .d-grid3.tall.d-knock .d-fact:first-child .d-src { color: rgba(255, 246, 230, 0.72); }
-/* Slide 8: her five thoughts */
+/* Slide 8: five thoughts of the buyer */
 .d-think { flex: 1; min-height: 0; display: grid; grid-template-columns: 13rem 1fr; gap: 2rem; align-items: center; }
 .d-think .who { text-align: center; }
 .d-think .who img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border: 0.16rem solid var(--ink); border-radius: 50%; box-shadow: 0.35rem 0.35rem 0 var(--accent); }
