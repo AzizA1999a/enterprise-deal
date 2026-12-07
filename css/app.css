@@ -826,10 +826,11 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 /* slide 17: three forecasts, then the playbook */
 .d-cols.d-head { grid-template-columns: 1fr 1.3fr; gap: 1.5rem; }
 .d-head .d-wfacts { gap: 0.8rem; }
-.d-head .d-wfacts .d-fact { padding: 0.8rem 1.2rem; column-gap: 1.2rem; }
-.d-head .d-wfacts .d-fact .n { font-size: 3.6rem; }
-.d-head .d-wfacts .d-fact .t, .d-head .d-wfacts .d-fact .n + .t { font-size: 1.2rem; line-height: 1.26; }
-.d-head .d-reading { font-size: 1.2rem; padding: 0.8rem 1.2rem; margin-top: 0.2rem; }
+.d-head .d-wfacts .d-fact { padding: 0.65rem 1.1rem; column-gap: 1.1rem; }
+.d-head .d-wfacts .d-fact .n { font-size: 3.3rem; }
+.d-head .d-wfacts .d-fact .t, .d-head .d-wfacts .d-fact .n + .t { font-size: 1.12rem; line-height: 1.25; }
+.d-head .d-reading { font-size: 1.1rem; padding: 0.6rem 1.1rem; }
+.d-head .d-wfacts { gap: 0.65rem; }
 .d-head .d-play { gap: 0.4rem; }
 .d-head .d-play > div { grid-template-columns: 2.2rem 1fr; row-gap: 0; column-gap: 0.9rem; padding: 0.38rem 0.9rem; }
 .d-head .d-play i { width: 2.1rem; height: 2.1rem; font-size: 1.15rem; grid-row: span 2; }
@@ -889,3 +890,13 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-break.one { display: flex; align-items: baseline; gap: 1.4rem; padding: 1.3rem 1.8rem; margin-top: 1.8rem; }
 .d-break.one small { font-size: 1rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-soft); white-space: nowrap; }
 .d-break.one b { font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1; letter-spacing: -0.02em; }
+/* slide 17: a second firm, in small print under our reading. Slide 15: the two failures compared, under the costs. */
+.d-reading small { display: block; font-family: var(--font); font-size: 0.72rem; font-weight: 500; line-height: 1.3; margin-top: 0.45rem; color: rgba(255, 246, 230, 0.78); }
+.d-reading small:empty { display: none; }
+.d-hurtr { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+.d-hurtr .d-reading { font-size: 1.15rem; padding: 0.7rem 1.1rem; }
+/* slide 7: with the four boxes gone, the chain takes the room. */
+#chain .d-link { padding: 1.1rem 1.15rem 1rem; }
+#chain .d-link .k { font-size: 1.58rem; }
+#chain .d-link .s { font-size: 1.06rem; line-height: 1.3; margin-top: 0.2rem; }
+#chain .d-link .d-src { font-size: 0.76rem; padding-top: 0.5rem; }

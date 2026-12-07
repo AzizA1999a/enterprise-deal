@@ -35,6 +35,7 @@
 
   if ($("def-note")) $("def-note").textContent = F.defNote || "";
   if ($("terms-src")) $("terms-src").textContent = F.termsSrc || "";
+  if ($("future-note")) $("future-note").textContent = F.futureNote || "";
 
   if ($("examples")) {
     $("examples").innerHTML = !(F.examples || []).length ? EMPTY : F.examples.map(function (x) {

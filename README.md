@@ -172,6 +172,9 @@ The deck was cut from 31 slides to 19 (plus four reference slides, 20 to 23). Th
 - **Script**: the opening is 0:30 shorter (slides 2 and 4) and the four ways are 0:30 longer (slides 10 and 11). Still 54:00. Handovers: 0:12:00, 0:21:45, 0:33:15, 0:51:00.
 - 57 references (Heide and Weiss, 1995, is back, for switching costs).
 - **Slide 7** no longer names the four ways: the chain ends on one line ("What breaks the chain: lower the buyer's risk"), so slides 10 and 11 are the first time the room sees them. Headline shortened to "Why the door is closed".
+- **Script pass (evening):** every card was read against the slides and `data/cards.json`. Slide 12 now has 3:00 (the clip alone is 1:15); the time came from slides 6, 13 and 15. Still 54:00. Handovers: 0:11:45, 0:21:30, 0:33:30, 0:51:00. Slide 2 is cut to about 100 words; slide 7 says the CEB finding that is on its second link; slide 16 gives each table fifteen seconds so eight tables fit in two minutes.
+- **"27th of 36" confirmed** in the article itself (Almquist, Cleghorn and Sherer, 2018: IT infrastructure buyers, loyalty measured by Net Promoter Score, 36 elements beyond table stakes); the source note on slide 12 says so.
+- **Slide 15** ends on a third click: the two failures compared ("Two different mistakes"). **Slide 17** carries the Forrester prediction again, as one small line under "Our reading" (57 references).
 - **Slide 17 lightened:** two forecasts instead of three (the two Gartner predictions that pull apart), shown larger. The Forrester 2027 prediction and its reference are gone (56 references).
 
 ## Changes of 5 December 2026
