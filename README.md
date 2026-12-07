@@ -39,18 +39,18 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
    projector and press **F** for full screen.
 2. Arrow keys (or a clicker) move through the slides. Some slides reveal one item per click.
 3. On a case slide (4, 13 and 23), small controls sit at the bottom left. They are faint until you point at
-   them. On slide 4: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
+   them. On slide 3: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
    **Time is up: show the room's split**, **Show what really happened**. On the next case's slide:
    **Open case 2** (or 3). A case never opens by itself, and each case stays on its own slide: when the game is
    on another case, the controls say which slide and offer a button that goes there.
-4. Students scan the QR code on slide 4, type their name and tap their table number.
+4. Students scan the QR code on slide 3, type their name and tap their table number.
 5. The orange "Your answers" boxes on later slides fill in from the answers as the talk goes on.
 6. In the host panel, **Download CSV files** saves every answer, every player and the event log.
    **Reset game** clears players and results but keeps the game code.
 
 ## How the game is played
 
-- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 4): students tap their
+- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 3): students tap their
   table number and each table becomes a team (the default, eight tables at most), or the app splits everyone
   evenly at random and people move to sit together. A late joiner is asked which table they are at.
 - **A case has three steps.**
@@ -90,7 +90,7 @@ game, choose **Live** on the host panel's first screen.
 
 | File | What it controls |
 |---|---|
-| `data/cards.json` | The three cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen, the group-task cards (`situations`) and start-up names (`sellers`, stored with each table but no longer shown: in the cases a table plays the real company). Slide 5 of the deck repeats case 1's five choices in the same order, so change both together; `test/simulate.js` fails if they differ. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
+| `data/cards.json` | The three cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen, the group-task cards (`situations`) and start-up names (`sellers`, stored with each table but no longer shown: in the cases a table plays the real company). Slide 4 of the deck repeats case 1's five choices in the same order, so change both together; `test/simulate.js` fails if they differ. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
 | `data/benchmarks.json` | The "Real world" line under each dashboard metric. Empty until you fill it in. |
 | `css/theme.css` | The colour palette and font. |
 | `js/config.js` | Team names, the time to decide and the longest reason (`game`), the clip, Supabase connection. |
@@ -140,6 +140,30 @@ it stalls, the connection has probably hung: stop it and run it again. It leaves
 `006_campaign.sql`, `007_retire_old_pages.sql`, `008_teams.sql` and `009_tables.sql` in `supabase/` is the full database: private tables plus the `sim_*` functions that phones call.
 Then `010_pitch.sql`, `011_retire_team_pages.sql` and `012_sign_the_company.sql`. The game uses the `sim_pitch_*` functions of 010 and 012, plus joining, table picking and team storage from the earlier files (`sim_create_game`, `sim_join`, `sim_team_pick`, `sim_team_apply`), which is why those files are kept.
 Phones can never read a table directly, so nobody sees another table's answer early.
+
+## Changes of 6 December 2026: 19 slides
+
+The deck was cut from 31 slides to 19 (plus four reference slides, 20 to 23). The slide numbers in the
+5 December list below are the old ones.
+
+| Now | Slide | Made from |
+|---|---|---|
+| 1 to 5 | Title, context, case 1, "what you just did", roadmap | The separate set-up slide is gone: the case slide itself shows the code, the tables and the three rules. |
+| 6 | What it is, and why now | Two slides. Three numbers instead of four. |
+| 7, 8 | The chain; the buyer is buying a risk | The committee and "do nothing" slides are now links of the chain; their question for the room opens slide 7. |
+| 9 | Case 2 | |
+| 10, 11 | The four ways, two per slide | Five slides. Each row: the way, "Your answers", two findings. |
+| 12 | And price? (the clip; `video.slide` in `js/config.js`) | |
+| 13 | Four tests, each with a real company | Two slides: the tests table gained a fourth column (`co` on each test in `js/facts.js`). "Three that got in" is gone: the room meets two of the three in the cases. |
+| 14 | Case 3 | |
+| 15 | The giant can also hurt you | Two slides: the Powa failure beside the costs. GT Advanced is case 3 itself. |
+| 16 | Group task | |
+| 17 | Where it is heading, and what to do first | Two slides: three forecasts, then the five-step playbook. |
+| 18, 19 | What surprised us; the answer, then "Questions?" | The Questions slide is now the last click of the answer slide, so the recommendation stays on screen. |
+
+- Six references that no slide cites any more were removed from the list (56 remain).
+- The script has 19 cards and still totals 54:00.
+- Slide 4 ("what you just did") was rebuilt from case 1 as the room plays it, and the invented start-up names are no longer shown anywhere. `node test/simulate.js` fails if slide 4's five moves differ from case 1's options, or if any file in `js/` does not parse.
 
 ## Changes of 5 December 2026
 

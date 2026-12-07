@@ -773,3 +773,98 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-moves b { font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
 .d-moves em { grid-column: 1 / -1; font-style: normal; font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--accent-text); line-height: 1.05; }
 .d-moves span { grid-column: 1 / -1; font-size: 1rem; color: var(--muted); font-weight: 500; }
+
+/* ================= the 19-slide deck: merged slides ================= */
+/* slide 6: what it is, and why now */
+.d-def { font-size: 1.05rem; line-height: 1.35; color: var(--muted); font-weight: 500; margin: 0 0 0.8rem; }
+.d-grid3.tall.d-now .d-fact { padding: 1rem 1.3rem; }
+.d-grid3.tall.d-now .d-fact .n { font-size: 4.4rem; }
+.d-grid3.tall.d-now .d-fact .t { font-size: 1.3rem; margin-top: 0.6rem; }
+.d-grid3.tall.d-now .d-fact.charted .d-chart { height: 7.4rem; margin-bottom: 0.3rem; }
+.d-grid3.tall.d-now .d-fact.charted .d-chart .v { font-size: 2.2rem; }
+.d-grid3.tall.d-now .d-fact.charted .d-chart .x { font-size: 1rem; }
+.d-grid3.tall.d-now .d-fact.charted .d-chart .grp:only-child .cols { margin-bottom: 1.8rem; }
+.d-grid3.tall.d-now + .d-take { margin-top: 0.8rem; font-size: 1.6rem; }
+
+/* slides 10 and 11: two ways per slide. Each row: the way, your answers, the research */
+.d-wrows { flex: 1; min-height: 0; display: grid; gap: 0.9rem; align-content: start; }
+.d-wrow { display: grid; grid-template-columns: 14rem 1fr 1.3fr; gap: 1.3rem; align-items: stretch; }
+.d-wrow .wt { background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1rem; overflow: hidden; box-shadow: 0.3rem 0.3rem 0 var(--ink); display: flex; flex-direction: column; }
+.d-wrow .wt img { display: block; width: 100%; flex: 1 1 5.5rem; min-height: 0; height: 5.5rem; object-fit: cover; border-bottom: 0.14rem solid var(--ink); }
+.d-wrow .wt > div { padding: 0.6rem 0.9rem 0.75rem; display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.6rem; row-gap: 0.3rem; align-items: center; }
+.d-wrow .wt i { font-style: normal; font-family: var(--display); font-weight: 800; background: var(--accent); color: var(--accent-ink); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; }
+.d-wrow .wt b { font-family: var(--display); font-weight: 800; font-size: 1.4rem; line-height: 1.05; }
+.d-wrow .wt span { grid-column: 1 / -1; font-size: 0.92rem; color: var(--muted); font-weight: 600; line-height: 1.2; }
+.d-wrow .wa, .d-wrow .wf { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.d-wrow .wa .d-tag, .d-wrow .wf .d-tag { align-self: flex-start; }
+.d-wrow .wa .d-small { font-size: 0.95rem; margin: 0; }
+/* the answers box here is short: the count and one reason, in the table's words */
+.d-wrow .s-panel { padding: 0.7rem 1rem; box-shadow: 0.2rem 0.2rem 0 var(--ink); }
+.d-wrow .s-panel h3 { display: none; }
+.d-wrow .s-panel h3 + .muted { display: none; }
+.d-wrow .s-panel p.muted { font-size: 0.95rem; margin: 0.15rem 0 0; }
+.d-wrow .s-panel .quote.small { font-size: 1.05rem; margin-top: 0.35rem !important; }
+.d-wrow .s-panel p.muted:first-of-type { margin-top: 0 !important; font-weight: 700; color: var(--ink); }
+.d-wrow .s-panel .quote ~ .quote, .d-wrow .s-panel .quote ~ .quote + p { display: none; }
+.d-wrow .s-panel .stat .n { font-size: 2.2rem; }
+.d-wfacts { display: grid; gap: 0.5rem; align-content: start; }
+.d-wfacts .d-fact { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; padding: 0.5rem 1rem; box-shadow: 0.2rem 0.2rem 0 var(--ink); }
+.d-wfacts .d-fact .n { font-size: 2.3rem; white-space: nowrap; }
+.d-wfacts .d-fact .t, .d-wfacts .d-fact .n + .t { margin-top: 0; font-size: 1.05rem; line-height: 1.24; }
+.d-wfacts .d-fact .t:first-child { grid-column: 1 / -1; }
+.d-wfacts .d-fact .d-src { grid-column: 1 / -1; margin-top: 0.3rem; }
+
+/* slide 13: four tests, each with a real company */
+.d-fit.co { border-spacing: 0 0.4rem; }
+.d-fit.co td { font-size: 1.15rem; padding: 0.32rem 1rem; vertical-align: middle; }
+.d-fitbox .d-fit th { padding-bottom: 0; }
+.d-fit.co td:first-child { width: 25%; }
+.d-fit.co .crit { display: none; }
+.d-fit.co .q { font-size: 1.35rem; }
+.d-fit.co td.yes { width: 23%; }
+.d-fit.co td.no { width: 17%; }
+.d-fit.co td.co { background: var(--good-soft); font-size: 1.1rem; }
+.d-fit.co td.co.poor { background: var(--accent-soft); }
+.d-fit.co td.co b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.3rem; line-height: 1.1; margin-bottom: 0.15rem; }
+
+/* slide 15: the second failure beside the costs */
+.d-cols.d-hurt { grid-template-columns: 1fr 1.1fr; gap: 1.6rem; }
+.d-fails.one { grid-template-columns: 1fr; }
+.d-hurt .d-fail { padding: 1rem 1.3rem; }
+.d-hurt .d-fail .nm { font-size: 1.7rem; }
+.d-hurt .d-fail ol { gap: 0.8rem; margin-top: 0.4rem; }
+.d-hurt .d-fail ol { gap: 0.9rem; }
+.d-hurt .d-fail li { font-size: 1.4rem; }
+.d-hurt .d-fail li span { font-size: 1.15rem; }
+.d-hurt .d-fail .lesson { font-size: 1.2rem; padding: 0.65rem 1rem; }
+.d-lim { gap: 0.7rem; }
+.d-lim { gap: 0.55rem; }
+.d-lim .d-fact { padding: 0.5rem 1.1rem; }
+.d-lim .d-fact .n { font-size: 2.3rem; }
+.d-lim .d-fact .t, .d-lim .d-fact .n + .t { font-size: 1.15rem; }
+
+/* slide 17: three forecasts, then the playbook */
+.d-cols.d-head { grid-template-columns: 1fr 1.3fr; gap: 1.5rem; }
+.d-head .d-wfacts { gap: 0.5rem; }
+.d-head .d-wfacts .d-fact { padding: 0.5rem 0.9rem; }
+.d-head .d-wfacts .d-fact .n { font-size: 2.1rem; }
+.d-head .d-wfacts .d-fact .t, .d-head .d-wfacts .d-fact .n + .t { font-size: 1rem; }
+.d-head .d-reading { font-size: 1.02rem; padding: 0.55rem 0.9rem; }
+.d-head .d-play { gap: 0.4rem; }
+.d-head .d-play > div { grid-template-columns: 2.2rem 1fr; row-gap: 0; column-gap: 0.9rem; padding: 0.38rem 0.9rem; }
+.d-head .d-play i { width: 2.1rem; height: 2.1rem; font-size: 1.15rem; grid-row: span 2; }
+.d-head .d-play b { font-size: 1.3rem; }
+.d-head .d-play b .d-src { display: none; }
+.pb-src { display: none; }
+.d-head .pb-src { display: block; margin-top: 0.5rem; visibility: hidden; }
+.d-head:has(.d-play .step.shown) .pb-src { visibility: visible; }
+.d-head .d-play span { grid-column: 2; font-size: 1.08rem; }
+.d-head .pb-tag { visibility: hidden; }
+.d-head:has(.d-play .step.shown) .pb-tag { visibility: visible; }
+
+/* slide 19: the answer stays up for the questions */
+.d-qa { margin-top: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; background: var(--brand); color: var(--brand-ink); border: 0.14rem solid var(--ink); border-radius: 1rem; padding: 0.6rem 1.4rem; box-shadow: 0.3rem 0.3rem 0 var(--accent); }
+.d-qa b { font-family: var(--display); font-weight: 800; font-size: 2.1rem; line-height: 1.1; }
+.d-qa .d-team span { color: var(--ink); }
+/* slide 13 opens on its question alone: the table's headings and sources wait for the first row */
+.d-fitbox:not(:has(.step.shown)) th, .d-fitbox:not(:has(.step.shown)) .d-src { visibility: hidden; }

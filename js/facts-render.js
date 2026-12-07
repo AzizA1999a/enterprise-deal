@@ -68,13 +68,17 @@
   }
 
   if ($("fit")) {
+    // "co" is one real company per test (name, one sentence, its source): the fourth column
+    var withCo = (F.fit || []).some(function (x) { return x.co; });
     $("fit").innerHTML = !(F.fit || []).length ? EMPTY :
-      '<table class="d-fit"><tr><th>Ask yourself</th><th>Go after enterprises when</th><th>Think twice when</th></tr>' + F.fit.map(function (x) {
+      '<table class="d-fit' + (withCo ? " co" : "") + '"><tr><th>Ask yourself</th><th>Go after giants when</th><th>Think twice when</th>' + (withCo ? "<th>A real company</th>" : "") + "</tr>" + F.fit.map(function (x) {
         return '<tr class="step"><td>' + (x.crit ? '<div class="crit">' + esc(x.crit) + "</div>" : "") + '<div class="q">' + esc(x.test) + "</div>" +
-          '</td><td class="yes"><b>Yes: </b>' + esc(x.yes) + '</td><td class="no"><b>No: </b>' + esc(x.no) + "</td></tr>";
+          '</td><td class="yes"><b>Yes: </b>' + esc(x.yes) + '</td><td class="no"><b>No: </b>' + esc(x.no) + "</td>" +
+          (withCo ? '<td class="co' + (x.co && x.co.fit === "poor" ? " poor" : "") + '">' + (x.co ? "<b>" + esc(x.co.name) + "</b>" + esc(x.co.t) : "") + "</td>" : "") + "</tr>";
       }).join("") + "</table>" +
-      // one source line for the whole table, test by test
-      '<div class="d-src" style="margin-top:0.2rem">Sources. ' + F.fit.map(function (x, i) { return x.src ? "Test " + (i + 1) + ": " + esc(x.src) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>";
+      // one source line for the whole table, test by test, then the companies
+      '<div class="d-src" style="margin-top:0.2rem">Tests. ' + F.fit.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(x.src) : ""; }).filter(Boolean).join(" \u00b7 ") + "." +
+      (withCo ? " Companies. " + F.fit.map(function (x) { return x.co && x.co.src ? esc(x.co.src) : ""; }).filter(Boolean).join("; ") + "." : "") + "</div>";
   }
 
   function story(el, cs, art) {
@@ -91,7 +95,9 @@
   if ($("playbook")) {
     $("playbook").innerHTML = !(F.playbook || []).length ? EMPTY : '<div class="d-play">' + F.playbook.map(function (x, i) {
       return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + (x.src ? '<small class="d-src">' + esc(x.src) + "</small>" : "") + "</b><span><em>Watch out: </em>" + esc(x.watch) + "</span></div>";
-    }).join("") + "</div>";
+    }).join("") + "</div>" +
+      // the same sources in one line, for a layout too tight to carry one under every step
+      '<div class="d-src pb-src">Sources. ' + F.playbook.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(String(x.src).replace(/\.$/, "")) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>";
   }
 
   // references: split evenly over the reference slides

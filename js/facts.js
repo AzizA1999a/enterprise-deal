@@ -8,27 +8,16 @@ window.B2B_FACTS = {
 
   // ================= 1. What is it, and why now? =================
   defNote: "Researchers call it using start-ups as suppliers, or venture clienting: the large firm gets new technology by buying it, not by investing in the start-up. (Kurpjuweit and Wagner, 2020; Weiblen and Chesbrough, 2015; Baumg\u00e4rtner et al., 2025)",
-  size: [
+  // One slide: how common it is, who gets the money, and how buyers now like to buy.
+  phenomenon: [
     { n: "~40%", t: "of the world's 500 largest companies buy from start-ups as a \"venture client\".",
       src: "Dushnitsky, Garcia, Netessine and Yakubovich, Mack Institute (Wharton), 2025. Read from annual reports and websites as of January 2024, coded with AI and spot-checked; not confirmed with the companies." },
-    { n: "$77.3 bn", t: "is the enterprise AI application market in 2026, up from $19 bn a year earlier.",
-      src: "Menlo Ventures, The State of Enterprise AI, Nov 2026. An investor's own estimate, at annualized run rate." }
-  ],
-  whynow: [
     { chart: { unit: "%", max: 100, bars: [{ label: "2024", value: 36, base: true }, { label: "2025", value: 63, base: true }, { label: "2026", value: 77 }] },
       t: "Share of enterprise AI application spending that goes to AI-native companies.",
       src: "Menlo Ventures, Dec 2025 and Nov 2026. Investor source. 2026 includes OpenAI and Anthropic; without them, start-ups take 61%." },
     { chart: { unit: "%", max: 100, bars: [{ label: "2025", value: 61, base: true }, { label: "2026", value: 67 }] },
       t: "B2B buyers who prefer to buy without a sales rep.",
       src: "Gartner sales surveys, June 2025 and March 2026." }
-  ],
-  examples: [
-    { name: "Harvey and Allen & Overy", year: "2023", how: "A beta from November 2022: about 3,500 lawyers asked about 40,000 questions before the firm announced the partnership.",
-      way: "Got in with: a small first step", src: "Allen & Overy press release, 15 Feb 2023. The buyer's own account." },
-    { name: "Celonis and Siemens", year: "2011", how: "About 1,500 handwritten letters to large companies. Siemens' audit department tried the software the year Celonis launched.",
-      way: "Got in with: a personal approach, then one department", src: "Celonis; Munich Startup (Ring), 2025. Company-told story." },
-    { name: "Snowflake and Capital One", year: "2020 filing", how: "One early enterprise customer was about 17% of revenue in fiscal 2019. Existing customers then spent 158% of the year before.",
-      way: "Got in, then: land and expand", src: "Snowflake Inc., Form S-1, 2020." }
   ],
 
   // The marketing terms on the bridge slide after the first case.
@@ -48,51 +37,26 @@ window.B2B_FACTS = {
     { t: "Why: a loss weighs more than an equal gain. If the purchase fails, the loss is the buyer's own.",
       src: "Kahneman and Tversky, Econometrica, 1979 (prospect theory). The second sentence is our reading." }
   ],
-  incumbent: [
-    { n: "40-60%", t: "of deals are lost to nobody. The customer says they want to buy, then does nothing.",
-      src: "Dixon and McKenna, Harvard Business Review, June 2022. From 2.5 million recorded sales conversations; the authors sell related training." },
-    { t: "People disproportionately stick with the option they already have.",
-      src: "Samuelson and Zeckhauser, Journal of Risk and Uncertainty, 1988. Experiments, and real health-plan and retirement choices." },
-    { t: "Buyers of new technology face high uncertainty, and switching costs that tie them to the vendor they already use.",
-      src: "Heide and Weiss, Journal of Marketing, 1995. Survey of buyers of computer workstations." }
-  ],
-  committee: [
-    { n: "5 to 16", t: "people sit in a B2B buying group, across as many as four functions.",
-      src: "Gartner press release, 7 May 2025." },
-    { n: "13", t: "people inside the company, and nine outside it, influence a typical buying decision.",
-      src: "Forrester (Winters), The State of Business Buying 2026, Jan 2026. Survey of nearly 18,000 business buyers." },
-    { t: "Marketing has called this the buying center since 1972: buying is a group decision.",
-      src: "Webster and Wind, Journal of Marketing, 1972." }
-  ],
   trust: [
     { n: "~90%", t: "of B2B buyers end up buying from a vendor that was already on their list on day one.",
       src: "Dave et al., Bain and Company, June 2026. Survey of 750 buyers. Measures familiarity, not introductions." },
-    { t: "Why it works: outsiders who cannot judge a young firm judge the company it keeps. Start-ups with prominent partners went public faster and at higher valuations.",
-      src: "Stuart, Hoang and Hybels, Administrative Science Quarterly, 1999. Biotechnology firms. Measures investors, not customers." },
-    { t: "We found no solid public study that compares warm introductions with cold outreach in B2B. The popular \"84% start with a referral\" traces back to a vendor's marketing page.",
-      src: "Our own source check." }
+    { t: "Why it works: outsiders who cannot judge a young firm judge the company it keeps.",
+      src: "Stuart, Hoang and Hybels, Administrative Science Quarterly, 1999. Biotechnology firms. Measures investors, not customers." }
   ],
   proof: [
     { n: "80%", t: "of organizations require a security or privacy assessment before they buy software.",
       src: "G2, 2024 Buyer Behavior Report. Over 1,900 software buyers. G2 sells related products." },
-    { t: "Why buyers insist: Walgreens put Theranos blood tests in 40 of its stores. It later sued for $140 million, and paid $44 million to patients.",
-      src: "Fortune (Kokalitcheva), Nov 2016; Axios (Rubin), Sept 2023." },
-    { t: "Why it works: the buyer cannot see quality, so the seller sends a signal that is costly to fake. A reference customer is one way a supplier earns legitimacy.",
+    { t: "Why it works: the buyer cannot see quality, so the seller sends a signal that is costly to fake, such as a reference customer.",
       src: "Spence, 1973; Kirmani and Rao, Journal of Marketing, 2000; Wiik et al., Industrial Marketing Management, 2025." }
   ],
   pilot: [
-    { t: "Why it works: an innovation that can be tried on a limited basis feels less risky. And people who say yes to a small request are more likely to say yes to a larger one.",
+    { t: "Why it works: what can be tried on a small scale feels less risky. And a small yes makes a larger yes more likely.",
       src: "Rogers, Diffusion of Innovations, 2003 (trialability); Freedman and Fraser, 1966 (experiments with individuals)." },
     { n: "50%+", t: "of generative-AI projects were abandoned after the proof of concept, Gartner finds.",
-      src: "Gartner (Chandrasekaran), Jan 2026. All generative-AI projects, not only those with start-ups." },
-    { t: "Palantir told investors it wins large accounts with short pilots \"at no or low cost\" to the customer, and runs them at a loss.",
-      src: "Palantir Technologies, Form S-1, 2020." }
+      src: "Gartner (Chandrasekaran), Jan 2026. All generative-AI projects, not only those with start-ups." }
   ],
   partner: [
-    { chart: { unit: "%", max: 100, groups: [
-        { label: "Start-ups that were satisfied", bars: [{ label: "One unit", value: 84 }, { label: "Company-wide", value: 57, base: true }] },
-        { label: "Start-ups that hit their financial goals", bars: [{ label: "One unit", value: 56 }, { label: "Company-wide", value: 29, base: true }] }] },
-      t: "Start-ups did better when they partnered with one business unit than with a company-wide program.",
+    { n: "84%", t: "of start-ups that partnered with one business unit were satisfied. With a company-wide program: 57%.",
       src: "D\u00f6rner et al., McKinsey, Can't buy love, 2020. Start-ups in Germany, Austria and Switzerland." },
     { n: "95%", t: "of Microsoft's commercial revenue flows through its partner ecosystem.",
       src: "Schuster, Official Microsoft Blog, Feb 2019. The company's own claim." }
@@ -120,40 +84,24 @@ window.B2B_FACTS = {
     { crit: "Deal size and margin", test: "Is one deal worth months of selling?",
       yes: "A large, recurring contract.",
       no: "Cheap enough to buy online.",
-      src: "Janz, 2014; Leslie and Holloway, 2006" },
+      src: "Janz, 2014; Leslie and Holloway, 2006",
+      co: { name: "Atlassian", fit: "poor", t: "Too cheap for a sales force, so it sold online. 79 of the Fortune 100 bought anyway.", src: "Atlassian, Form F-1, 2015" } },
     { crit: "Product type", test: "How big a leap is it for the buyer?",
       yes: "A contained problem that one department owns.",
       no: "It replaces a core system.",
-      src: "Robinson, Faris and Wind, 1967; Anderson, Chu and Weitz, 1987" },
+      src: "Robinson, Faris and Wind, 1967; Anderson, Chu and Weitz, 1987",
+      co: { name: "Slack at IBM", fit: "good", t: "One team of 68 engineers in 2014. About 300,000 users by 2020.", src: "CNBC (Feiner), Feb 2020; Slack, Form 8-K, Feb 2020" } },
     { crit: "Proof", test: "Can you prove it works?",
-      yes: "A reference customer, a certificate, or a result the buyer can measure.",
+      yes: "A reference, a certificate, or a result the buyer can measure.",
       no: "Proof takes years of use.",
-      src: "Spence, 1973; G2, 2024" },
+      src: "Spence, 1973; G2, 2024",
+      co: { name: "CrowdStrike", fit: "good", t: "US government security authorization in 2018. 44 of the Fortune 100 by January 2019.", src: "CrowdStrike, Form S-1, 2019" } },
     { crit: "Purchase frequency and relationship", test: "Does it grow after the first sale?",
       yes: "Use spreads from one unit to the next.",
       no: "A one-off purchase.",
-      src: "Jain, ChartMogul, 2023" }
+      src: "Jain, ChartMogul, 2023",
+      co: { name: "Datadog", fit: "good", t: "Existing customers spent 146% of the year before.", src: "Datadog, Form S-1, 2019" } }
   ],
-  // Named cases for the four tests. fit: "good" or "poor"; tag is the small label on the card.
-  fitcases: [
-    { name: "Slack and IBM", fit: "good", tag: "Good fit · 2014 to 2020",
-      how: "IBM's use began in 2014 with one team of 68 engineers. By 2020 about 300,000 people there used it, and IBM was Slack's largest customer.",
-      test: "Tests 2 and 4: a small leap for one team, then it spread",
-      src: "CNBC (Feiner), Feb 2020, citing a Slack spokesperson; Slack, Form 8-K, Feb 2020." },
-    { name: "Datadog", fit: "good", tag: "Good fit · 2019 filing",
-      how: "594 customers each paid $100,000 or more a year and brought in about 72% of recurring revenue. Existing customers spent 146% of the year before.",
-      test: "Tests 1 and 4: deals big enough to fund the sale, and they grow",
-      src: "Datadog, Form S-1, 2019. The company's own measures." },
-    { name: "CrowdStrike", fit: "good", tag: "Good fit · 2019 filing",
-      how: "It won US government security authorization (FedRAMP) in September 2018. By January 2019, 44 of the Fortune 100 were customers.",
-      test: "Test 3: proof a buyer can check",
-      src: "CrowdStrike, Form S-1, 2019. Founded in 2011, so no longer young by then." },
-    { name: "Atlassian", fit: "poor", tag: "Failed test 1 · 2015 filing",
-      how: "Its entry price was \"orders-of-magnitude less\" than enterprise software, so it hired no sales force and sold online. 79 of the Fortune 100 became customers anyway.",
-      test: "Test 1 failed: too cheap for a sales team, so it sold online instead",
-      src: "Atlassian, Form F-1, 2015." }
-  ],
-
   // ================= 4. Where does it fall short? =================
   limits: [
     { n: "45% / 55%", t: "of corporates and of start-ups say they are dissatisfied with their partnerships.",
@@ -165,6 +113,7 @@ window.B2B_FACTS = {
     { t: "Stay away for now if your price is near $10k a year, you cannot fund a long sale, or one buyer would be most of your revenue.",
       src: "Our reading of Janz (2014), Leslie and Holloway (2006) and Irvine et al. (2016)." }
   ],
+  // Case 3 is GT Advanced and Apple (data/cards.json). This is the second failure, shown after it.
   failures: [
     { title: "Powa, a start-up, 2015\u201316",
       points: [
@@ -173,15 +122,7 @@ window.B2B_FACTS = {
         { t: "February 2016: it went into administration.", s: "Its biggest investor had called in its loans." }
       ],
       lesson: "A letter of intent from a giant is interest, not revenue.",
-      src: "Cellan-Jones, BBC News, March 2016, from unnamed insiders; Warmoll, Accountancy Age, March 2016. The lesson is our reading." },
-    { title: "GT Advanced and Apple, 2013\u201314",
-      points: [
-        { t: "October 2013: it signs with Apple, exclusively.", s: "A loan of up to $578 million. No minimum purchase." },
-        { t: "Apple does not use its sapphire for the iPhone 6 screen.", s: "Its only customer is not buying." },
-        { t: "6 October 2014: bankruptcy.", s: "Less than a year after signing." }
-      ],
-      lesson: "Exclusivity without a commitment to buy leaves all the risk with the small firm.",
-      src: "GT Advanced Technologies, Form 10-Q, 2014; Heller, CFO, Nov 2014. A listed supplier, not a start-up. It blamed the terms; Apple disputed that." }
+      src: "Cellan-Jones, BBC News, March 2016, from unnamed insiders; Warmoll, Accountancy Age, March 2016. The lesson is our reading." }
   ],
 
   // ================= 6. Where is it heading? =================
@@ -237,27 +178,22 @@ window.B2B_FACTS = {
     "Gartner. (2025d, November 14). *Strategic predictions for 2026: How AI's underestimated influence is reshaping business*. https://www.gartner.com/en/articles/strategic-predictions-for-2026",
     "Gartner. (2026, March 9). *Gartner sales survey finds 67% of B2B buyers prefer a rep-free experience* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2026-03-09-gartner-sales-survey-finds-67-percent-of-b2b-buyers-prefer-a-rep-free-experience",
     "GT Advanced Technologies Inc. (2014). *Form 10-Q for the quarterly period ended June 28, 2014*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/0001394954/000144530514003496/gtatq2cy2014-10q.htm",
-    "Heide, J. B., & Weiss, A. M. (1995). Vendor consideration and switching behavior for buyers in high-technology markets. *Journal of Marketing, 59*(3), 30-43. https://doi.org/10.1177/002224299505900303",
     "Heller, M. (2014, November 12). Glass supplier accuses Apple of \"bait and switch\". *CFO*. https://www.cfo.com/news/glass-supplier-accuses-apple-of-bait-and-switch/664792/",
     "Irvine, P. J., Park, S. S., & Y\u0131ld\u0131zhan, \u00c7. (2016). Customer-base concentration, profitability, and the relationship life cycle. *The Accounting Review, 91*(3), 883-906. https://doi.org/10.2308/accr-51246",
     "Jain, S. (2023, November 1). *SaaS retention report 2023*. ChartMogul. https://chartmogul.com/reports/saas-retention-report/",
     "Janz, C. (2014, October 27). *Five ways to build a $100 million business*. Point Nine. https://writing.pointnine.com/p/five-ways-to-build-a-100-million",
     "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. *Econometrica, 47*(2), 263-292. https://doi.org/10.2307/1914185",
     "Kirmani, A., & Rao, A. R. (2000). No pain, no gain: A critical review of the literature on signaling unobservable product quality. *Journal of Marketing, 64*(2), 66-79. https://doi.org/10.1509/jmkg.64.2.66.18000",
-    "Kokalitcheva, K. (2016, November 8). Walgreens sues Theranos for $140 million for breach of contract. *Fortune*. https://fortune.com/2016/11/08/walgreens-theranos-lawsuit/",
     "Kotler, P., Keller, K. L., & Chernev, A. (2022). *Marketing management* (16th ed.). Pearson.",
     "Kurpjuweit, S., & Wagner, S. M. (2020). Startup supplier programs: A new model for managing corporate-startup partnerships. *California Management Review, 62*(3), 64-85. https://doi.org/10.1177/0008125620914995",
     "Leslie, M., & Holloway, C. A. (2006, July-August). The sales learning curve. *Harvard Business Review, 84*(7-8), 114-123. https://hbr.org/2006/07/the-sales-learning-curve",
     "Moore, G. A. (1991). *Crossing the chasm*. HarperBusiness.",
-    "Palantir Technologies Inc. (2020). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1321655/000119312520230013/d904406ds1.htm",
     "Ring, K. (2025, November 6). *The Celonis story: Almost too good to be true*. Munich Startup. https://www.munich-startup.de/en/132216/the-celonis-story-almost-too-good-to-be-true/",
     "Robinson, P. J., Faris, C. W., & Wind, Y. (1967). *Industrial buying and creative marketing*. Allyn & Bacon.",
     "Rogers, E. M. (2003). *Diffusion of innovations* (5th ed.). Free Press.",
-    "Rubin, A. (2023, September 11). Walgreens settles lawsuit with Theranos patients for $44 million. *Axios*. https://www.axios.com/2023/09/11/walgreens-theranos-class-action-settlement-44-million",
     "Samuelson, W., & Zeckhauser, R. (1988). Status quo bias in decision making. *Journal of Risk and Uncertainty, 1*(1), 7-59. https://doi.org/10.1007/BF00055564",
     "Schuster, G. (2019, February 5). *Inspired and powered by partners*. Official Microsoft Blog. https://blogs.microsoft.com/blog/2019/02/05/inspired-and-powered-by-partners/",
     "Slack Technologies, Inc. (2020, February 10). *Form 8-K*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1764925/000176492520000131/a8-kxitem701.htm",
-    "Snowflake Inc. (2020). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1640147/000162828020013010/snowflakes-1.htm",
     "Spence, M. (1973). Job market signaling. *The Quarterly Journal of Economics, 87*(3), 355-374. https://doi.org/10.2307/1882010",
     "Stinchcombe, A. L. (1965). Social structure and organizations. In J. G. March (Ed.), *Handbook of organizations* (pp. 142-193). Rand McNally.",
     "Stuart, T. E., Hoang, H., & Hybels, R. C. (1999). Interorganizational endorsements and the performance of entrepreneurial ventures. *Administrative Science Quarterly, 44*(2), 315-349. https://doi.org/10.2307/2666998",
@@ -269,6 +205,5 @@ window.B2B_FACTS = {
     "Webster, F. E., Jr., & Wind, Y. (1972). A general model for understanding organizational buying behavior. *Journal of Marketing, 36*(2), 12-19. https://doi.org/10.1177/002224297203600204",
     "Weiblen, T., & Chesbrough, H. W. (2015). Engaging with startups to enhance corporate innovation. *California Management Review, 57*(2), 66-90. https://doi.org/10.1525/cmr.2015.57.2.66",
     "Wiik, J., Koporcic, N., Markovic, S., & Aarikka-Stenroos, L. (2025). B2B customer referencing in a community of practice context: Conceptualizing legitimating mechanisms in the health technology sector. *Industrial Marketing Management, 127*, 29-43. https://doi.org/10.1016/j.indmarman.2025.03.005",
-    "Winters, B. (2026, January 21). *The state of business buying, 2026*. Forrester. https://www.forrester.com/blogs/state-of-business-buying-2026/",
   ]
 };
