@@ -193,6 +193,19 @@ Asked for because the deck felt packed. No slide was added or removed (19 + refe
 - **Slide 2** lost its "How the hour works" bar: slide 3 now does that job.
 - **Script**: 20 cards. The new card is 0:30, so the plan is 51:30 (10 percent slow 56:39, fast 46:21). Handovers: 0:11:15, 0:20:15, 0:30:30, 0:47:00. On case 1 the three rules on the screen are no longer read out: slide 3 has just said them.
 
+### 7 December, later: the deck follows one buyer
+Asked for because the slides felt generic and all built the same way. Still 20 slides + references; no source added or removed; the cases and the game are untouched.
+- **Anna** is an invented buyer at a large company (picture: `art/buyer.jpg`). Slide 5 introduces her after case 1 and says she is invented. To rename her, replace "Anna" in `deck.html`, `js/facts.js`, `js/facts-render.js` and `script.html`.
+- **Slide 5** (was the bridge): "This is Anna", then case 1's five moves with their marketing terms. `test/simulate.js` still checks the five titles.
+- **Slide 6**: the roadmap is a walk to her door, six stops, each with the brief's question under it.
+- **Slide 7**: one large figure and two charts, instead of three equal cards.
+- **Slide 8**: the causal chain is her five thoughts (`chain` in `js/facts.js`: `q` is the thought, `s` what research calls it). Same findings and sources; Bauer (1960) for perceived risk now sits here.
+- **Slides 11 and 12**: each way answers one of her thoughts, and carries its marketing term.
+- **Slide 19**: the armchair picture (`art/incumbent.jpg`) and three surprises in a column.
+- Kickers say "Stop 1" to "Stop 6"; the bar at the top still names the brief's six questions.
+- **Script**: cards 5 to 9, 11, 12, 14 and 16 to 19 follow her. Plan unchanged at 51:30.
+- Checked: layout of all 20 slides with 8 tables, 6 tables and no game, opened and fully clicked; the script against the slides, `js/facts.js` and `data/cards.json` (her thoughts, the captions, the five moves, the case facts, every number said); both tests.
+
 ## Changes of 5 December 2026
 
 - **The game is now three real cases, not a contest.** Celonis and Siemens (slide 4), Harvey and Allen & Overy (slide 13), GT Advanced and Apple (slide 23). No buyers, no votes, no points, no winner. No database change.

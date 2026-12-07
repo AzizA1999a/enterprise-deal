@@ -935,3 +935,88 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-grid3.tall.d-answer:not(.d-context) .d-fact .t { font-size: 2.1rem; line-height: 1.2; }
 #fact-surprised .d-fact .t { font-size: 1.9rem; line-height: 1.22; }
 #chain .d-link .s { font-size: 1.2rem; }
+
+/* ---------- The deck follows one buyer (7 December) ---------- */
+/* Slide 5: the buyer, large, and the five moves aimed at her */
+.d-anna { flex: 1; min-height: 0; display: grid; grid-template-columns: 21rem 1fr; gap: 2.6rem; align-items: center; }
+.d-anna .pic { margin: 0; border: 0.16rem solid var(--ink); border-radius: 1.3rem; overflow: hidden; box-shadow: 0.5rem 0.5rem 0 var(--accent); transform: rotate(-1.2deg); }
+.d-anna .pic img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.d-anna .d-big { font-size: 5.2rem; margin: 0.4rem 0 1rem; }
+.d-anna p { font-family: var(--display); font-weight: 800; font-size: 2.3rem; line-height: 1.22; }
+.d-anna p.no { color: var(--accent); text-shadow: 0.12rem 0.12rem 0 var(--ink); }
+.d-anna .note { margin-top: 1rem; font-size: 0.85rem; }
+.d-anna + .d-moves { margin-top: 1rem; }
+.d-anna + .d-moves .row > div { padding: 0.6rem 0.9rem 0.7rem; row-gap: 0.3rem; }
+.d-anna + .d-moves em { font-size: 1.5rem; }
+/* Slide 6: the hour as a walk to her door */
+.d-walk { position: relative; flex: 1; min-height: 0; }
+.d-walk svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.d-walk svg path { fill: none; stroke: var(--ink); stroke-width: 0.22rem; stroke-dasharray: 0.15rem 0.75rem; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.d-walk .pin { position: absolute; width: 10.6rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+.d-walk .pin.lo { top: calc(60% - 1.5rem); }
+.d-walk .pin.hi { bottom: calc(64% - 1.5rem); flex-direction: column-reverse; }
+.d-walk .pin i { flex: none; font-style: normal; font-family: var(--display); font-weight: 800; font-size: 1.5rem; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); border: 0.14rem solid var(--ink); box-shadow: 0.18rem 0.18rem 0 var(--ink); }
+.d-walk .pin span { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.d-walk .pin b { font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.08; }
+.d-walk .pin small { font-size: 0.82rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
+.d-walk .pin u { text-decoration: none; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; background: var(--brand); color: var(--brand-ink); border-radius: 999px; padding: 0.22em 0.85em; white-space: nowrap; }
+.d-walk .door { position: absolute; margin: 0; left: 89%; right: 0; top: 16%; bottom: 14%; border: 0.16rem solid var(--ink); border-radius: 1.2rem; overflow: hidden; box-shadow: 0.45rem 0.45rem 0 var(--accent); }
+.d-walk .door img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
+/* Slide 7: one large figure and two supporting charts, not three equal cards */
+.d-grid3.tall.d-knock { grid-template-columns: 1.15fr 1fr 1fr; }
+.d-grid3.tall.d-knock .d-fact:first-child { background: var(--brand); color: var(--brand-ink); border-color: var(--ink); justify-content: center; }
+.d-grid3.tall.d-knock .d-fact:first-child .n { font-size: 6rem; text-shadow: 0.22rem 0.22rem 0 var(--accent); }
+.d-grid3.tall.d-knock .d-fact:first-child .t { flex: none; font-size: 1.6rem; font-weight: 600; margin-bottom: 1.2rem; }
+.d-grid3.tall.d-knock .d-fact:first-child .d-src { color: rgba(255, 246, 230, 0.72); }
+/* Slide 8: her five thoughts */
+.d-think { flex: 1; min-height: 0; display: grid; grid-template-columns: 13rem 1fr; gap: 2rem; align-items: center; }
+.d-think .who { text-align: center; }
+.d-think .who img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border: 0.16rem solid var(--ink); border-radius: 50%; box-shadow: 0.35rem 0.35rem 0 var(--accent); }
+.d-think .who b { display: block; margin-top: 0.7rem; font-family: var(--display); font-weight: 800; font-size: 1.5rem; }
+.d-think .bubs { display: grid; gap: 0.62rem; justify-items: start; }
+.d-think .bub { position: relative; background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1.5rem; padding: 0.5rem 1.4rem 0.55rem; box-shadow: 0.26rem 0.26rem 0 var(--ink); }
+.d-think .bub::before { content: ""; position: absolute; left: -0.6rem; top: 50%; width: 1rem; height: 1rem; background: var(--surface); border-left: 0.14rem solid var(--ink); border-bottom: 0.14rem solid var(--ink); transform: translateY(-50%) rotate(45deg); }
+.d-think .bub q { quotes: "\201C" "\201D"; display: block; font-family: var(--display); font-weight: 800; font-size: 1.85rem; line-height: 1.1; }
+.d-think .bub small { display: block; font-size: 0.86rem; font-weight: 700; color: var(--accent-text); margin-top: 0.12rem; }
+.d-think .bub small i { font-style: normal; font-weight: 500; color: var(--muted); }
+.d-think .bub small .d-tag { font-size: 0.58rem; margin-left: 0.4rem; vertical-align: 0.08em; }
+.d-think .bub:nth-child(1) { transform: rotate(-0.7deg); }
+.d-think .bub:nth-child(2) { margin-left: 2.6rem; transform: rotate(0.5deg); }
+.d-think .bub:nth-child(3) { margin-left: 5.2rem; transform: rotate(-0.4deg); }
+.d-think .bub:nth-child(4) { margin-left: 7.8rem; transform: rotate(0.6deg); }
+.d-think .bub.last { margin-left: 10.4rem; transform: rotate(-0.5deg); background: var(--bad-soft); border-color: var(--bad); box-shadow: 0.26rem 0.26rem 0 var(--bad); }
+.d-think .bub.last::before { background: var(--bad-soft); border-color: var(--bad); }
+.d-think .bub.last small { color: var(--bad); }
+.d-think + .d-break.one { margin-top: 0.9rem; padding: 0.9rem 1.6rem; }
+/* Slides 11 and 12: the marketing term beside each way */
+.d-band .bn u { text-decoration: none; margin-left: 0.3rem; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); border: 0.1rem solid var(--accent-text); border-radius: 999px; padding: 0.15em 0.8em; white-space: nowrap; }
+/* Slide 19: one picture, three surprises in a column */
+.d-surp { flex: 1; min-height: 0; display: grid; grid-template-columns: 25rem 1fr; gap: 2rem; align-items: stretch; }
+.d-surp .pic { margin: 0; min-height: 0; display: flex; flex-direction: column; border: 0.16rem solid var(--ink); border-radius: 1.2rem; overflow: hidden; box-shadow: 0.45rem 0.45rem 0 var(--accent); visibility: hidden; }
+.d-surp:has(.step.shown) .pic { visibility: visible; }
+.d-surp .pic img { display: block; width: 100%; flex: 1 1 0; height: 0; min-height: 0; object-fit: cover; object-position: 60% 50%; }
+.d-surp .pic figcaption { background: var(--ink); color: var(--surface); padding: 0.55rem 1rem 0.65rem; font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.d-rows { display: grid; grid-template-rows: repeat(3, 1fr); gap: 0.9rem; min-height: 0; }
+.d-rows .d-fact { display: grid; grid-template-columns: 15.5rem 1fr; grid-template-areas: "n t" "n s"; column-gap: 1.4rem; align-items: center; align-content: center; padding: 0.8rem 1.4rem; }
+.d-rows .d-fact .n { grid-area: n; font-size: 3.5rem; white-space: nowrap; }
+.d-rows .d-fact .t { grid-area: t; font-size: 1.6rem; font-weight: 600; line-height: 1.2; margin: 0; align-self: end; }
+.d-rows .d-fact .d-src { grid-area: s; align-self: start; margin-top: 0.3rem; }
+.d-think { grid-template-columns: 11.5rem 1fr; }
+.d-think .bubs { gap: 0.45rem; }
+.d-think .bub { padding: 0.36rem 1.3rem 0.42rem; }
+.d-think .bub q { font-size: 1.6rem; }
+.d-think .bub small { font-size: 0.8rem; line-height: 1.3; margin-top: 0.08rem; }
+.d-think + .d-break.one { margin-top: 0.7rem; padding: 0.65rem 1.5rem; }
+.d-think + .d-break.one b { font-size: 2.1rem; }
+.d-surp { grid-template-columns: 21rem 1fr; }
+.d-rows .d-fact { grid-template-columns: 17.5rem 1fr; padding: 0.6rem 1.4rem; }
+.d-rows .d-fact .n, #fact-surprised.d-rows .d-fact .n { font-size: 3.2rem; }
+.d-rows .d-fact .t, #fact-surprised.d-rows .d-fact .t { font-size: 1.4rem; flex: none; }
+.d-grid3.tall.d-knock .d-fact:first-child .t { font-size: 1.45rem; }
+.d-band .bn b { font-size: 2.05rem; }
+.d-band .bn u { margin-left: 0.1rem; letter-spacing: 0.06em; padding: 0.15em 0.7em; }
+.d-rows .d-fact { grid-template-columns: 15.5rem 1fr; }
+.d-rows .d-fact .t, #fact-surprised.d-rows .d-fact .t { font-size: 1.6rem; }
+.d-think .who { visibility: hidden; }
+.d-think:has(.step.shown) .who { visibility: visible; }
+.d-think .bub:nth-child(1) { transform: none; }

@@ -62,10 +62,12 @@
   }
 
   if ($("chain")) {
-    $("chain").innerHTML = !(F.chain || []).length ? EMPTY : F.chain.map(function (x, i) {
-      return '<div class="d-link step' + (i === F.chain.length - 1 ? " last" : "") + '"><div class="k">' + esc(x.t) + '</div><div class="s">' + esc(x.s || "") + "</div>" + (x.game ? '<span class="d-tag room">' + esc(x.game) + "</span>" : "") +
-        (x.src ? '<div class="d-src">' + esc(x.src) + "</div>" : "") + "</div>";
-    }).join("");
+    // the buyer on the left; her thoughts on the right, one per click, each with what research calls it
+    $("chain").innerHTML = !(F.chain || []).length ? EMPTY :
+      '<div class="who"><img src="art/buyer.jpg" alt=""><b>Anna</b><span class="d-src">Invented. The research is real.</span></div><div class="bubs">' + F.chain.map(function (x, i) {
+        return '<div class="bub step' + (i === F.chain.length - 1 ? " last" : "") + '"><q>' + esc(x.q || x.t) + "</q><small>" + esc(x.s || "") + (x.src ? " <i>\u00b7 " + esc(x.src) + "</i>" : "") +
+          (x.game ? ' <span class="d-tag room">' + esc(x.game) + "</span>" : "") + "</small></div>";
+      }).join("") + "</div>";
   }
 
   if ($("fit")) {

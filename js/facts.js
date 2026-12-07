@@ -20,16 +20,17 @@ window.B2B_FACTS = {
       src: "Gartner sales surveys, June 2025 and March 2026." }
   ],
 
-  // The marketing terms on the bridge slide after the first case.
-  termsSrc: "Liability of newness: Stinchcombe, 1965. Perceived risk: Bauer, 1960. Buying center: Webster and Wind, 1972. Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022.",
+  // The marketing terms under the five moves on slide 5.
+  termsSrc: "Marketing terms. Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022.",
 
   // ================= 2. How and why does it work? =================
+  // The causal chain, told as five thoughts of the buyer (slide 8). q = what she thinks, s = what research calls it.
   chain: [
-    { t: "A new, unknown supplier", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
-    { t: "The buyer feels personal risk", s: "Personal value counts twice as much", src: "CEB, 2013" },
-    { t: "A committee has to agree", s: "5 to 16 people: the buying center", src: "Gartner, 2025; Webster and Wind, 1972" },
-    { t: "Doing nothing feels safest", s: "Status quo bias and switching costs", src: "Samuelson and Zeckhauser, 1988; Heide and Weiss, 1995" },
-    { t: "The deal stalls", s: "40-60% of deals end in no decision", src: "Dixon and McKenna, 2022" }
+    { q: "Who are these people?", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
+    { q: "If it fails, it is my name on it.", s: "Perceived risk. Personal value counts twice as much", src: "Bauer, 1960; CEB, 2013" },
+    { q: "And I am not the only one who decides.", s: "The buying center: 5 to 16 people", src: "Gartner, 2025; Webster and Wind, 1972" },
+    { q: "What we have works. Sort of.", s: "Status quo bias and switching costs", src: "Samuelson and Zeckhauser, 1988; Heide and Weiss, 1995" },
+    { q: "Let\u2019s talk next quarter.", s: "40-60% of deals end in no decision", src: "Dixon and McKenna, 2022" }
   ],
   risk: [
     { n: "43%", t: "of B2B buyers mostly buy defensively: the safest choice, not the best.",
