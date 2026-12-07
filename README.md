@@ -38,19 +38,19 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
 1. Open `host.html`, press **Create game**, then **Open the presentation**. Move that window to the
    projector and press **F** for full screen.
 2. Arrow keys (or a clicker) move through the slides. Some slides reveal one item per click.
-3. On a case slide (4, 13 and 23), small controls sit at the bottom left. They are faint until you point at
-   them. On slide 4: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
+3. On a case slide (5, 11 and 16), small controls sit at the bottom left. They are faint until you point at
+   them. On slide 5: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
    **Time is up: show the room's split**, **Show what really happened**. On the next case's slide:
    **Open case 2** (or 3). A case never opens by itself, and each case stays on its own slide: when the game is
    on another case, the controls say which slide and offer a button that goes there.
-4. Students scan the QR code on slide 4, type their name and tap their table number.
+4. Students scan the QR code on slide 5, type their name and tap their table number.
 5. The orange "Your answers" boxes on later slides fill in from the answers as the talk goes on.
 6. In the host panel, **Download CSV files** saves every answer, every player and the event log.
    **Reset game** clears players and results but keeps the game code.
 
 ## How the game is played
 
-- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 4): students tap their
+- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 5): students tap their
   table number and each table becomes a team (the default, eight tables at most), or the app splits everyone
   evenly at random and people move to sit together. A late joiner is asked which table they are at.
 - **A case has three steps.**
@@ -90,13 +90,13 @@ game, choose **Live** on the host panel's first screen.
 
 | File | What it controls |
 |---|---|
-| `data/cards.json` | The three cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen, the group-task cards (`situations`) and start-up names (`sellers`, stored with each table but no longer shown: in the cases a table plays the real company). Slide 4 of the deck repeats case 1's five choices in the same order, so change both together; `test/simulate.js` fails if they differ. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
+| `data/cards.json` | The three cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen, the group-task cards (`situations`) and start-up names (`sellers`, stored with each table but no longer shown: in the cases a table plays the real company). Slide 6 of the deck repeats case 1's five choices in the same order, so change both together; `test/simulate.js` fails if they differ. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
 | `data/benchmarks.json` | The "Real world" line under each dashboard metric. Empty until you fill it in. |
 | `css/theme.css` | The colour palette and font. |
 | `js/config.js` | Team names, the time to decide and the longest reason (`game`), the clip, Supabase connection. |
 | `js/facts.js` | The research figures, cases, playbook and APA reference list shown on the slides. Never add a number without its source. |
 | `deck.html` | The slides themselves. |
-| `art/` | The illustrations (made with Higgsfield in one print style). |
+| `art/` | The pictures. Real ones: our own ad and a still from it (`art/ad/`), and two screenshots of the game on a phone (`art/phone-table.jpg`, `art/phone-case1.jpg`). One illustration is still used on the slides: the door (`hero.jpg`, made with Higgsfield), because the roadmap is a walk to that door. The other illustrations are no longer on any slide. |
 
 After editing, reload the pages (and redeploy if the site is hosted). Each page loads its scripts and styles with a version stamp
 (`?v=...`). When a `js/` or `css/` file changes, change that stamp in all five HTML pages and in `version.json`, so no
@@ -237,6 +237,18 @@ Every new fact below was opened at its source before it went in.
 - **Script, a read-through of all 20 cards**: remaining fragments joined into sentences, a few repeated openings ("So", "To be fair") varied, the roadmap on slide 6 said as a sequence, and the hand-over lines smoothed. No fact changed. About 25 seconds more speech in all; card times and the 53:30 plan are unchanged.
 - **Slide 7 moved to speaker 2** (Aziz asked). Speaker 1 now hands over after the roadmap, at 0:09:15. Speaking time: 11:45, 11:30, 10:45, 17:30. The plan is still 53:30.
 - **The talk opens with Aziz's own company's ad** (his idea). `art/ad/design-pattern-15s.mp4` (15 s, phone-shaped) plays over the title slide: a "Play our ad" button or the V key (`ad` in `js/config.js`; `js/deck.js` now handles more than one clip). When it ends, the question "Would a giant see this and buy from us?" appears beside it and the room votes by hands; Esc shows the title. Slide 20's script comes back to the ad. Slide 1 is 1:00, so the plan is 54:00 (10 percent slow 59:24, fast 48:36), the margin 6:00. Handovers: 0:09:45, 0:21:15, 0:32:00, 0:49:30. Speaking time: 12:15, 11:30, 10:45, 17:30.
+- **Plain-wording pass** (the brief: "Natural, specific language"; avoid what makes the audience think "an AI did this"). Slogan-style lines were rewritten as plain statements: slide 2's headline, the roadmap's stop 4, the closing lines of slides 7, 9 (headline now "Buyers often choose what is safest for them"), 13 ("What about a low price?"), 16 ("A yes from a giant can still go wrong"), the playbook steps on 18, two lines on 19, two cards on 20, and case 2's takeaway in `data/cards.json`. The script's matching lines and card titles follow. No fact changed.
+
+### 8 December, later: the opening leads to the question, and real pictures (21 slides + references)
+
+Aziz asked for two things: pictures that are real, kept only where needed, and an opening that leads to the question instead of giving it on the first slide.
+
+- **Slide 1 is now only the title and our own ad.** "The Enterprise Deal", the team, and a still from the ad (`art/ad/poster.jpg`, its opening shot). The still is the play button (`data-clipbtn` in `deck.html`; `js/deck.js` uses a slide's own button when it has one); V still works. The ad plays, the room votes on "Would a giant see this and buy from us?", and nothing on the slide names the question.
+- **Slide 2** (topic, and why) is unchanged and now reads as the reason the vote is hard.
+- **Slide 3 is new: the question.** "How does a start-up sell to a giant?" with the three marketing parts and the door. It is what the title slide used to be. Every slide after it moved up by one: cases are on 5, 11 and 16, the clip on 14, the answer on 21, references on 22 to 25. The numbers in `js/config.js`, `js/facts.js`, `test/simulate.js` and all through the script were moved with it.
+- **Pictures.** Replaced with real ones: the title (a still from the ad) and slide 4 (two screenshots of the game on a phone: tapping a table, and case 1 before any answer). Removed: the seller and buyer illustrations (slide 4), the four door pictures on the four-ways slides (12 and 13; the buyer's thought now stands there as a quote), and the armchair on slide 20 (the three rows take the full width). The buyer on slide 9 and beside the four ways is a plain drawn figure (`.d-buyer` in `css/app.css`), not an illustration. Kept: the door, on slides 3 and 7, because the whole roadmap is a walk to it.
+- **Taking the phone screenshots again** (needed if case 1's wording changes): open `index.html?offline=1` in a phone-sized browser window during a simulated game, take the table screen and the case 1 screen before choosing, and save them over the two files in `art/`.
+- **Script.** Card 1 is the ad and the vote (0:45). Card 3 is new (0:15): the question, said once. The 15 seconds came out of card 1, so slides 1 to 7 are still 9:45 and the plan is still 54:00 with the same handover times. No fact changed in this pass.
 
 ## Changes of 5 December 2026
 

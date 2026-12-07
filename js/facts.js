@@ -20,11 +20,11 @@ window.B2B_FACTS = {
       src: "Gartner sales surveys, June 2025 and March 2026." }
   ],
 
-  // The marketing terms on the bridge slide after the first case (slide 5).
-  termsSrc: "Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022. The four ways in are our own grouping: slides 11 and 12.",
+  // The marketing terms on the bridge slide after the first case (slide 6).
+  termsSrc: "Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022. The four ways in are our own grouping: slides 12 and 13.",
 
   // ================= 2. How and why does it work? =================
-  // The causal chain, told as five thoughts of a buyer (slide 8). q = the thought, in our own words; s = what research calls it.
+  // The causal chain, told as five thoughts of a buyer (slide 9). q = the thought, in our own words; s = what research calls it.
   chain: [
     { q: "Who are these people?", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
     { q: "If it fails, it is my name on it.", s: "Perceived risk. Personal value counts twice as much", src: "Bauer, 1960; CEB, 2013" },
@@ -64,9 +64,9 @@ window.B2B_FACTS = {
   ],
   // Our own view, said as opinions: "What surprised us was..." Each one repeats a sourced finding from the slides before it.
   surprised: [
-    { n: "40-60%", t: "of deals end in no decision. The real rival is \"do nothing\".",
+    { n: "40-60%", t: "of deals end in no decision. We had expected the rival to be another start-up.",
       src: "Dixon and McKenna, Harvard Business Review, 2022." },
-    { n: "27th of 36", t: "is where cost ranks for loyalty. Price is the ticket, not the win.",
+    { n: "27th of 36", t: "is where cost reduction ranked for loyalty. We had assumed the cheapest offer wins.",
       src: "Almquist, Cleghorn and Sherer, Harvard Business Review, 2018." },
     { n: "84%", t: "\"of deals start with a referral.\" We traced it to a vendor's marketing page.",
       src: "Our own check: we found no rigorous public study behind it." }
@@ -131,13 +131,13 @@ window.B2B_FACTS = {
   ],
   // One line under "Our reading" on the same slide: a second firm, on proof.
   futureNote: "Forrester, 2026: 2 in 3 providers will lose deals over claims buyers cannot verify.",
-  // Five short steps. The watch-outs are spoken (script, slide 18); one source line sits under the list.
+  // Five short steps. The watch-outs are spoken (script, slide 19); one source line sits under the list.
   playbook: [
-    { t: "One kind of buyer, one problem.", src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020" },
+    { t: "Pick one kind of buyer with one problem.", src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in.", src: "Dave et al., Bain, 2026" },
-    { t: "Proof ready before the first meeting.", src: "G2, 2024; Spence, 1973" },
-    { t: "A small first step. The next one in writing.", src: "D\u00f6rner et al., 2020; Gartner (Chandrasekaran), 2026" },
-    { t: "Expand from that unit. Keep other customers.", src: "Irvine et al., 2016; GT Advanced, Form 10-Q, 2014" }
+    { t: "Have proof ready before the first meeting.", src: "G2, 2024; Spence, 1973" },
+    { t: "Take a small first step, with the next one in writing.", src: "D\u00f6rner et al., 2020; Gartner (Chandrasekaran), 2026" },
+    { t: "Expand from that unit, and keep other customers.", src: "Irvine et al., 2016; GT Advanced, Form 10-Q, 2014" }
   ],
 
   // ================= References (APA 7) =================

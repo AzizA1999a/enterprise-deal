@@ -36,9 +36,9 @@ window.B2B_CONFIG = {
   // src: the source note shown under the clip (the brief asks for one on every slide with outside material).
   video: { url: "https://www.youtube.com/watch?v=vYWwfdb2A88", start: 181, end: 256,
            title: "The Office (US): a small paper company goes after a county contract",
-           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 13 },
+           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 14 },
 
-  // Aziz's own company's 15-second ad, played over the title slide (a "Play our ad" button, or press V there).
+  // Aziz's own company's 15-second ad, played over the title slide: click the still of it on that slide, or press V there.
   // It is a phone-shaped video (tall: true). When it ends, the question in "ask" appears beside it; Esc closes it.
   // Leave url empty and nothing shows.
   ad: { url: "art/ad/design-pattern-15s.mp4", slide: 1, tall: true, label: "Play our ad",
@@ -48,7 +48,7 @@ window.B2B_CONFIG = {
 
   // "How to play": an optional film over the rules slide. Leave file empty and no button shows.
   // (The film made for the earlier door game was removed with that game.)
-  howto: { slide: 2, file: "", poster: "", title: "How to play", note: "" },
+  howto: { slide: 4, file: "", poster: "", title: "How to play", note: "" },
 
   // How often phones and screens ask the server for news (milliseconds).
   pollMs: { market: 1500, idle: 3000 }
