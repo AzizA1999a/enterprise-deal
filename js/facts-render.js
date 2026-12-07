@@ -71,13 +71,13 @@
   }
 
   if ($("fit")) {
-    // "co" is one real company per test (name, one sentence, its source): the fourth column
+    // "co" is one real company per test (name, one sentence, its source): the fourth column. fit: "good" passed, "poor" sold another way, "lost" failed the test and lost; "tag" says which.
     var withCo = (F.fit || []).some(function (x) { return x.co; });
     $("fit").innerHTML = !(F.fit || []).length ? EMPTY :
       '<table class="d-fit' + (withCo ? " co" : "") + '"><tr><th>Ask yourself</th><th>Go after giants when</th><th>Think twice when</th>' + (withCo ? "<th>A real company</th>" : "") + "</tr>" + F.fit.map(function (x) {
         return '<tr class="step"><td>' + (x.crit ? '<div class="crit">' + esc(x.crit) + "</div>" : "") + '<div class="q">' + esc(x.test) + "</div>" +
           '</td><td class="yes"><b>Yes: </b>' + esc(x.yes) + '</td><td class="no"><b>No: </b>' + esc(x.no) + "</td>" +
-          (withCo ? '<td class="co' + (x.co && x.co.fit === "poor" ? " poor" : "") + '">' + (x.co ? "<b>" + esc(x.co.name) + "</b>" + esc(x.co.t) : "") + "</td>" : "") + "</tr>";
+          (withCo ? '<td class="co' + (x.co && x.co.fit === "poor" ? " poor" : x.co && x.co.fit === "lost" ? " lost" : "") + '">' + (x.co ? "<b>" + esc(x.co.name) + (x.co.tag ? " <u>" + esc(x.co.tag) + "</u>" : "") + "</b>" + esc(x.co.t) : "") + "</td>" : "") + "</tr>";
       }).join("") + "</table>" +
       // one source line for the whole table, test by test, then the companies
       '<div class="d-src" style="margin-top:0.2rem">Tests. ' + F.fit.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(x.src) : ""; }).filter(Boolean).join(" \u00b7 ") + "." +

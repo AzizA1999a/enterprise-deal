@@ -130,7 +130,7 @@
     return '<div class="s-cols" style="grid-template-columns:1.45fr 1fr;align-items:stretch;gap:1.8rem"><div style="display:flex;flex-direction:column;gap:0.9rem;min-height:0">' +
       "<div>" + caseLabel(g, n, "what really happened") + '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
       '<div class="truth"><div class="s-panel"><div class="label">What they did</div><p>' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p>' + esc(R.then || "") + "</p></div></div>" +
-      '<div class="s-panel next talk"><div class="label">The lesson</div><div class="q">' + esc(R.lesson || "") + "</div></div>" +
+      '<div class="s-panel next talk"><div class="label">What we take from it</div><div class="q">' + esc(R.lesson || "") + "</div></div>" +
       '<div class="d-src" style="font-size:0.85rem">Source: ' + esc(R.src || "") + "</div></div>" +
       '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0"><div class="s-panel">' + '<div class="label" style="font-size:0.95rem">The decision</div><div class="s-h2" style="font-size:1.5rem;margin-top:0.3rem">' + esc(c.ask) + "</div>" +
       '<div class="s-sub" style="font-size:1rem;margin-top:0.4rem">' + esc(c.title) + '</div></div><div class="s-panel" style="flex:1;min-height:0;overflow:hidden">' + side + "</div></div></div>";
@@ -151,7 +151,7 @@
       '<div class="s-sub" style="font-size:0.95rem;margin:0">Each table picks one and says why. Then: what really happened.</div></div>' +
       '<div class="step coldr" style="display:flex;flex-direction:column;gap:0.8rem;min-height:0"><div><div class="label" style="font-size:1rem">What really happened</div><div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
       '<div class="s-panel"><div class="label">What they did</div><p class="tp">' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p class="tp">' + esc(R.then || "") + "</p></div>" +
-      '<div class="s-panel next talk"><div class="label">The lesson</div><div class="q">' + esc(R.lesson || "") + '</div></div><div class="d-src" style="font-size:0.8rem">Source: ' + esc(R.src || "") + "</div></div></div>";
+      '<div class="s-panel next talk"><div class="label">What we take from it</div><div class="q">' + esc(R.lesson || "") + '</div></div><div class="d-src" style="font-size:0.8rem">Source: ' + esc(R.src || "") + "</div></div></div>";
   };
 
   V.stale = function () {
@@ -185,7 +185,7 @@
       if (!st.cases.length) return "";
       return '<div class="echoline">' + st.cases.map(function (k) {
         var who = (k.c.reveal || {}).name || "case " + k.round;
-        return "<span><b>" + esc(who) + ":</b> " + (k.top ? k.top.n + " of " + k.rows.length + " tables chose “" + esc(k.top.title) + "”" : "no answers") + "</span>";
+        return "<span><b>" + esc(who) + ":</b> " + (k.top ? "you leaned to “" + esc(k.top.title) + "” (" + k.top.n + " of " + k.rows.length + ")" : "no answers") + "</span>";
       }).join(" ") + "</div>";
     }
   };

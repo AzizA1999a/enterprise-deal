@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>The Enterprise Deal &middot; Presentation</title>
-  <link rel="stylesheet" href="css/theme.css?v=2026-12-07d">
-  <link rel="stylesheet" href="css/app.css?v=2026-12-07d">
+  <link rel="stylesheet" href="css/theme.css?v=2026-12-08b">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-08b">
 </head>
 <body>
 <div id="deck">
@@ -61,27 +61,21 @@
   <!-- 5 WHAT YOU JUST DID, IN MARKETING TERMS -->
   <section class="slide" data-part="The hook" data-lead="1" data-next="The hour, in six stops">
     <div class="d-kicker">Why we started with a case</div>
-    <div class="d-h" style="margin:0.4rem 0 1.1rem">What you just did is the <em>whole talk</em></div>
-    <!-- Everything on this slide is taken from case 1 as the room plays it (data/cards.json, first case):
-         its story, the question on the screen, what happened, and its five moves in the same order.
-         If case 1 changes, change this slide with it. test/simulate.js checks the five move titles. -->
-    <div class="d-map">
-      <div class="hd"><span>In case 1</span><span>Marketing calls it</span></div>
-      <div><b>New, with one project to show</b><em>The liability of newness</em></div>
-      <div class="step"><b>What does the buyer risk?</b><em>Perceived risk</em></div>
-      <div class="step"><b>One department said yes</b><em>The buying center</em></div>
-    </div>
-    <div class="d-moves step">
-      <div class="hd">Your five moves</div>
+    <div class="d-h" style="margin:0.4rem 0 0">Your five moves are the <em>whole talk</em></div>
+    <!-- The five moves are case 1's choices, same words and same order as the game shows them (data/cards.json, first case).
+         If case 1 changes, change this slide with it: test/simulate.js checks the five titles.
+         data-move = the choice's place in the case; js/deck.js writes how many tables took it. One click shows the names. -->
+    <div class="d-moves d-mv5">
       <div class="row">
-        <div><i>1</i><b>Get an introduction</b><em>Referral</em></div>
-        <div><i>2</i><b>Go in with a partner</b><em>The channel</em></div>
-        <div><i>3</i><b>Offer it almost free</b><em>Pricing</em></div>
-        <div><i>4</i><b>Ask for one small trial</b><em>The offer</em></div>
-        <div><i>5</i><b>Win small companies first</b><em>Social proof</em></div>
+        <div><span class="ct" data-move="0"></span><i>1</i><b>Get an introduction</b><em><small>Marketing calls it</small>Referral<u>Way 1 of 4</u></em></div>
+        <div><span class="ct" data-move="1"></span><i>2</i><b>Go in with a partner</b><em><small>Marketing calls it</small>The channel<u>Way 4 of 4</u></em></div>
+        <div><span class="ct" data-move="2"></span><i>3</i><b>Offer it almost free</b><em><small>Marketing calls it</small>Pricing<u class="no">Not one of the four</u></em></div>
+        <div><span class="ct" data-move="3"></span><i>4</i><b>Ask for one small trial</b><em><small>Marketing calls it</small>The offer<u>Way 3 of 4</u></em></div>
+        <div><span class="ct" data-move="4"></span><i>5</i><b>Win small companies first</b><em><small>Marketing calls it</small>Social proof<u>Way 2 of 4</u></em></div>
       </div>
     </div>
-    <div class="d-src" id="terms-src" style="margin-top:0.8rem"></div>
+    <div class="d-mvline step">Four of them are ways in. One is not. <em>Which did your table pick?</em></div>
+    <div class="d-src" id="terms-src" style="margin-top:0.6rem"></div>
   </section>
 
   <!-- 6 ROADMAP: A WALK TO HER DOOR -->
@@ -160,7 +154,7 @@
         </div>
       </div>
     </div>
-    <div class="d-src" style="margin-top:0.5rem">The four ways are our own grouping: Stuart et al., 1999; Spence, 1973; Rogers, 2003; D&ouml;rner et al., McKinsey, 2020. Marketing terms: slide 5.</div>
+    <div class="d-src" style="margin-top:0.5rem">The four ways are our own grouping: Stuart et al., 1999; Spence, 1973; Rogers, 2003; Kotler, Keller and Chernev, 2022. Marketing terms: slide 5.</div>
   </section>
 
   <!-- 12 2 WAYS 3 AND 4 -->
@@ -222,7 +216,7 @@
       <div id="failures" class="d-fails one step" data-pick="0"></div>
       <div class="d-hurtr">
         <div id="fact-limits" class="d-wfacts d-lim step"></div>
-        <div class="d-reading step"><b>Two different mistakes.</b> Powa counted interest as revenue. GT&nbsp;Advanced gave exclusivity with no promise to buy.</div>
+        <div class="d-reading step"><b>What they share.</b> One giant held the terms. GT&nbsp;Advanced: exclusivity, no promise to buy. Quixey: a customer that was also its lender.</div>
       </div>
     </div>
   </section>
@@ -262,7 +256,7 @@
         <div class="d-reading step"><b>Our reading:</b> software screens first, so bring proof a machine can check. People still decide, so trust still matters.<small id="future-note"></small></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:0.7rem;min-height:0">
-        <span class="d-tag room pb-tag" style="align-self:flex-start">So, in this order</span>
+        <span class="d-tag room pb-tag" style="align-self:flex-start">Passed the four tests? In this order</span>
         <div id="playbook"></div>
       </div>
     </div>
@@ -322,15 +316,15 @@
 <div id="deckhelp">&larr; &rarr; move &nbsp;&middot;&nbsp; F full screen</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=2026-12-07d"></script>
-<script src="js/engine.js?v=2026-12-07d"></script>
-<script src="js/api.js?v=2026-12-07d"></script>
-<script src="js/ui.js?v=2026-12-07d"></script>
-<script src="js/driver.js?v=2026-12-07d"></script>
-<script src="js/stats.js?v=2026-12-07d"></script>
-<script src="js/views.js?v=2026-12-07d"></script>
-<script src="js/facts.js?v=2026-12-07d"></script>
-<script src="js/facts-render.js?v=2026-12-07d"></script>
-<script src="js/deck.js?v=2026-12-07d"></script>
+<script src="js/config.js?v=2026-12-08b"></script>
+<script src="js/engine.js?v=2026-12-08b"></script>
+<script src="js/api.js?v=2026-12-08b"></script>
+<script src="js/ui.js?v=2026-12-08b"></script>
+<script src="js/driver.js?v=2026-12-08b"></script>
+<script src="js/stats.js?v=2026-12-08b"></script>
+<script src="js/views.js?v=2026-12-08b"></script>
+<script src="js/facts.js?v=2026-12-08b"></script>
+<script src="js/facts-render.js?v=2026-12-08b"></script>
+<script src="js/deck.js?v=2026-12-08b"></script>
 </body>
 </html>

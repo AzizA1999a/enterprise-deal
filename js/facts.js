@@ -21,7 +21,7 @@ window.B2B_FACTS = {
   ],
 
   // The marketing terms on the bridge slide after the first case (slide 5).
-  termsSrc: "Liability of newness: Stinchcombe, 1965. Perceived risk: Bauer, 1960. Buying center: Webster and Wind, 1972. Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022.",
+  termsSrc: "Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022. The four ways in are our own grouping: slides 11 and 12.",
 
   // ================= 2. How and why does it work? =================
   // The causal chain, told as five thoughts of a buyer (slide 8). q = the thought, in our own words; s = what research calls it.
@@ -57,8 +57,8 @@ window.B2B_FACTS = {
       src: "Gartner (Chandrasekaran), Jan 2026. All generative-AI projects, not only start-ups'." }
   ],
   partner: [
-    { k: "In the real world", n: "84%", t: "of start-ups in a focused, one-topic partnership with a big company were satisfied. In broad programmes: 57%.",
-      src: "D\u00f6rner et al., McKinsey, 2020. Germany, Austria, Switzerland. The partner is the big company itself; programmes are accelerators and the like." },
+    { k: "In the real world", n: "2 in 3", t: "IT dollars are forecast to go through partners in 2026. Celonis too: SAP agreed to resell it in 2015.",
+      src: "Omdia forecast (Ashare, Channel Dive, Jan 2026): global IT spend, not only start-ups. Celonis: E-3 Magazin, 2015; a co-founder called working with SAP \"decisive\" for winning more customers (E-3 Magazin, 2017; our translation)." },
     { k: "Why it works", t: "The partner is already an approved supplier. You arrive inside that trust.",
       src: "Our reasoning. Microsoft: 95% of commercial revenue through partners (Schuster, 2019; its own claim)." }
   ],
@@ -84,42 +84,42 @@ window.B2B_FACTS = {
       yes: "A large, recurring contract.",
       no: "Cheap enough to buy online.",
       src: "Janz, 2014; Leslie and Holloway, 2006",
-      co: { name: "Atlassian", fit: "poor", t: "No sales force: it sold online. 79 of the Fortune 100 bought anyway.", src: "Atlassian, Form F-1, 2015" } },
+      co: { name: "Atlassian", fit: "poor", tag: "Sold another way", t: "No sales force: it sold online. 79 of the Fortune 100 bought anyway.", src: "Atlassian, Form F-1, 2015" } },
     { crit: "Product type", test: "How big a leap is it for the buyer?",
       yes: "One department owns the problem.",
       no: "It replaces a core system.",
       src: "Robinson, Faris and Wind, 1967; Anderson, Chu and Weitz, 1987",
-      co: { name: "Slack at IBM", fit: "good", t: "68 engineers in 2014. About 300,000 users by 2020.", src: "CNBC (Feiner), Feb 2020; Slack, Form 8-K, Feb 2020" } },
+      co: { name: "Better Place", fit: "lost", tag: "Failed it", t: "Cars had to fit its battery swap. Only Renault made them. Liquidation announced, 2013.", src: "LaMonica, MIT Technology Review, 2013; spoken: Slack at IBM, CNBC (Feiner), Feb 2020" } },
     { crit: "Proof", test: "Can you prove it works?",
       yes: "Proof the buyer can check.",
       no: "Proof takes years.",
       src: "Spence, 1973; G2, 2024",
-      co: { name: "CrowdStrike", fit: "good", t: "US government authorization, 2018. 44 of the Fortune 100 by January 2019.", src: "CrowdStrike, Form S-1, 2019" } },
+      co: { name: "CrowdStrike", fit: "good", tag: "Passed it", t: "US government authorization, 2018. 44 of the Fortune 100 by January 2019.", src: "CrowdStrike, Form S-1, 2019" } },
     { crit: "Purchase frequency and relationship", test: "Does it grow after the first sale?",
       yes: "Use spreads unit to unit.",
       no: "A one-off purchase.",
       src: "Jain, ChartMogul, 2023",
-      co: { name: "Datadog", fit: "good", t: "Existing customers spent 146% of the year before.", src: "Datadog, Form S-1, 2019" } }
+      co: { name: "Datadog", fit: "good", tag: "Passed it", t: "Existing customers spent 146% of the year before.", src: "Datadog, Form S-1, 2019" } }
   ],
   // ================= 4. Where does it fall short? =================
   limits: [
     { n: "45% / 55%", t: "of corporates and of start-ups are dissatisfied with their partnerships.",
       src: "Boston Consulting Group, 2019. Germany, Austria and Switzerland." },
-    { n: "$10k-80k", t: "for a first SOC 2 security audit, often before the first sale.",
-      src: "Vanta, n.d. Vendor source." },
-    { t: "One large customer hurts profit early. It pays off only as the relationship matures.",
-      src: "Irvine, Park and Y\u0131ld\u0131zhan, The Accounting Review, 2016. Public-company data." }
+    { n: "10.8%", t: "of Fastly's revenue was one customer. In one quarter it pulled most of its traffic.",
+      src: "Fastly, shareholder letter, Oct 2020 (first nine months of 2020). Already listed, not a start-up; it missed its forecast that quarter. Research: Irvine, Park and Y\u0131ld\u0131zhan, 2016: one large customer hurts profit early." },
+    { n: "2025", t: "Celonis sued SAP, the partner that agreed to resell it in 2015.",
+      src: "O'Donnell, TechTarget, March 2025: a dispute over access to data. E-3 Magazin, 2015." }
   ],
-  // Case 3 is GT Advanced and Apple (data/cards.json). This is the second failure, shown after it.
+  // Case 3 is GT Advanced and Apple (data/cards.json). This is the second failure, shown after it: a real start-up whose giant said yes.
   failures: [
-    { title: "Powa, a start-up, 2015\u201316",
+    { title: "Quixey, a start-up, and Alibaba",
       points: [
-        { t: "It said 1,200 businesses had signed up.", s: "Its founder valued it at $2.7 billion." },
-        { t: "None had signed a contract.", s: "Letters of intent only." },
-        { t: "February 2016: administration.", s: "Its biggest investor called in its loans." }
+        { t: "Alibaba led its funding. Then a $100 million contract.", s: "Investor and customer in one." },
+        { t: "2016: Quixey believed it was owed about $37 million.", s: "Alibaba disagreed. The settlement: cash and a loan, in effect a veto over new investors." },
+        { t: "2017: Alibaba blocked new investment.", s: "Lay-offs came. The board ended the business." }
       ],
-      lesson: "A letter of intent is interest, not revenue.",
-      src: "Cellan-Jones, BBC News, March 2016, from unnamed insiders; Warmoll, Accountancy Age, March 2016. The lesson is our reading." }
+      lesson: "Its customer was also its investor and its lender.",
+      src: "Primack, Axios, March 2017, from unnamed sources. Alibaba said the company \"did not meet expectations\". The takeaway is ours." }
   ],
 
   // ================= 6. Where is it heading? =================
@@ -136,7 +136,7 @@ window.B2B_FACTS = {
     { t: "One kind of buyer, one problem.", src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in.", src: "Dave et al., Bain, 2026" },
     { t: "Proof ready before the first meeting.", src: "G2, 2024; Spence, 1973" },
-    { t: "A small first step. The next one in writing.", src: "D\u00f6rner et al., 2020; Cellan-Jones, BBC, 2016" },
+    { t: "A small first step. The next one in writing.", src: "D\u00f6rner et al., 2020; Gartner (Chandrasekaran), 2026" },
     { t: "Expand from that unit. Keep other customers.", src: "Irvine et al., 2016; GT Advanced, Form 10-Q, 2014" }
   ],
 
@@ -145,13 +145,13 @@ window.B2B_FACTS = {
     "Allen & Overy. (2023, February 15). *A&O announces exclusive launch partnership with Harvey* [Press release]. https://www.aoshearman.com/en/news/ao-announces-exclusive-launch-partnership-with-harvey",
     "Almquist, E., Cleghorn, J., & Sherer, L. (2018, March-April). The B2B elements of value. *Harvard Business Review, 96*(2), 72-81. https://www.bain.com/insights/the-b2b-elements-of-value-hbr/",
     "Anderson, E., Chu, W., & Weitz, B. (1987). Industrial purchasing: An empirical exploration of the buyclass framework. *Journal of Marketing, 51*(3), 71-86. https://doi.org/10.1177/002224298705100305",
+    "Ashare, M. (2026, January 26). Channel sales to top $4 trillion this year. *Channel Dive*. https://www.channeldive.com/news/channel-partner-sales-growth-2026-omdia/810530/",
     "Atlassian Corporation Plc. (2015, November 9). *Form F-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1650372/000104746915008450/a2226437zf-1.htm",
     "Bauer, R. A. (1960). Consumer behavior as risk taking. In R. S. Hancock (Ed.), *Dynamic marketing for a changing world: Proceedings of the 43rd National Conference of the American Marketing Association* (pp. 389-398). American Marketing Association.",
     "Baumg\u00e4rtner, L. D., Stoffregen, R., Soluk, J., Kammerlander, N., & Gimmy, G. (2025). Harnessing the innovative potential of start-ups for corporate entrepreneurship in incumbent firms: A study of asymmetric buyer-supplier relationships. *R&D Management, 55*(3), 772-794. https://doi.org/10.1111/radm.12726",
     "Boston Consulting Group. (2019, June 13). *After the honeymoon ends: Making corporate-startup relationships work*. https://www.bcg.com/publications/2019/corporate-startup-relationships-work-after-honeymoon-ends",
     "Bruce, I., & Stone, Z. (2024, January 24). *Are B2B buyers cowards? The importance of trust*. Forrester. https://www.forrester.com/blogs/are-b2b-buyers-cowards/",
     "CEB Marketing Leadership Council. (2013). *From promotion to emotion: Connecting B2B customers to brands*. The Corporate Executive Board Company.",
-    "Cellan-Jones, R. (2016, March 21). Powa: The start-up that fell to earth. *BBC News*. https://www.bbc.co.uk/news/technology-35860814",
     "Celonis. (n.d.). *Siemens + Celonis*. https://www.celonis.com/solutions/stories/siemens-digital-transformation-process-mining",
     "Chandrasekaran, A. (2026, January 26). *Why half of GenAI projects fail: Avoid these 5 common mistakes*. Gartner. https://www.gartner.com/en/articles/genai-project-failure",
     "Cialdini, R. B. (2021). *Influence, new and expanded: The psychology of persuasion*. Harper Business.",
@@ -161,6 +161,9 @@ window.B2B_FACTS = {
     "Dixon, M., & McKenna, T. (2022, June 24). Stop losing sales to customer indecision. *Harvard Business Review*. https://hbr.org/2022/06/stop-losing-sales-to-customer-indecision",
     "D\u00f6rner, K., Fl\u00f6totto, M., Henz, T., & Str\u00e5lin, T. (2020, September 30). *Can't buy love: Corporate-start-up partnerships in the DACH region*. McKinsey & Company. https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/cant-buy-love-corporate-start-up-partnerships-in-the-dach-region",
     "Dushnitsky, G., Garcia, C., Netessine, S., & Yakubovich, V. (2025). *When Goliath needs David: How corporations and startups are redefining corporate venturing*. Mack Institute for Innovation Management, The Wharton School. https://mackinstitute.wharton.upenn.edu/wp-content/uploads/2025/06/Mack-Institute-Corporate-Venturing-Report.pdf",
+    "E-3 Magazin. (2015, November 3). *Process mining with SAP*. https://e3mag.com/en/process-mining-with-sap/",
+    "E-3 Magazin. (2017, June 28). *Process Mining mit k\u00fcnstlicher Intelligenz* [Interview with B. Nominacher]. https://e3mag.com/de/process-mining-mit-kuenstlicher-intelligenz/",
+    "Fastly, Inc. (2020, October 28). *Third quarter 2020 shareholder letter* (Exhibit 99.1 to Form 8-K). U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1517413/000151741320000250/ex991-shareholderlette.htm",
     "Feiner, L. (2020, February 10). Slack downplays report that sent stock soaring 15%, shares fall after hours. *CNBC*. https://www.cnbc.com/2020/02/10/slack-downplays-report-that-sent-stock-soaring-15percent-shares-fall-after-hours.html",
     "Forrester. (2026, October 21). *Forrester's 2027 B2B go-to-market predictions* [Press release]. https://www.forrester.com/press-newsroom/forresters-2027-b2b-go-to-market-predictions-ai-agents-will-influence-75-of-b2b-purchase-decisions/",
     "Freedman, J. L., & Fraser, S. C. (1966). Compliance without pressure: The foot-in-the-door technique. *Journal of Personality and Social Psychology, 4*(2), 195-202. https://doi.org/10.1037/h0023552",
@@ -180,24 +183,24 @@ window.B2B_FACTS = {
     "Kirmani, A., & Rao, A. R. (2000). No pain, no gain: A critical review of the literature on signaling unobservable product quality. *Journal of Marketing, 64*(2), 66-79. https://doi.org/10.1509/jmkg.64.2.66.18000",
     "Kotler, P., Keller, K. L., & Chernev, A. (2022). *Marketing management* (16th ed.). Pearson.",
     "Kurpjuweit, S., & Wagner, S. M. (2020). Startup supplier programs: A new model for managing corporate-startup partnerships. *California Management Review, 62*(3), 64-85. https://doi.org/10.1177/0008125620914995",
+    "LaMonica, M. (2013, May 31). How Better Place came to a bitter end. *MIT Technology Review*. https://www.technologyreview.com/2013/05/31/178255/",
     "Leslie, M., & Holloway, C. A. (2006, July-August). The sales learning curve. *Harvard Business Review, 84*(7-8), 114-123. https://hbr.org/2006/07/the-sales-learning-curve",
     "Moore, G. A. (1991). *Crossing the chasm*. HarperBusiness.",
+    "O'Donnell, J. (2025, March 19). Process mining vendor Celonis sues SAP over data access. *TechTarget*. https://www.techtarget.com/searchsap/news/366620928/Process-mining-vendor-Celonis-sues-SAP-over-data-access",
+    "Primack, D. (2017, March 29). Behind the fall of Quixey. *Axios*. https://www.axios.com/2017/12/15/behind-the-fall-of-quixey-1513301224",
     "Ring, K. (2025, November 6). *The Celonis story: Almost too good to be true*. Munich Startup. https://www.munich-startup.de/en/132216/the-celonis-story-almost-too-good-to-be-true/",
     "Robinson, P. J., Faris, C. W., & Wind, Y. (1967). *Industrial buying and creative marketing*. Allyn & Bacon.",
     "Rogers, E. M. (2003). *Diffusion of innovations* (5th ed.). Free Press.",
     "Samuelson, W., & Zeckhauser, R. (1988). Status quo bias in decision making. *Journal of Risk and Uncertainty, 1*(1), 7-59. https://doi.org/10.1007/BF00055564",
     "Schuster, G. (2019, February 5). *Inspired and powered by partners*. Official Microsoft Blog. https://blogs.microsoft.com/blog/2019/02/05/inspired-and-powered-by-partners/",
-    "Slack Technologies, Inc. (2020, February 10). *Form 8-K*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1764925/000176492520000131/a8-kxitem701.htm",
     "Spence, M. (1973). Job market signaling. *The Quarterly Journal of Economics, 87*(3), 355-374. https://doi.org/10.2307/1882010",
     "Stinchcombe, A. L. (1965). Social structure and organizations. In J. G. March (Ed.), *Handbook of organizations* (pp. 142-193). Rand McNally.",
     "Stuart, T. E., Hoang, H., & Hybels, R. C. (1999). Interorganizational endorsements and the performance of entrepreneurial ventures. *Administrative Science Quarterly, 44*(2), 315-349. https://doi.org/10.2307/2666998",
     "The Office. (2020, March 31). *Chili's meeting - The Office US* [Video]. YouTube. https://www.youtube.com/watch?v=vYWwfdb2A88",
     "Tully, T., Redfern, J., Das, D., & Xiao, D. (2025, December 9). *2025: The state of generative AI in the enterprise*. Menlo Ventures. https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/",
     "Tully, T., Redfern, J., Das, D., & Xiao, D. (2026, November 3). *2026: The state of enterprise AI*. Menlo Ventures. https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/",
-    "Vanta. (n.d.). *How much does a SOC 2 audit cost?* https://www.vanta.com/collection/soc-2/soc-2-audit-cost",
-    "Warmoll, C. (2016, March 1). Deloitte announce redundancies at Powa Technologies. *Accountancy Age*. https://accountancyage.com/2016/03/01/deloitte-announce-redundancies-at-powa-technologies/",
     "Webster, F. E., Jr., & Wind, Y. (1972). A general model for understanding organizational buying behavior. *Journal of Marketing, 36*(2), 12-19. https://doi.org/10.1177/002224297203600204",
     "Weiblen, T., & Chesbrough, H. W. (2015). Engaging with startups to enhance corporate innovation. *California Management Review, 57*(2), 66-90. https://doi.org/10.1525/cmr.2015.57.2.66",
-    "Wiik, J., Koporcic, N., Markovic, S., & Aarikka-Stenroos, L. (2025). B2B customer referencing in a community of practice context: Conceptualizing legitimating mechanisms in the health technology sector. *Industrial Marketing Management, 127*, 29-43. https://doi.org/10.1016/j.indmarman.2025.03.005",
+    "Wiik, J., Koporcic, N., Markovic, S., & Aarikka-Stenroos, L. (2025). B2B customer referencing in a community of practice context: Conceptualizing legitimating mechanisms in the health technology sector. *Industrial Marketing Management, 127*, 29-43. https://doi.org/10.1016/j.indmarman.2025.03.005"
   ]
 };

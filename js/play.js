@@ -85,7 +85,7 @@
     var g = st.game, c = caseOf(g.round), R = c.reveal || {}, last = g.round >= g.rounds;
     return '<div class="card buyer"><div class="label">Case ' + g.round + " of " + g.rounds + ' · what really happened</div><div class="quote">This was ' + esc(R.who || "") + "</div></div>" +
       '<div class="card stack"><div class="label">What they did</div><p>' + esc(R.did || "") + '</p><div class="label" style="margin-top:10px">What happened</div><p>' + esc(R.then || "") + "</p></div>" +
-      '<div class="card result ok"><div class="label">The lesson</div><p>' + esc(R.lesson || "") + "</p></div>" +
+      '<div class="card result ok"><div class="label">What we take from it</div><p>' + esc(R.lesson || "") + "</p></div>" +
       '<p class="muted" style="font-size:0.8em;margin:10px 2px">Source: ' + esc(R.src || "") + "</p>" + mine(st) +
       (last ? '<div class="card note" style="text-align:center"><p>That was the last case. Thank you for deciding.</p></div>' + taskCard(st)
             : '<div class="card note" style="text-align:center"><div class="bigname">Case ' + (g.round + 1) + " comes later.</div><p>Keep this page open. It appears here when the presenter opens it.</p></div>");

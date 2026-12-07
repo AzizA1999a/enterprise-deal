@@ -214,6 +214,26 @@ An independent grader checked numbers against their sources and found three that
 - **Case 1 (Celonis)**: the cited article says the founders already had one project, at Bavarian Broadcasting. "No track record" and "no customers to show" became "one project" in the case, on slide 5 and in the script.
 - Not yet re-checked at source: "27th of 36", the CEB 2013 figures, Slack's "68 engineers in 2014".
 
+### 7 December, night: the rest of the grader's list
+
+Every new fact below was opened at its source before it went in.
+
+- **The three figures left unchecked** hold up: "27th of 36" (HBR exhibit: 27th among the 36 elements beyond table stakes), CEB's 14% and "twice as much", and Slack's 68 engineers at IBM in 2014 (CNBC, quoting a Slack spokesperson). Slack's Form 8-K carries none of those numbers and left the reference list.
+- **Slide 12, way 4** now has evidence about partners: Omdia expects two in three IT dollars to go through partners in 2026, and SAP agreed to resell Celonis in 2015. The McKinsey 84% / 57% moved to the playbook (step 1, spoken), where it fits.
+- **Slide 14** shows how each company did: Atlassian sold another way, Better Place failed test 2 and was liquidated, CrowdStrike and Datadog passed. Slack at IBM is spoken.
+- **Slide 16**: the second failure is Quixey, a real start-up whose giant (Alibaba) was customer, investor and lender. The limits are BCG, Fastly's largest customer, and Celonis suing SAP in 2025. Powa left the deck: the BBC article behind it could not be re-opened to confirm the wording. The SOC 2 cost (a vendor's figure) is gone.
+- **Slide 18**: the playbook is tied to slide 14 ("Passed the four tests? In this order").
+- **Less like a quiz**: "The lesson" is "What we take from it" on the projector and the phones; the closing tally reads "you leaned to ...".
+- **Script**: slides 14, 16 and 18 grew by 1:00 in all. The plan is 52:30 (10 percent slow 57:45, fast 47:15). Handovers: 0:11:15, 0:20:15, 0:30:45, 0:48:00. The cut list no longer cuts analysis; with every cut the plan is 47:40.
+- References: 60.
+- An independent agent then re-read every new sentence against its source and several were tightened (for example "agreed to resell in 2015", "in effect a veto", "announced its liquidation").
+
+### 8 December: slide 5 rebuilt, and speaker 1's script as connected talk
+
+- **Slide 5** was two lists of terms and read as vague. It now shows only the five moves the room chose from in case 1, with how many tables took each (`data-move` in `deck.html`, filled by `js/deck.js`). One click shows what marketing calls each move and which of the four ways it becomes; pricing is marked "Not one of the four". The line under the cards asks the room which one its table picked. The three ideas that were on top (liability of newness, perceived risk, the buying center) are on slide 8, where they are explained.
+- **Script, speaker 1 (slides 1 to 7, 19, 20)**: rewritten as someone talking to a group, each sentence picking up from the one before. Same facts, about the same length. Slide 5 is 1:00 with one click, so the plan is 52:45 and every handover moves 15 seconds: 0:11:30, 0:20:30, 0:31:00, 0:48:15.
+- **Script, speakers 2 to 4 (slides 8 to 18)**: rewritten in the same voice. An independent agent compared the old and new cards: no number, name, source or hedge was lost, and the three sentences it found that said more than before were put back. Connected sentences need more words, so slides 8, 11 and 18 each got 0:15. The plan is 53:30 (10 percent slow 58:51, fast 48:09), the margin 6:30. Handovers: 0:11:30, 0:20:45, 0:31:30, 0:49:00. Speaking time: 14:00, 9:15, 10:45, 17:30. With every cut taken: 48:40.
+
 ## Changes of 5 December 2026
 
 - **The game is now three real cases, not a contest.** Celonis and Siemens (slide 4), Harvey and Allen & Overy (slide 13), GT Advanced and Apple (slide 23). No buyers, no votes, no points, no winner. No database change.
