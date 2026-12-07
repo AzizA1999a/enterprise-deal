@@ -235,6 +235,7 @@ Every new fact below was opened at its source before it went in.
 - **Script, speakers 2 to 4 (slides 8 to 18)**: rewritten in the same voice. An independent agent compared the old and new cards: no number, name, source or hedge was lost, and the three sentences it found that said more than before were put back. Connected sentences need more words, so slides 8, 11 and 18 each got 0:15. The plan is 53:30 (10 percent slow 58:51, fast 48:09), the margin 6:30. Handovers: 0:11:30, 0:20:45, 0:31:30, 0:49:00. Speaking time: 14:00, 9:15, 10:45, 17:30. With every cut taken: 48:40.
 - **Slide 5, again**: the five tall cards were mostly empty and the way numbers ran out of order. It is now five rows that read left to right: the move, how many tables took it (one dot per table), an arrow, the marketing name (an empty dashed box until the click), and a tag "A way in" or "Not a way in". The pricing row turns dashed after the click.
 - **Script, a read-through of all 20 cards**: remaining fragments joined into sentences, a few repeated openings ("So", "To be fair") varied, the roadmap on slide 6 said as a sequence, and the hand-over lines smoothed. No fact changed. About 25 seconds more speech in all; card times and the 53:30 plan are unchanged.
+- **Slide 7 moved to speaker 2** (Aziz asked). Speaker 1 now hands over after the roadmap, at 0:09:15. Speaking time: 11:45, 11:30, 10:45, 17:30. The plan is still 53:30.
 
 ## Changes of 5 December 2026
 
