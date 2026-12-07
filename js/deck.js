@@ -220,7 +220,7 @@
     // slide 5: how many tables took each of case 1's moves (nothing is written when there is no game)
     Array.prototype.forEach.call(s.querySelectorAll("[data-move]"), function (el) {
       var k = D.st && D.st.cases[0], sp = k && k.rows.length ? B2B.engine.split(k.c, k.rows) : null, o = sp && sp[Number(el.getAttribute("data-move"))];
-      setHtml(el, "mv" + stKey, o ? "<b>" + o.n + "</b>" + (o.n === 1 ? "table" : "tables") : "");
+      setHtml(el, "mv" + stKey, o ? new Array(o.n + 1).join("<s></s>") + "<b" + (o.n ? "" : " class=\"z\"") + ">" + o.n + "</b>" + (o.n === 1 ? "table" : "tables") : "");
     });
     fitRoom(s, stKey);
     var pr = s.querySelector(".presenter");

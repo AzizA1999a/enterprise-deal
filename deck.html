@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>The Enterprise Deal &middot; Presentation</title>
-  <link rel="stylesheet" href="css/theme.css?v=2026-12-08b">
-  <link rel="stylesheet" href="css/app.css?v=2026-12-08b">
+  <link rel="stylesheet" href="css/theme.css?v=2026-12-08c">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-08c">
 </head>
 <body>
 <div id="deck">
@@ -64,14 +64,15 @@
     <div class="d-h" style="margin:0.4rem 0 0">Your five moves are the <em>whole talk</em></div>
     <!-- The five moves are case 1's choices, same words and same order as the game shows them (data/cards.json, first case).
          If case 1 changes, change this slide with it: test/simulate.js checks the five titles.
-         data-move = the choice's place in the case; js/deck.js writes how many tables took it. One click shows the names. -->
+         data-move = the choice's place in the case; js/deck.js writes how many tables took it. One click fills in the names. -->
     <div class="d-moves d-mv5">
+      <div class="hd5"><span>What you chose</span><span>Marketing calls it</span><span>In this talk</span></div>
       <div class="row">
-        <div><span class="ct" data-move="0"></span><i>1</i><b>Get an introduction</b><em><small>Marketing calls it</small>Referral<u>Way 1 of 4</u></em></div>
-        <div><span class="ct" data-move="1"></span><i>2</i><b>Go in with a partner</b><em><small>Marketing calls it</small>The channel<u>Way 4 of 4</u></em></div>
-        <div><span class="ct" data-move="2"></span><i>3</i><b>Offer it almost free</b><em><small>Marketing calls it</small>Pricing<u class="no">Not one of the four</u></em></div>
-        <div><span class="ct" data-move="3"></span><i>4</i><b>Ask for one small trial</b><em><small>Marketing calls it</small>The offer<u>Way 3 of 4</u></em></div>
-        <div><span class="ct" data-move="4"></span><i>5</i><b>Win small companies first</b><em><small>Marketing calls it</small>Social proof<u>Way 2 of 4</u></em></div>
+        <div><i>1</i><b>Get an introduction</b><span class="ct" data-move="0"></span><span class="ar">&rarr;</span><em>Referral</em><u>A way in</u></div>
+        <div><i>2</i><b>Go in with a partner</b><span class="ct" data-move="1"></span><span class="ar">&rarr;</span><em>The channel</em><u>A way in</u></div>
+        <div class="no"><i>3</i><b>Offer it almost free</b><span class="ct" data-move="2"></span><span class="ar">&rarr;</span><em>Pricing</em><u>Not a way in</u></div>
+        <div><i>4</i><b>Ask for one small trial</b><span class="ct" data-move="3"></span><span class="ar">&rarr;</span><em>The offer</em><u>A way in</u></div>
+        <div><i>5</i><b>Win small companies first</b><span class="ct" data-move="4"></span><span class="ar">&rarr;</span><em>Social proof</em><u>A way in</u></div>
       </div>
     </div>
     <div class="d-mvline step">Four of them are ways in. One is not. <em>Which did your table pick?</em></div>
@@ -316,15 +317,15 @@
 <div id="deckhelp">&larr; &rarr; move &nbsp;&middot;&nbsp; F full screen</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=2026-12-08b"></script>
-<script src="js/engine.js?v=2026-12-08b"></script>
-<script src="js/api.js?v=2026-12-08b"></script>
-<script src="js/ui.js?v=2026-12-08b"></script>
-<script src="js/driver.js?v=2026-12-08b"></script>
-<script src="js/stats.js?v=2026-12-08b"></script>
-<script src="js/views.js?v=2026-12-08b"></script>
-<script src="js/facts.js?v=2026-12-08b"></script>
-<script src="js/facts-render.js?v=2026-12-08b"></script>
-<script src="js/deck.js?v=2026-12-08b"></script>
+<script src="js/config.js?v=2026-12-08c"></script>
+<script src="js/engine.js?v=2026-12-08c"></script>
+<script src="js/api.js?v=2026-12-08c"></script>
+<script src="js/ui.js?v=2026-12-08c"></script>
+<script src="js/driver.js?v=2026-12-08c"></script>
+<script src="js/stats.js?v=2026-12-08c"></script>
+<script src="js/views.js?v=2026-12-08c"></script>
+<script src="js/facts.js?v=2026-12-08c"></script>
+<script src="js/facts-render.js?v=2026-12-08c"></script>
+<script src="js/deck.js?v=2026-12-08c"></script>
 </body>
 </html>
