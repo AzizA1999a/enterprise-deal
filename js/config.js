@@ -6,7 +6,7 @@ window.B2B_CONFIG = {
   supabaseKey: "sb_publishable_atYXMPS_y8LujIMOUlVWOA_Q0VHJwCr",
 
   // Shown on every screen.
-  title: "Small company, big door",
+  title: "B2B marketing",
   subtitle: "What would you do?",
 
   // The presenting team, in speaking order. Used on the slides ("Lead: ...").

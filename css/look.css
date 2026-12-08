@@ -197,7 +197,7 @@ html.lk .d-b2b .d-src { margin-top: 0.4rem; }
 /* ---- the cover (slide 1): the name, who we are, and a photo of one person walking into a large lobby.
    The photo is taller than its box; it fills the box and keeps the lower part, where the person is. */
 html.lk .d-cover { grid-template-columns: minmax(0, 1fr) 29rem; gap: 3rem; padding-right: 3.6rem; }
-html.lk .d-cover .d-title { font-size: 8.2rem; }
+html.lk .d-cover .d-title { font-size: 9rem; line-height: 0.98; }
 html.lk .d-coverph { position: relative; width: 29rem; height: 35.2rem; overflow: hidden; border-radius: 0.5rem; background: var(--ink); }
 html.lk .d-coverph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; display: block; }
 html.lk .d-coverline { margin-top: -0.8rem; color: var(--muted); font-size: 1rem; font-weight: 600; }
