@@ -137,7 +137,8 @@ window.B2B_FACTS = {
   // ================= Picture credits (our own record; no longer a slide since 7 December) =================
   // Every photo on the slides, with its maker and licence. Photos that need a credit carry it on the slide itself.
   pictures: [
-    "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 4. The picture on the cover (slide 1) is the first frame of the same ad.",
+    "Jackson, M. (n.d.). *A person walks through a modern building lobby* [Photograph]. Unsplash. Unsplash licence (free to use, no credit required). https://unsplash.com/photos/a-person-walks-through-a-modern-building-lobby-TDnB_XxVDTQ Slide 1 (the cover).",
+    "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 4.",
     "The game screens on slide 5 are screenshots of our own classroom activity.",
     "Rufus46. (2016). *Wittelsbacherplatz, Siemens Konzernzentrale, M\u00fcnchen (1)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Wittelsbacherplatz_Siemens_Konzernzentrale_Muenchen-1.jpg Slide 6.",
     "McKay, S. (2016). *Bishop's Square, Spitalfields* [Photograph]. Geograph, via Wikimedia Commons. CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Bishop%27s_Square,_Spitalfields_-_geograph.org.uk_-_5155457.jpg Slide 13. The address is from Companies House: Allen & Overy's registered office was One Bishops Square until October 2026.",

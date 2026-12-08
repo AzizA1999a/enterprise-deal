@@ -309,6 +309,7 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
   - History on slide 9 without a source line now: the NCR sales script of 1887 (Friedman, 1999), the Leipzig sample fair of 1895 (Leipziger Messe, n.d.), Alibaba.com founded in 1999 (Alibaba Group, Form F-1, 2014). The census figures keep Hollander.
   - The full APA entries for all of these are in git history (`js/facts.js` before this change).
   - Picture credits: the slide is gone; `pictures` in `js/facts.js` stays as our record. Photos whose licence asks for a credit carry it on the slide: the case photos and slides 16 and 20 already did; slide 18 got one line (`fitPhotos`). The door picture is an AI-made illustration; that was stated only on the credits slide and is now stated nowhere in the deck.
+- **New cover photo** (Aziz, with a screenshot of the cover: "change the picture here bring something else"). The dark frame from our ad and its label "A doorway from our own ad" are gone. The cover now shows one person walking into a large glass lobby: *A person walks through a modern building lobby*, Matthew Jackson, Unsplash (Unsplash licence: free to use, no credit required), saved as `art/photos/cover-lobby.jpg` (1300 x 1950, cropped by the slide to the lower part). He approved the download and saved the file himself, because Unsplash blocks automated downloads. `art/ad/cover.jpg` deleted (nothing else used it). Photographed at three screen sizes and looked at; no overlap. Stamp `2026-12-08x`.
 
 ## Changes of 5 December 2026
 
