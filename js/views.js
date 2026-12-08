@@ -122,36 +122,42 @@
       '<div class="s-panel" style="min-height:0;overflow:hidden"><div class="label" style="font-size:0.95rem;margin-bottom:0.5rem">In each table\'s words</div>' + reasonList(c, rows) + "</div></div>";
   };
   // Step 3: what the company really did, with its source. Beside it: what this room chose (when there is a room).
-  V.caseTruth = function (pub, n, rows) {
-    var g = pub ? pub.game : null, c = caseOf(n), R = c.reveal || {};
-    var side = rows && rows.length
-      ? '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">What the tables chose</div>' + splitBars(c, rows, true)
-      : '<div class="label" style="font-size:0.95rem;margin-bottom:0.6rem">The choices on the table</div><ul class="optlist">' + c.options.map(function (o) { return "<li><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></li>"; }).join("") + "</ul>";
-    return '<div class="s-cols" style="grid-template-columns:1.45fr 1fr;align-items:stretch;gap:1.8rem"><div style="display:flex;flex-direction:column;gap:0.9rem;min-height:0">' +
-      "<div>" + caseLabel(g, n, "what really happened") + '<div class="s-h1" style="font-size:2.7rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
-      '<div class="truth"><div class="s-panel"><div class="label">What they did</div><p>' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p>' + esc(R.then || "") + "</p></div></div>" +
-      '<div class="s-panel next talk"><div class="label">What we take from it</div><div class="q">' + esc(R.lesson || "") + "</div></div>" +
-      '<div class="d-src" style="font-size:0.85rem">Source: ' + esc(R.src || "") + "</div></div>" +
-      '<div style="display:flex;flex-direction:column;gap:1rem;min-height:0"><div class="s-panel">' + '<div class="label" style="font-size:0.95rem">The decision</div><div class="s-h2" style="font-size:1.5rem;margin-top:0.3rem">' + esc(c.ask) + "</div>" +
-      '<div class="s-sub" style="font-size:1rem;margin-top:0.4rem">' + esc(c.title) + '</div></div><div class="s-panel" style="flex:1;min-height:0;overflow:hidden">' + side + "</div></div></div>";
-  };
-  // Before a case opens (the cases are spread over the talk).
-  V.caseReady = function (pub, n, note) {
-    var g = pub.game;
-    return centered('<div style="text-align:center"><div class="label" style="font-size:1.1rem">Case ' + n + " of " + (g.rounds || (V.cards.cases || []).length) + ' · a real company, name hidden</div>' +
-      '<div class="giant" style="font-size:9rem;margin:1rem 0">Phones out.</div><div class="s-sub">' + esc(note || "Same tables. The case appears on your phone in a moment.") + "</div></div>");
-  };
-  // No game at all (someone reading the slides later): the case, and what really happened one click later.
-  V.caseCold = function (n) {
+  // Real photos for a case's reveal (reveal.pics in data/cards.json): one or two pictures with a caption and a credit.
+  function casePics(R) {
+    var pics = ((R && R.pics) || []).filter(function (x) { return x && x.src; });
+    if (!pics.length) return "";
+    return '<div class="rv-ph n' + pics.length + '">' + pics.map(function (x) {
+      return '<figure><img src="' + esc(x.src) + '" alt="' + esc(x.cap || "") + '"' + (x.pos ? ' style="object-position:' + esc(x.pos) + '"' : "") + "><figcaption>" + esc(x.cap || "") + (x.by ? "<small>Photo: " + esc(x.by) + "</small>" : "") + "</figcaption></figure>";
+    }).join("") + "</div>";
+  }
+  // What really happened: the name, two or three big figures (reveal.beats), the takeaway, and a large photo down the right side.
+  // rows: the tables' answers, when there is a room. A case without beats falls back to its two sentences.
+  function reveal(g, n, rows, what) {
     var c = caseOf(n), R = c.reveal || {};
-    return '<div class="s-cols" style="grid-template-columns:1fr 1fr;align-items:stretch;gap:1.8rem"><div style="display:flex;flex-direction:column;gap:0.9rem;min-height:0">' +
-      "<div>" + caseLabel(null, n, "decided in class, on phones") + '<div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">' + esc(c.title) + "</div></div>" +
-      '<div class="s-panel casebox cold"><div class="story">' + esc(c.story) + '</div><div class="ask">' + esc(c.ask) + "</div></div>" +
-      '<ul class="optlist' + (c.options.length > 3 ? " two" : "") + '">' + c.options.map(function (o) { return "<li><b>" + esc(o.title) + "</b><span>" + esc(o.sub || "") + "</span></li>"; }).join("") + "</ul>" +
-      '<div class="s-sub" style="font-size:0.95rem;margin:0">Each table picks one and says why. Then: what really happened.</div></div>' +
-      '<div class="step coldr" style="display:flex;flex-direction:column;gap:0.8rem;min-height:0"><div><div class="label" style="font-size:1rem">What really happened</div><div class="s-h1" style="font-size:2.3rem;margin-top:0.3rem">This was ' + esc(R.who || "") + "</div></div>" +
-      '<div class="s-panel"><div class="label">What they did</div><p class="tp">' + esc(R.did || "") + '</p></div><div class="s-panel"><div class="label">What happened</div><p class="tp">' + esc(R.then || "") + "</p></div>" +
-      '<div class="s-panel next talk"><div class="label">What we take from it</div><div class="q">' + esc(R.lesson || "") + '</div></div><div class="d-src" style="font-size:0.8rem">Source: ' + esc(R.src || "") + "</div></div></div>";
+    var beats = (R.beats && R.beats.length) ? R.beats : [{ big: "", t: R.did || "" }, { big: "", t: R.then || "" }];
+    var votes = "";
+    if (rows && rows.length) {
+      var sp = E.split(c, rows), top = sp.reduce(function (a, o) { return Math.max(a, o.n); }, 0);
+      votes = '<div class="rv-votes"><div class="label">What the tables chose</div><div class="vrow">' + sp.map(function (o) {
+        return '<div class="vt' + (o.n && o.n === top ? " top" : "") + (o.n ? "" : " zero") + '"><b class="num">' + o.n + "</b><span>" + esc(o.title) + "</span>" + (o.n ? "<i>" + esc(tablesText(o.tables)) + "</i>" : "") + "</div>";
+      }).join("") + "</div></div>";
+    }
+    return '<div class="rv"><div class="rv-tx">' +
+      "<div>" + caseLabel(g, n, what) + '<div class="rv-h">This was ' + esc(R.who || "") + "</div></div>" +
+      '<div class="rv-beats">' + beats.map(function (b) { return '<div class="bt' + (b.big ? "" : " plain") + '">' + (b.big ? '<b class="num">' + esc(b.big) + "</b>" : "") + "<span>" + esc(b.t) + "</span></div>"; }).join("") + "</div>" +
+      '<div class="rv-take"><div class="label">What we take from it</div><div class="q">' + esc(R.lesson || "") + "</div></div>" +
+      votes + '<div class="d-src">Source: ' + esc(R.src || "") + "</div></div>" + casePics(R) + "</div>";
+  }
+  V.caseTruth = function (pub, n, rows) {
+    return reveal(pub ? pub.game : null, n, rows, "what really happened");
+  };
+  // No game is running: the case with its choices, then one click turns the slide into what really happened.
+  V.caseCold = function (n) {
+    var c = caseOf(n);
+    return '<div class="cq">' + "<div>" + caseLabel(null, n, "a real company, name hidden") + '<div class="s-h1" style="font-size:2.9rem;margin-top:0.3rem">' + esc(c.title) + "</div></div>" +
+      '<div class="s-panel casebox"><div class="story">' + esc(c.story) + '</div><div class="ask">' + esc(c.ask) + "</div></div>" +
+      optionCards(c) + "</div>" +
+      '<div class="step ca">' + reveal(null, n, null, "what really happened") + "</div>";
   };
 
   V.stale = function () {
@@ -198,16 +204,20 @@
     // What this room wrote on case n.
     V.panels["reasons" + n] = function (st) {
       var k = st.cases[n - 1];
-      return !k || !k.rows.length ? "" : panel("Case " + n + " · in your own words", reasonList(k.c, k.rows), "Every table's reason for its move");
+      if (!k || !k.rows.length) return "";
+      // One reason for each move the room chose (the lowest table number that chose it), four at most:
+      // few enough to read from the back of the room. The case slide itself still shows every table's reason.
+      var seen = {}, pick = k.rows.slice().sort(function (x, y) { return x.team_no - y.team_no; }).filter(function (r) { if (seen[r.tag]) return false; seen[r.tag] = 1; return true; }).slice(0, 4);
+      return panel("Case " + n + " · in your own words", reasonList(k.c, pick), "One reason per move, four at most");
     };
   });
   // One panel per way in (and price): the answers in this room that reached for it.
   E.WAYS.forEach(function (key) {
     V.panels["way_" + key] = function (st) {
-      var w = st.ways[key], title = "The tables that chose this";
+      var w = st.ways[key], title = key === "price" ? "The tables that chose a low price" : "The tables that chose this";
       if (!st.cases.length) return "";
-      if (!w.rows.length) return panel(title, stat("0 of " + st.counts.answers, "answers chose a move of this kind."), "From the cases so far");
-      return panel(title, '<p class="muted" style="margin-top:0.3rem">' + w.rows.length + " of " + st.counts.answers + " answers so far chose a move of this kind.</p>" + quotes(w.rows, 2), "From the cases so far, in the tables' own words");
+      if (!w.rows.length) return panel(title, stat("0 of " + st.counts.answers, "answers so far."));
+      return panel(title, '<p class="muted" style="margin-top:0.3rem">' + w.rows.length + " of " + st.counts.answers + " answers so far.</p>" + quotes(w.rows, 2));
     };
   });
 

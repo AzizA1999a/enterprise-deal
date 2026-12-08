@@ -82,6 +82,8 @@
       ],
       "talk": "What does your move cost you? And what does the buyer risk by saying yes to it?",
       "reveal": {
+        "beats": [{ "big": "~1,500", "t": "handwritten letters to large companies" }, { "big": "1", "t": "department at Siemens, audit, tried it that same year" }],
+        "pics": [{ "src": "art/photos/siemens-munich.jpg", "cap": "Siemens head office, Munich", "by": "Rufus46, CC BY-SA 3.0" }],
         "name": "Celonis",
         "who": "Celonis, and the company was Siemens",
         "did": "About 1,500 handwritten letters to large companies.",
@@ -120,7 +122,7 @@
         },
         {
           "pick": 5,
-          "text": "We are not ready for a giant yet; small firms forgive mistakes."
+          "text": "We are not ready for a large company yet; small firms forgive mistakes."
         },
         {
           "pick": 1,
@@ -156,6 +158,8 @@
       ],
       "talk": "Which of these is easiest for the firm to say yes to? Which helps you most?",
       "reveal": {
+        "beats": [{ "big": "Nov 2022", "t": "A beta starts." }, { "big": "~40,000", "t": "questions, from about 3,500 lawyers" }, { "big": "Feb 2023", "t": "Only then: the partnership is announced." }],
+        "pics": [{ "src": "art/photos/bishops-square-london.jpg", "cap": "Bishops Square, London: Allen & Overy's address in 2023", "by": "Stephen McKay, CC BY-SA 2.0", "pos": "50% 55%" }],
         "name": "Harvey",
         "who": "Harvey, and the firm was Allen & Overy",
         "did": "A beta that started in November 2022.",
@@ -221,8 +225,10 @@
           "sub": "Stay smaller and free"
         }
       ],
-      "talk": "Who carries the risk in the deal your table chose: you, or the giant?",
+      "talk": "Who carries the risk in the deal your table chose: you, or the large company?",
       "reveal": {
+        "beats": [{ "big": "Oct 2013", "t": "Signed: exclusive, a loan of up to $578 million, no minimum purchase" }, { "big": "Oct 2014", "t": "Bankruptcy filing on 6 October. Apple had not used its sapphire for the iPhone 6 screen." }],
+        "pics": [{ "src": "art/photos/sapphire-boule.jpg", "cap": "A sapphire crystal (not GT Advanced's)", "by": "WhiteOakTree, CC0", "pos": "50% 24%" }, { "src": "art/photos/iphone-6.jpg", "cap": "The iPhone 6", "by": "hurk, CC0", "pos": "62% 50%" }],
         "name": "GT Advanced",
         "who": "GT Advanced, and the customer was Apple",
         "did": "October 2013: it signed. Exclusive, a loan of up to $578 million for the plant, and no minimum purchase.",

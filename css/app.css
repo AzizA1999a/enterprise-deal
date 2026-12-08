@@ -70,7 +70,7 @@ input { font: inherit; color: inherit; }
 .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .tabs .btn { flex: 1; min-height: 42px; padding: 0.35em; font-size: 0.92em; box-shadow: 2px 2px 0 var(--ink); }
 .hero { padding: 26px 0 20px; text-align: center; }
-.hero h1 { font-size: 2.5em; line-height: 1.02; font-weight: 800; }
+.hero h1 { font-size: 2.5em; line-height: 1.06; font-weight: 800; text-wrap: balance; margin-top: 4px; }
 .hero p { margin-top: 10px; }
 .hero-art { margin: 0 -16px; }
 .hero-art img { display: block; width: 100%; height: 190px; object-fit: cover; object-position: 78% 60%; border-bottom: 4px solid var(--ink); }
@@ -765,14 +765,6 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-map b { font-size: 1.4rem; white-space: nowrap; }
 .d-map em { font-size: 1.55rem; }
 .d-map span { font-size: 1.1rem; }
-.d-moves { margin-top: 1.2rem; }
-.d-moves .hd { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0 1.2rem; margin-bottom: 0.5rem; }
-.d-moves .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem; }
-.d-moves .row > div { background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 0.9rem; padding: 0.8rem 1rem; box-shadow: 0.25rem 0.25rem 0 var(--ink); display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.6rem; row-gap: 0.35rem; align-items: center; }
-.d-moves i { font-style: normal; font-family: var(--display); font-weight: 800; background: var(--accent); color: var(--accent-ink); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; }
-.d-moves b { font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
-.d-moves em { grid-column: 1 / -1; font-style: normal; font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--accent-text); line-height: 1.05; }
-.d-moves span { grid-column: 1 / -1; font-size: 1rem; color: var(--muted); font-weight: 500; }
 
 /* ================= the 19-slide deck: merged slides ================= */
 /* slide 6: what it is, and why now */
@@ -914,9 +906,6 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-map > div.hd { padding: 0 1.4rem; }
 .d-map b { font-size: 1.7rem; }
 .d-map em { font-size: 1.9rem; }
-.d-moves { margin-top: 1.5rem; }
-.d-moves .row > div { padding: 0.9rem 1rem 1rem; row-gap: 0.5rem; }
-.d-moves em { font-size: 1.75rem; }
 /* Slide 5: six questions, nothing under them */
 .d-road > div { justify-content: center; gap: 0.9rem; padding: 1.2rem 1.5rem; }
 .d-road b { font-size: 2.15rem; }
@@ -985,7 +974,7 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-surp:has(.step.shown) .pic { visibility: visible; }
 .d-surp .pic img { display: block; width: 100%; flex: 1 1 0; height: 0; min-height: 0; object-fit: cover; object-position: 60% 50%; }
 .d-surp .pic figcaption { background: var(--ink); color: var(--surface); padding: 0.55rem 1rem 0.65rem; font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
-.d-rows { display: grid; grid-template-rows: repeat(3, 1fr); gap: 0.9rem; min-height: 0; }
+.d-rows { display: grid; grid-auto-rows: 1fr; gap: 0.9rem; min-height: 0; }
 .d-rows .d-fact { display: grid; grid-template-columns: 15.5rem 1fr; grid-template-areas: "n t" "n s"; column-gap: 1.4rem; align-items: center; align-content: center; padding: 0.8rem 1.4rem; }
 .d-rows .d-fact .n { grid-area: n; font-size: 3.5rem; white-space: nowrap; }
 .d-rows .d-fact .t { grid-area: t; font-size: 1.6rem; font-weight: 600; line-height: 1.2; margin: 0; align-self: end; }
@@ -1017,30 +1006,6 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-fit.co td.co.lost b u { color: var(--bad); }
 
 /* Slide 5: only the five moves the room chose from, and how many tables took each. One click shows what marketing calls them (8 December) */
-.d-mv5 { margin-top: 1.1rem; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.d-mv5 .hd5, .d-mv5 .row > div { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 9.5rem 2.2rem 14rem 10rem; column-gap: 1.1rem; row-gap: 0; align-items: center; padding: 0 1.4rem; }
-.d-mv5 .hd5 { margin-bottom: 0.45rem; }
-.d-mv5 .hd5 span { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.d-mv5 .hd5 span:nth-child(1) { grid-column: 1 / 4; }
-.d-mv5 .hd5 span:nth-child(2) { grid-column: 5; }
-.d-mv5 .hd5 span:nth-child(3) { grid-column: 6; }
-.d-mv5 .row { flex: 1; min-height: 0; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 0.6rem; }
-.d-mv5 i { width: 2.6rem; height: 2.6rem; font-size: 1.3rem; }
-.d-mv5 .row > div > b { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
-.d-mv5 .ct { grid-column: auto; justify-self: end; display: flex; align-items: baseline; gap: 0.4rem; font-family: var(--display); font-weight: 800; font-size: 1rem; color: var(--muted); white-space: nowrap; }
-.d-mv5 .ct b { font-size: 2.2rem; line-height: 1; color: var(--ink); }
-.d-mv5 .ct b.z { color: var(--muted); }
-.d-mv5 .ct s { align-self: center; width: 0.62rem; height: 0.62rem; border-radius: 50%; background: var(--accent); margin-right: -0.12rem; }
-.d-mv5 .ct s:last-of-type { margin-right: 0.35rem; }
-.d-mv5 .ar { grid-column: auto; font-family: var(--display); font-weight: 800; font-size: 1.7rem; color: var(--ink); text-align: center; opacity: 0.35; }
-.d-mv5 em { grid-column: auto; font-size: 1.6rem; line-height: 1; padding: 0.5rem 0.9rem; border: 0.12rem dashed var(--muted); border-radius: 0.7rem; color: transparent; }
-.d-mv5 u { text-decoration: none; justify-self: start; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-ink); background: var(--brand); border: 0.1rem solid var(--brand); border-radius: 999px; padding: 0.3em 1em; white-space: nowrap; visibility: hidden; }
-.d-mv5 .no u { background: transparent; color: var(--bad); border-color: var(--bad); }
-.body:has(.d-mvline.shown) .d-mv5 em { color: var(--accent-text); border-color: transparent; padding-left: 0; }
-.body:has(.d-mvline.shown) .d-mv5 u { visibility: visible; }
-.body:has(.d-mvline.shown) .d-mv5 .ar { opacity: 1; color: var(--accent-text); }
-.body:has(.d-mvline.shown) .d-mv5 .row > div.no { background: transparent; border-style: dashed; box-shadow: none; }
-.body:has(.d-mvline.shown) .d-mv5 .no em { color: var(--bad); }
 .d-mvline { margin-top: 1rem; font-family: var(--display); font-weight: 800; font-size: 1.75rem; line-height: 1.15; }
 .d-mvline em { font-style: normal; color: var(--accent-text); }
 
@@ -1085,3 +1050,163 @@ ol.howto { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .d-band .ba q { quotes: "\201C" "\201D"; font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1.12; }
 /* What surprised us: the three rows take the whole width now. */
 .d-surp { grid-template-columns: 1fr; }
+
+/* ---------- Slide 6: the five moves as cards. Top row: what the room chose. Bottom row: dark cards that one click turns over. ---------- */
+.d-mvb { margin-top: 0.9rem; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.d-mvb .lab { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.45rem; }
+.d-mvb .tier { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem; }
+.d-mvb .you { position: relative; min-width: 0; background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1rem; box-shadow: 0.28rem 0.28rem 0 var(--ink); padding: 1rem 1rem 0.85rem 2.1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.4rem; }
+.d-mvb .you:has(.ct:empty) { justify-content: center; }
+.d-mvb .you i { position: absolute; left: -0.7rem; top: -0.7rem; font-style: normal; font-family: var(--display); font-weight: 800; background: var(--accent); color: var(--accent-ink); width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 0.14rem solid var(--ink); display: grid; place-items: center; font-size: 1.15rem; }
+.d-mvb .you > b { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
+.d-mvb .ct { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.3rem; row-gap: 0.2rem; font-weight: 700; color: var(--muted); font-size: 1rem; }
+.d-mvb .ct:empty { display: none; }
+.d-mvb .ct s { flex: none; align-self: center; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
+.d-mvb .ct b { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; color: var(--ink); margin: 0 0.1rem 0 0.25rem; }
+.d-mvb .ct b.z { color: var(--muted); margin-left: 0; }
+.d-mvb .arr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem; text-align: center; font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1; color: var(--accent); margin: 0.55rem 0 0.2rem; }
+.d-mvb .mk { position: relative; min-width: 0; background: var(--brand); color: var(--brand-ink); border: 0.14rem solid var(--ink); border-radius: 1rem; box-shadow: 0.28rem 0.28rem 0 var(--accent); padding: 1rem 1.1rem; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.7rem; }
+.d-mvb .mk strong { font-family: var(--display); font-weight: 800; font-size: 2rem; line-height: 1.05; }
+.d-mvb .mk u { text-decoration: none; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0.3em 1em; white-space: nowrap; }
+.d-mvb .mk .q { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 4.2rem; color: var(--accent-soft); }
+.d-mvb .mk strong, .d-mvb .mk u { visibility: hidden; }
+.body:has(.d-mvline.shown) .d-mvb .mk strong, .body:has(.d-mvline.shown) .d-mvb .mk u { visibility: visible; }
+.body:has(.d-mvline.shown) .d-mvb .mk .q { display: none; }
+.body:has(.d-mvline.shown) .d-mvb .mk.no { background: transparent; color: var(--ink); border-style: dashed; box-shadow: none; }
+.body:has(.d-mvline.shown) .d-mvb .mk.no u { background: transparent; color: var(--bad); border: 0.1rem solid var(--bad); }
+
+/* ---------- Real photos (art/photos, from Wikimedia Commons; credits on the last slide). All frames have fixed sizes. ---------- */
+/* Case reveal: one or two photos above "What the tables chose". */
+/* Four tests: a small photo beside each real company. */
+.d-fit.co:has(.ph) td.yes { width: 20%; }
+.d-fit.co:has(.ph) td.no { width: 17%; }
+.d-fit.co:has(.ph) th { white-space: nowrap; }
+.d-fit.co:has(.ph) td { padding-top: 0.22rem; padding-bottom: 0.22rem; }
+.d-fit.co:has(.ph) { border-spacing: 0 0.34rem; }
+.d-fit.co:has(.ph) td.co { font-size: 1.05rem; padding-right: 0.6rem; }
+.d-fit td.co .cow { display: flex; align-items: stretch; gap: 0.75rem; }
+.d-fit td.co .cow > div { min-width: 0; align-self: center; }
+.d-fit td.co .ph { flex: none; width: 3.4rem; min-height: 4rem; border-radius: 0.6rem; border: 0.12rem solid var(--ink); background-color: var(--ink); background-size: cover; background-position: center; }
+/* The failure card: a photo strip across its top. */
+.d-fail .fph { position: relative; flex: none; height: 5rem; margin: -1rem -1.3rem 0; border-bottom: 0.14rem solid var(--ink); border-radius: 0.86rem 0.86rem 0 0; background-color: var(--ink); background-size: cover; background-position: center; }
+.d-fail .fph span { position: absolute; left: 0; bottom: 0; background: rgba(28, 33, 80, 0.9); color: var(--surface); padding: 0.25rem 0.8rem 0.3rem; border-radius: 0 0.6rem 0 0; font-weight: 700; font-size: 0.85rem; }
+.d-fail .fph small { font-weight: 500; font-size: 0.6rem; opacity: 0.85; margin-left: 0.4rem; }
+.d-sources.one { columns: 1; font-size: 0.86rem; line-height: 1.34; }
+.d-sources.one li { margin-bottom: 0.38rem; }
+.d-hurt .d-fail:has(.fph) { gap: 0.45rem; padding-bottom: 0.8rem; }
+.d-hurt .d-fail:has(.fph) ol { gap: 0.55rem; margin-top: 0.1rem; }
+.d-hurt .d-fail:has(.fph) li span { margin-top: 0; }
+
+/* ---------- A case's reveal: big figures on the left, a large photo down the right side ---------- */
+.rv { flex: 1; min-height: 0; display: flex; gap: 2.2rem; }
+.rv-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.8rem; }
+.rv-h { font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1.02; letter-spacing: -0.02em; margin-top: 0.3rem; }
+.rv-beats { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; }
+.rv-beats .bt { display: grid; grid-template-columns: 11.6rem minmax(0, 1fr); column-gap: 1rem; align-items: center; }
+.rv-beats .bt b { font-family: var(--display); font-weight: 800; font-size: 2.5rem; line-height: 1; letter-spacing: -0.02em; color: var(--accent); text-shadow: 0.14rem 0.14rem 0 var(--ink); white-space: nowrap; }
+.rv-beats .bt span { font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+.rv-beats .bt.plain { grid-template-columns: 1fr; }
+.rv-take { flex: none; background: var(--brand); color: var(--brand-ink); border: 0.14rem solid var(--ink); border-radius: 1rem; box-shadow: 0.3rem 0.3rem 0 var(--accent); padding: 0.9rem 1.3rem 1rem; }
+.rv-take .label { color: #d3d5ee; font-size: 0.8rem; }
+.rv-take .q { font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; margin-top: 0.25rem; }
+.rv-votes { flex: none; }
+.rv-votes .label { font-size: 0.8rem; margin-bottom: 0.35rem; }
+.rv-votes .vrow { display: grid; align-items: stretch; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+.rv-votes .vt { background: var(--surface); border: 0.12rem solid var(--ink); border-radius: 0.7rem; padding: 0.4rem 0.6rem 0.45rem; display: flex; flex-direction: column; min-width: 0; }
+.rv-votes .vt b { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1; }
+.rv-votes .vt span { font-size: 0.85rem; font-weight: 700; line-height: 1.15; margin-top: 0.2rem; }
+.rv-votes .vt i { font-style: normal; font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; }
+.rv-votes .vt.top { background: var(--accent); color: var(--accent-ink); }
+.rv-votes .vt.top i { color: inherit; opacity: 0.9; }
+.rv-votes .vt.zero { opacity: 0.55; }
+.rv .d-src { font-size: 0.78rem; flex: none; }
+.rv-ph { flex: 0 0 45%; min-width: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 0.3rem; background: var(--ink); border: 0.14rem solid var(--ink); border-radius: 1rem; overflow: hidden; }
+.rv-ph figure { position: relative; margin: 0; min-width: 0; min-height: 0; overflow: hidden; background: var(--ink); }
+.rv-ph img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.rv-ph figcaption { position: absolute; left: 0; bottom: 0; max-width: 85%; background: rgba(28, 33, 80, 0.92); color: var(--surface); padding: 0.5rem 1.1rem 0.55rem; border-radius: 0 0.9rem 0 0; font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.rv-ph figcaption small { display: block; font-weight: 500; font-size: 0.64rem; opacity: 0.85; margin-top: 0.1rem; }
+/* In the deck the photo runs to the top, right and bottom edges of the slide. */
+.slide .body.live .rv-ph { margin: -2rem -2.5rem -2.4rem 0; border-width: 0 0 0 0.14rem; border-radius: 0; }
+.slide:has(.rv-ph):not(:has(.ca:not(.shown))) .foot { color: #fff; text-shadow: 0 0 0.3rem rgba(0, 0, 0, 0.9); }
+/* No game running: the question fills the slide, and one click swaps it for the reveal. */
+.cq { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.1rem; }
+.body:has(.ca.shown) > .cq { display: none; }
+.ca { flex: 1; min-height: 0; display: none; flex-direction: column; }
+.ca.shown { display: flex; }
+@media (prefers-reduced-motion: no-preference) {
+  .rv-ph img { animation: rv-zoom 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .rv-beats .bt { animation: rv-up 0.5s ease-out both; }
+  .rv-beats .bt:nth-child(1) { animation-delay: 0.25s; }
+  .rv-beats .bt:nth-child(2) { animation-delay: 0.45s; }
+  .rv-beats .bt:nth-child(3) { animation-delay: 0.65s; }
+  .rv-take { animation: rv-up 0.5s ease-out 0.9s both; }
+}
+@keyframes rv-zoom { from { transform: scale(1.12); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes rv-up { from { transform: translateY(0.8rem); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Four tests: four photo cards ---------- */
+.d-tests { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.d-fitbox { display: flex; flex-direction: column; }
+.d-test { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1rem; overflow: hidden; box-shadow: 0.3rem 0.3rem 0 var(--ink); }
+.d-test .tq { flex: none; padding: 0.8rem 1rem 0.7rem; min-height: 9.4rem; }
+.d-test .crit { display: flex; align-items: center; gap: 0.5rem; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); line-height: 1.15; }
+.d-test .crit i { flex: none; font-style: normal; font-family: var(--display); font-weight: 800; font-size: 1rem; letter-spacing: 0; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+.d-test .q { font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.06; margin-top: 0.45rem; }
+.d-test .go { font-size: 1.02rem; font-weight: 600; line-height: 1.2; margin-top: 0.45rem; }
+.d-test .go b { color: var(--good); font-weight: 800; }
+.d-test .tp { flex: 1; min-height: 7rem; border-top: 0.14rem solid var(--ink); border-bottom: 0.14rem solid var(--ink); background-color: var(--ink); background-size: cover; background-position: center; }
+.d-test .tc { flex: none; height: 8.7rem; padding: 0.65rem 1rem 0.8rem; background: var(--good-soft); font-size: 1.02rem; font-weight: 600; line-height: 1.22; }
+.d-test.poor .tc { background: var(--accent-soft); }
+.d-test.lost .tc { background: var(--bad-soft); }
+.d-test .tc b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.1; margin-bottom: 0.2rem; }
+.d-test .tc b u { text-decoration: none; display: inline-block; vertical-align: middle; margin-left: 0.35rem; font-family: var(--font); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; border: 0.1rem solid currentColor; border-radius: 9rem; padding: 0.12rem 0.5rem; color: var(--good); }
+.d-test.poor .tc b u { color: var(--accent-text); }
+.d-test.lost .tc b u { color: var(--bad); }
+@media (prefers-reduced-motion: no-preference) { .d-test.shown { animation: rv-up 0.45s ease-out both; } }
+
+/* ---------- A photo side for a slide of the deck (the failures slide): the picture runs to the top, right and bottom edges ---------- */
+.d-side { flex: 1; min-height: 0; display: flex; flex-direction: row-reverse; gap: 2.2rem; }
+.d-side .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.8rem; }
+.d-side .ph { flex: 0 0 45%; min-width: 0; position: relative; margin: -2rem -2.5rem -2.4rem 0; border-left: 0.14rem solid var(--ink); background-color: var(--ink); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.2rem 1.2rem 2.7rem; }
+.d-side .ph .cap { position: absolute; left: 0; top: 0; background: rgba(28, 33, 80, 0.92); color: var(--surface); padding: 0.5rem 1.1rem 0.55rem; border-radius: 0 0 0.9rem 0; font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.d-side .ph .cap small { display: block; font-weight: 500; font-size: 0.64rem; opacity: 0.85; margin-top: 0.1rem; }
+.d-side .d-fails { flex: none; display: block; }
+.d-side .d-fail { padding: 1rem 1.3rem 0.9rem; gap: 0.55rem; box-shadow: 0.3rem 0.3rem 0 var(--bad); }
+.d-side .d-fail .nm { font-size: 1.6rem; }
+.d-side .d-fail ol { gap: 0.6rem; margin-top: 0.2rem; }
+.d-side .d-fail li { font-size: 1.3rem; grid-template-columns: 2.2rem 1fr; column-gap: 0.8rem; align-items: center; }
+.d-side .d-fail li::before { width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
+.d-side .d-fail li span { font-size: 1.05rem; margin-top: 0; }
+.d-side .d-fail li:not(:last-child) span { display: none; }
+.d-side .d-fail .lesson { font-size: 1.15rem; padding: 0.55rem 0.9rem; }
+.d-side .d-fail .grow { display: none; }
+.d-side .d-lim { gap: 0.7rem; }
+.d-side .d-reading { font-size: 1.3rem; }
+.slide:has(.d-side) .foot, .slide:has(.d-side) .foot .nx b { color: #fff; text-shadow: 0 0 0.3rem rgba(0, 0, 0, 0.9); }
+
+/* Then and now (slide 8): four dated cards and one navy "Now" card. Abroad (slide 15): one big share, then the four ways as rows beside a photo. */
+.d-era { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 0.9rem; align-items: stretch; align-content: center; margin: 0.9rem 0 0.9rem; position: relative; }
+.d-era .e { position: relative; background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 1rem; padding: 1.1rem 1rem 1.2rem; box-shadow: 0.3rem 0.3rem 0 var(--ink); display: flex; flex-direction: column; gap: 0.5rem; }
+.d-era .y { font-family: var(--display); font-weight: 800; font-size: 4rem; line-height: 1; letter-spacing: -0.02em; color: var(--accent); text-shadow: 0.16rem 0.16rem 0 var(--ink); }
+.d-era .e b { font-family: var(--display); font-weight: 800; font-size: 1.62rem; line-height: 1.06; margin-top: 0.5rem; }
+.d-era .e > span { font-size: 1.35rem; font-weight: 600; line-height: 1.22; }
+.d-era .now { background: var(--brand); color: var(--brand-ink); box-shadow: 0.3rem 0.3rem 0 var(--accent); gap: 1rem; justify-content: center; }
+.d-era .now .tg { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #d3d5ee; }
+.d-era .now .r { display: grid; grid-template-columns: 5.6rem 1fr; align-items: center; column-gap: 0.6rem; }
+.d-era .now i { font-style: normal; font-family: var(--display); font-weight: 800; font-size: 4.6rem; line-height: 0.95; color: var(--accent-soft); }
+.d-era .now .r span { font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+.d-xn { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 1.1rem; margin: 0.2rem 0 0.3rem; }
+.d-xn b { font-family: var(--display); font-weight: 800; font-size: 4.4rem; line-height: 0.95; letter-spacing: -0.02em; color: var(--accent); text-shadow: 0.18rem 0.18rem 0 var(--ink); }
+.d-xn span { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+.d-xb { flex: 1; min-height: 0; display: grid; grid-auto-rows: 1fr; gap: 0.6rem; }
+.d-xb .x { display: grid; grid-template-columns: 2.6rem 16.6rem 1fr; align-items: center; column-gap: 0.9rem; background: var(--surface); border: 0.14rem solid var(--ink); border-radius: 0.9rem; padding: 0.5rem 1rem 0.55rem 0.8rem; box-shadow: 0.24rem 0.24rem 0 var(--ink); }
+.d-xb .x i { font-style: normal; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.35rem; }
+.d-xb .x u { display: block; text-decoration: none; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
+.d-xb .x b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1.08; margin-top: 0.1rem; white-space: nowrap; }
+.d-xb .x span { display: block; font-size: 1.14rem; font-weight: 600; line-height: 1.22; }
+
+/* Slide 22 shows two surprises (was three): larger type so the two cards are full, not tall and empty. */
+#fact-surprised.d-rows .d-fact { grid-template-columns: 22rem 1fr; padding: 1rem 2rem; column-gap: 2rem; }
+#fact-surprised.d-rows .d-fact .n { font-size: 5.6rem; }
+#fact-surprised.d-rows .d-fact .t { font-size: 2.25rem; line-height: 1.14; text-wrap: balance; }
+#fact-surprised.d-rows .d-fact .d-src { font-size: 1rem; margin-top: 0.7rem; }

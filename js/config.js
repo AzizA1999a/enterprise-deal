@@ -6,11 +6,11 @@ window.B2B_CONFIG = {
   supabaseKey: "sb_publishable_atYXMPS_y8LujIMOUlVWOA_Q0VHJwCr",
 
   // Shown on every screen.
-  title: "The Enterprise Deal",
+  title: "Small company, big door",
   subtitle: "What would you do?",
 
   // The presenting team, in speaking order. Used on the slides ("Lead: ...").
-  team: ["Aziz", "Speaker 2", "Speaker 3", "Speaker 4"],
+  team: ["Aziz", "Karina", "Marc", "Taylor"],
 
   // ---------------------------------------------------------------- the game
   // "What would you do?" The class is split into teams (tables). There are three cases: real companies at a
@@ -36,15 +36,22 @@ window.B2B_CONFIG = {
   // src: the source note shown under the clip (the brief asks for one on every slide with outside material).
   video: { url: "https://www.youtube.com/watch?v=vYWwfdb2A88", start: 181, end: 256,
            title: "The Office (US): a small paper company goes after a county contract",
-           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 14 },
+           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 16 },
+
+  // A 30-second B2B explainer film, posted on YouTube by an explainer-video agency as an example (Aziz picked it, 7 December).
+  // It plays on the then-and-now slide once the "Now" column is showing (after: 5 = the four years and "Now"),
+  // so the clicker order there is: four years, now, the film, close it, the last line.
+  pitch: { url: "https://www.youtube.com/watch?v=IzRr9hFuGBQ", start: 0, end: 0, slide: 8, after: 5, label: "Play the film",
+           title: "A 30-second B2B explainer film (\"Multi lock\")",
+           src: "Video Guru - The Explainer Video Experts, YouTube, 2019. Posted by an explainer-video agency as an example. Not evidence." },
 
   // Aziz's own company's 15-second ad, played over the title slide: click the still of it on that slide, or press V there.
   // It is a phone-shaped video (tall: true). When it ends, the question in "ask" appears beside it; Esc closes it.
   // Leave url empty and nothing shows.
-  ad: { url: "art/ad/design-pattern-15s.mp4", slide: 1, tall: true, label: "Play our ad",
+  ad: { url: "art/ad/design-pattern-15s.mp4", slide: 2, tall: true, label: "Play our ad",
         title: "Design Pattern, Riyadh: a 15-second ad",
-        src: "The first speaker's own company, 2026.",
-        ask: "Would a giant see this and buy from us?", askSub: "Hands up for yes. Hands up for no." },
+        src: "A team member's own company, 2026.",
+        ask: "Would a large company see this and buy from us?", askSub: "Hands up for yes. Hands up for no." },
 
   // "How to play": an optional film over the rules slide. Leave file empty and no button shows.
   // (The film made for the earlier door game was removed with that game.)

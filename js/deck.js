@@ -89,24 +89,79 @@
     bar.style.width = ((D.i + 1) / slides.length) * 100 + "%";
     try { history.replaceState(null, "", location.pathname + location.search + "#" + (D.i + 1)); } catch (e) { /* ignore */ }
     D.keys = {};
+    // coming forwards, this slide's film and timer are still to come; coming back, they count as done
+    D.played = !!back;
+    D.timed = !!back;
+    D.sure = 0;
     renderLive();
   }
+  // ---------- one button does everything (a remote clicker only has "next" and "back") ----------
+  // "Next" does the next thing this slide is waiting for, in this order: close a film that is open, play this slide's film,
+  // start this slide's timer, show the next hidden item, run the game's next step (on a case slide, in the presenter's
+  // browser), and only then move to the next slide. Nothing on a slide has to be clicked with a mouse.
+  function clipHere() {
+    for (var i = 0; clips && i < clips.length; i++) if (clips[i].at && clips[i].at === slides[D.i]) return clips[i];
+    return null;
+  }
+  // The game's next step on this case slide, or null when "next" should simply move on.
+  function gameStep(s) {
+    if (s.getAttribute("data-live") !== "case" || !D.code || !D.pub || !pin()) return null;
+    var g = D.pub.game, p = g.phase, n = Number(s.getAttribute("data-case")) || 1, step = B2B.engine.caseStep(g);
+    if (B2B.engine.stale(g)) return null;
+    if (p === "lobby") return "start";
+    if (p === "briefing") return "open";
+    // the next case's slide: finish the case before it one step per press (if it was left open), then open this one
+    if (n > g.round) return n !== g.round + 1 || g.round >= g.rounds ? null : p === "open" ? "collect" : step === "split" ? "truth" : step === "truth" ? "open" : null;
+    if (n < g.round) return null;
+    if (p === "open") return "collect";
+    if (step === "split") return "truth";
+    return null;
+  }
   function next() {
-    var hidden = slides[D.i].querySelector(".step:not(.shown)");
+    if (vidBox) { closeClip(); return; }
+    if (howBox) { closeHow(); return; }
+    var s = slides[D.i], clip = clipHere();
+    // a clip with "after: n" waits until n of the slide's hidden items are showing (the pitch film on the then-and-now slide)
+    if (clip && !D.played && s.querySelectorAll(".step.shown").length >= (Number(clip.after) || 0)) { D.played = true; openClip(clip); return; }
+    // a slide with a timer starts it first: the tables work, and what the slide still hides comes after they report
+    var t = timerHere();
+    if (t && !D.timed) { D.timed = true; if (!t.running && t.left > 0) { t.running = true; t.last = Date.now(); paint(t); } return; }
+    var hidden = s.querySelector(".step:not(.shown)");
     if (hidden) { hidden.classList.add("shown"); return; }
+    var a = gameStep(s);
+    if (a) {
+      if (Date.now() < (D.lock || 0)) return;              // the last step is still on its way to the server
+      if (a === "collect") {
+        // the tables are still writing: one press warns, a second press within a few seconds ends the round
+        var all = D.pub.teams && D.pub.teams.length && D.pub.wrote >= D.pub.teams.length;
+        if (!all && Date.now() > D.sure) { D.sure = Date.now() + 4000; D.msg = "Tables are still writing. Press next again to end the round now."; renderLive(); return; }
+      }
+      D.sure = 0; D.lock = Date.now() + 2500;
+      act(a);
+      return;
+    }
     if (D.i < slides.length - 1) show(D.i + 1, false);
   }
-  function prev() { if (D.i > 0) show(D.i - 1, true); }
+  function prev() {
+    if (vidBox) { closeClip(); return; }
+    if (howBox) { closeHow(); return; }
+    if (D.i > 0) show(D.i - 1, true);
+  }
 
   document.addEventListener("keydown", function (ev) {
     if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
-    if (document.querySelector(".d-vid")) return;
-    var k = ev.key;
+    var k = ev.key, film = !!document.querySelector(".d-vid");
+    // a focused button would also take Space or Enter as a click: the clicker's key must do one thing only
+    if (ev.target && ev.target.tagName === "BUTTON" && (k === " " || k === "Enter")) ev.target.blur();
+    if (film && k === " " && howBox) return;                 // the how-to film: Space pauses it (handled further down)
     if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") { ev.preventDefault(); next(); }
     else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { ev.preventDefault(); prev(); }
+    else if (film) return;
     else if (k === "Home") show(0, false);
     else if (k === "End") show(slides.length - 1, true);
-    else if (k === "f" || k === "F") {
+    else if (k === "f" || k === "F" || k === "F5") {
+      // F5 is what the "start the show" button of many clickers sends
+      ev.preventDefault();
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {});
     }
   });
@@ -238,7 +293,10 @@
   deck.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-do]");
     if (!el) return;
-    var a = el.getAttribute("data-do"), c = ctx();
+    act(el.getAttribute("data-do"), el);
+  });
+  function act(a, el) {
+    var c = ctx();
     if (a === "jump") { show(Number(el.getAttribute("data-n"))); return; }
     if (a === "create") {
       var newPin = String(Math.floor(100000 + Math.random() * 900000));
@@ -268,10 +326,10 @@
     } else if (a === "extend") {
       run(api.host(c.code, c.pin, "extend", { ms: B2B.speed.ms(c.code, D.pub && D.pub.players, cfg.extendSeconds * 1000) }));
     }
-  });
+  }
 
   // ---------- an optional clip (config.js "video"), opened over the slide ----------
-  var clips = [cfg.video, cfg.ad].filter(function (v) { return v && v.url; }), vidBox = null;
+  var clips = [cfg.video, cfg.ad, cfg.pitch].filter(function (v) { return v && v.url; }), vidBox = null;
   function ytId(v) {
     var u = v.url, m;
     if ((m = u.match(/youtu\.be\/([\w-]{6,})/)) || (m = u.match(/[?&]v=([\w-]{6,})/)) || (m = u.match(/\/embed\/([\w-]{6,})/))) return m[1];
@@ -337,7 +395,7 @@
     clips.forEach(function (v) {
       v.at = slides[(Number(v.slide) || 8) - 1];
       if (!v.at) return;
-      // a slide that brings its own play button (the still of the ad on slide 1) uses that; any other slide gets one top right
+      // a slide that brings its own play button (the still of the ad on slide 2) uses that; any other slide gets one top right
       var btn = v.at.querySelector("[data-clipbtn]");
       if (!btn) {
         btn = document.createElement("button");
@@ -401,6 +459,10 @@
     timers.push(t);
     paint(t);
   });
+  function timerHere() {
+    for (var i = 0; timers && i < timers.length; i++) if (slides[D.i].contains(timers[i].el)) return timers[i];
+    return null;
+  }
   function paint(t) {
     t.el.querySelector(".tm").textContent = ui.mmss(t.left);
     t.el.querySelector('[data-t="go"]').textContent = t.running ? "Pause" : t.left < t.total * 1000 && t.left > 0 ? "Resume" : "Start";
@@ -425,7 +487,8 @@
     D.frozen = r[2] && r[2].pub && r[2].pub.full ? r[2] : null;
     Array.prototype.forEach.call(document.querySelectorAll("[data-company]"), function (el) { if (r[0].company) el.textContent = r[0].company; });
     V.init(r[0], r[1]);
-    show(start - 1, true);
+    show(start - 1, start > 1);             // slide 1 opens the talk with only its question; any other slide opens with everything on it (for rehearsing)
+    D.played = false; D.timed = false;      // the slide the deck opens on still has its film and its timer to come
     ui.watchVersion(false);
     ui.tickClocks(function () { return D.pub && D.pub.game; });
     refresh = ui.loop(function () {

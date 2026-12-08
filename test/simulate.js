@@ -27,7 +27,7 @@ fs.readdirSync(path.join(__dirname, "..", "js")).filter(f => f.endsWith(".js")).
 // slide 6 of the deck names the five moves of case 1: same words, same order as the game screen
 {
   const deck = fs.readFileSync(path.join(__dirname, "..", "deck.html"), "utf8");
-  const block = (deck.match(/<div class="d-moves[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/) || [""])[0];
+  const block = (deck.match(/<div class="d-mvb">[\s\S]*?<div class="arr">/) || [""])[0];
   const onSlide = [...block.matchAll(/<i>\d<\/i><b>([^<]+)<\/b>/g)].map(m => m[1]);
   assert.deepStrictEqual(onSlide, cards.cases[0].options.map(o => o.title), "slide 6 must list case 1's moves as the game shows them");
 }

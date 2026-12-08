@@ -54,11 +54,21 @@
 
   // Failures side by side: each a title, three dated steps and the lesson.
   if ($("failures")) {
-    $("failures").innerHTML = !(F.failures || []).length ? EMPTY : F.failures.map(function (cs) {
-      return '<div class="d-fail step"><div class="nm">' + esc(cs.title) + '</div><ol>' + cs.points.map(function (p) {
+    var fbox = $("failures"), fside = fbox.closest ? fbox.closest(".d-side .ph") : null, f0 = (F.failures || [])[0];
+    fbox.innerHTML = !(F.failures || []).length ? EMPTY : F.failures.map(function (cs) {
+      // a box that is itself a click does not need a second click for the card inside it
+      return '<div class="d-fail' + (fbox.classList.contains("step") ? "" : " step") + '">' + (cs.img && !fside ? '<div class="fph" role="img" aria-label="' + esc(cs.cap || "") + '" style="background-image:url(' + esc(cs.img) + ")" + (cs.pos ? ";background-position:" + esc(cs.pos) : "") + '"><span>' + esc(cs.cap || "") + (cs.by ? " <small>Photo: " + esc(cs.by) + "</small>" : "") + "</span></div>" : "") +
+        '<div class="nm">' + esc(cs.title) + '</div><ol>' + cs.points.map(function (p) {
         return "<li><b>" + esc(p.t) + "</b>" + (p.s ? "<span>" + esc(p.s) + "</span>" : "") + "</li>";
       }).join("") + '</ol><div class="grow"></div><div class="lesson">' + esc(cs.lesson) + '</div><div class="d-src">' + esc(cs.src) + "</div></div>";
     }).join("");
+    // the photo side: the picture fills it, with its caption and credit at the top
+    if (fside && f0 && f0.img) {
+      fside.style.backgroundImage = "url(" + f0.img + ")";
+      if (f0.pos) fside.style.backgroundPosition = f0.pos;
+      fside.setAttribute("role", "img"); fside.setAttribute("aria-label", f0.cap || "");
+      fside.insertAdjacentHTML("afterbegin", '<span class="cap">' + esc(f0.cap || "") + (f0.by ? "<small>Photo: " + esc(f0.by) + "</small>" : "") + "</span>");
+    }
   }
 
   if ($("chain")) {
@@ -71,17 +81,20 @@
   }
 
   if ($("fit")) {
-    // "co" is one real company per test (name, one sentence, its source): the fourth column. fit: "good" passed, "poor" sold another way, "lost" failed the test and lost; "tag" says which.
-    var withCo = (F.fit || []).some(function (x) { return x.co; });
+    // Four cards, one per test: the question, when to go, then one real company in a photo with how it did.
+    // co.fit: "good" passed, "poor" sold another way, "lost" failed the test and lost; co.tag says which.
     $("fit").innerHTML = !(F.fit || []).length ? EMPTY :
-      '<table class="d-fit' + (withCo ? " co" : "") + '"><tr><th>Ask yourself</th><th>Go after giants when</th><th>Think twice when</th>' + (withCo ? "<th>A real company</th>" : "") + "</tr>" + F.fit.map(function (x) {
-        return '<tr class="step"><td>' + (x.crit ? '<div class="crit">' + esc(x.crit) + "</div>" : "") + '<div class="q">' + esc(x.test) + "</div>" +
-          '</td><td class="yes"><b>Yes: </b>' + esc(x.yes) + '</td><td class="no"><b>No: </b>' + esc(x.no) + "</td>" +
-          (withCo ? '<td class="co' + (x.co && x.co.fit === "poor" ? " poor" : x.co && x.co.fit === "lost" ? " lost" : "") + '">' + (x.co ? "<b>" + esc(x.co.name) + (x.co.tag ? " <u>" + esc(x.co.tag) + "</u>" : "") + "</b>" + esc(x.co.t) : "") + "</td>" : "") + "</tr>";
-      }).join("") + "</table>" +
-      // one source line for the whole table, test by test, then the companies
-      '<div class="d-src" style="margin-top:0.2rem">Tests. ' + F.fit.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(x.src) : ""; }).filter(Boolean).join(" \u00b7 ") + "." +
-      (withCo ? " Companies. " + F.fit.map(function (x) { return x.co && x.co.src ? esc(x.co.src) : ""; }).filter(Boolean).join("; ") + "." : "") + "</div>";
+      '<div class="d-tests">' + F.fit.map(function (x, i) {
+        var co = x.co || {};
+        return '<div class="d-test step' + (co.fit === "poor" ? " poor" : co.fit === "lost" ? " lost" : "") + '">' +
+          '<div class="tq"><div class="crit"><i class="num">' + (i + 1) + "</i>" + esc(x.crit || "") + '</div><div class="q">' + esc(x.test) + '</div><div class="go"><b>Go when: </b>' + esc(x.yes) + "</div></div>" +
+          (co.img ? '<div class="tp" role="img" aria-label="' + esc(co.alt || co.name) + '" style="background-image:url(' + esc(co.img) + ")" + (co.pos ? ";background-position:" + esc(co.pos) : "") + '"></div>' : "") +
+          (co.name ? '<div class="tc"><b>' + esc(co.name) + (co.tag ? " <u>" + esc(co.tag) + "</u>" : "") + "</b>" + esc(co.t) + "</div>" : "") + "</div>";
+      }).join("") + "</div>" +
+      // one source line for the whole slide, test by test, then the companies
+      '<div class="d-src" style="margin-top:0.5rem">Tests. ' + F.fit.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(x.src) : ""; }).filter(Boolean).join(" \u00b7 ") + "." +
+      " Companies. " + F.fit.map(function (x) { return x.co && x.co.src ? esc(x.co.src) : ""; }).filter(Boolean).join("; ") + "." +
+      (F.fit.some(function (x) { return x.co && x.co.img; }) ? " Photos: last slide." : "") + "</div>";
   }
 
   function story(el, cs, art) {
@@ -104,12 +117,14 @@
   }
 
   // references: split evenly over the reference slides
-  var src = F.sources || [], lists = ["sources1", "sources2", "sources3", "sources4"].map($).filter(Boolean);
+  var src = F.sources || [], lists = ["sources1", "sources2", "sources3", "sources4", "sources5"].map($).filter(Boolean);
   var per = Math.ceil(src.length / (lists.length || 1));
   lists.forEach(function (el, i) {
     var part = src.slice(i * per, (i + 1) * per);
     el.innerHTML = part.length ? part.map(function (x) { return "<li>" + ital(x) + "</li>"; }).join("") : "";
   });
+
+  if ($("pictures")) $("pictures").innerHTML = (F.pictures || []).map(function (x) { return "<li>" + ital(x) + "</li>"; }).join("");
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (el) {
     el.innerHTML = (cfg.team || []).map(function (n) { return "<span>" + esc(n) + "</span>"; }).join("");

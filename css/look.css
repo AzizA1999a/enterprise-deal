@@ -1,0 +1,197 @@
+/* The slides' calmer structure (7 December: "change the colors and the funky look ... less squares and circles on the words ... make things flow").
+   Colours and fonts are in theme.css. Here: no hard shadows, open columns under a thin rule instead of boxes,
+   plain labels instead of pills, plain numerals instead of circles. Applies to pages with <html class="lk"> (the deck). */
+html.lk body { background-image: none; }
+html.lk .slide *:not(.foot):not(.foot *), html.lk .dbar, html.lk .dbar * { box-shadow: none !important; text-shadow: none !important; }
+html.lk .d-h, html.lk .s-h1, html.lk .rv-h { font-weight: 700; letter-spacing: -0.01em; }
+html.lk .d-h em, html.lk .d-title em, html.lk .d-big em { color: var(--accent); font-style: normal; }
+html.lk .d-kicker { color: var(--muted); }
+
+/* boxes become open columns: a thin rule on top, text flush left */
+html.lk :is(.s-panel, .d-fact, .d-goal, .d-way, .d-link, .d-ex, .d-fail, .d-tcards > div, .d-think .bub, .d-mvb .you, .rv-votes .vt, .d-test, .d-era .e, .optgrid .tg, .optlist li) {
+  border: 0; border-top: 0.12rem solid var(--ink); border-radius: 0; background: transparent;
+}
+/* rows separated by hairlines */
+html.lk :is(.d-xb .x, .d-rows .d-fact, .d-band) { border: 0; border-top: 0.08rem solid var(--line); border-radius: 0; background: transparent; }
+/* filled blocks stay, flat, as the one point of emphasis */
+html.lk :is(.rv-take, .d-reading, .d-fail .lesson, .d-qa, .casebox, .d-era .now) { border: 0; border-radius: 0.3rem; }
+
+/* labels: words, not pills */
+html.lk :is(.d-tag, .d-band .bn u, .d-mvb .mk u, .d-test .tc b u, .d-walk .pin u, .d-road u, .d-goal b, .d-hour b) {
+  background: transparent !important; border: 0 !important; padding: 0 !important; border-radius: 0 !important; color: var(--accent-text) !important;
+}
+/* numbers: numerals, not circles */
+html.lk :is(.d-list li > i, .d-play i, .d-tcards i, .optgrid .tg i, .reasons .rs b, .d-band .bn i, .d-mvb .you i, .d-test .crit i, .d-xb .x i) {
+  background: transparent !important; border: 0 !important; color: var(--accent) !important; width: auto; height: auto; min-width: 1.2em; border-radius: 0; font-family: var(--display); font-weight: 700;
+}
+html.lk .d-fail li::before { background: transparent; border: 0; color: var(--accent); }
+
+/* open columns sit flush left under their rule */
+html.lk :is(.d-fact, .d-goal, .d-way, .d-link, .d-ex, .d-tcards > div, .d-mvb .you, .d-era .e) { padding-left: 0; }
+/* panels that were navy with light text: now plain, with the number in the accent colour */
+html.lk :is(.d-band .d-fact:has(.n), .d-era .now, .d-grid3.tall.d-knock .d-fact:first-child) { background: transparent; color: var(--ink); }
+html.lk :is(.d-band .d-fact:has(.n), .d-grid3.tall.d-knock .d-fact:first-child) :is(.n) { color: var(--accent); }
+html.lk :is(.d-band .d-fact:has(.n), .d-grid3.tall.d-knock .d-fact:first-child) :is(.k, .d-src) { color: var(--muted); }
+html.lk .d-era .now { border-top: 0.12rem solid var(--accent); border-radius: 0; padding-left: 0; }
+html.lk .d-era .now i { color: var(--accent); }
+html.lk .d-era .now .tg { color: var(--accent-text); }
+html.lk :is(.d-era .y, .d-xn b, .d-fact .n, .rv-beats .bt b) { color: var(--accent); }
+/* the four-ways bands: the buyer's thought is a quote, not a dark block; the room's answer is a ruled quote, not a tinted box */
+html.lk .d-band .ba { background: transparent !important; color: var(--ink) !important; border-right: 0; }
+html.lk .d-band .ba :is(small, q) { color: inherit; }
+html.lk .d-band .ba small { color: var(--muted); }
+html.lk .d-band .d-fact:has(.n) { border-top: 0; border-left: 0.08rem solid var(--line); border-radius: 0; }
+html.lk .d-roomline { background: transparent; border-left: 0.22rem solid var(--accent); border-radius: 0; padding: 0.3rem 0 0.3rem 0.9rem; }
+html.lk .d-band .br > .d-tag { position: static; display: block; margin-bottom: 0.25rem; }
+
+html.lk :is(.d-fact, .d-era .e, .d-era .now) { padding-left: 0 !important; }
+html.lk .d-play > div { border: 0; border-top: 0.08rem solid var(--line); border-radius: 0; background: transparent; padding-left: 0; }
+html.lk .rv-votes .vt { padding-left: 0; }
+html.lk .rv-votes .vt.top { background: transparent; color: var(--accent); border-top: 0.22rem solid var(--accent); }
+html.lk .d-test { overflow: visible; }
+html.lk .d-test .tc { background: transparent; padding-left: 0; }
+html.lk .d-test .tq { padding-left: 0; }
+
+/* ---- top bar: plain words instead of pills and numbered circles ---- */
+html.lk .chrome { border-bottom: 0.06rem solid var(--line); background: transparent; }
+html.lk .chrome .story { gap: 0.9rem; }
+html.lk .chrome .story > span { min-width: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; color: #9a958a; font-size: 0.78rem; }
+html.lk .chrome .story > span.done { background: transparent; color: var(--muted); }
+html.lk .chrome .story > span.on { background: transparent; color: var(--accent-text); padding: 0; }
+html.lk .chrome .lead { background: transparent; color: var(--muted); padding: 0; border-radius: 0; }
+html.lk .chrome .chip.sim, html.lk .topbar .chip { background: transparent; border: 0; padding: 0; color: var(--muted); font-weight: 600; }
+
+/* ---- names: plain words with a dot between ---- */
+html.lk .d-team { gap: 0; }
+html.lk .d-team span { background: transparent; border: 0; border-radius: 0; padding: 0; color: var(--muted); font-weight: 600; }
+html.lk .d-team span + span::before { content: "\00b7"; margin: 0 0.55em; }
+html.lk .d-qa .d-team span { color: var(--brand-ink); }
+html.lk .d-poster { border: 0; border-radius: 0.5rem; }
+html.lk .d-poster .pl { border: 0; }
+
+/* ---- the door picture, in the deck's two colours ---- */
+html.lk .d-hero, html.lk .d-walk .door { background: var(--brand); isolation: isolate; }
+html.lk .d-hero img, html.lk .d-walk .door img { filter: grayscale(1) contrast(1.08); mix-blend-mode: screen; }
+html.lk .d-hero::after, html.lk .d-walk .door::after { content: ""; position: absolute; inset: 0; background: var(--bg); mix-blend-mode: multiply; pointer-events: none; }
+html.lk .d-walk .door { border: 0; border-radius: 0.3rem; }
+html.lk .d-three span::before { box-shadow: none; width: 0.5rem; height: 0.5rem; }
+html.lk .d-walk .pin i { border: 0; }
+html.lk .d-walk svg path { stroke: var(--chart-base); }
+html.lk .d-phone { border: 0.1rem solid var(--ink); border-radius: 1.6rem; }
+
+/* ---- slide 6: two plain rows joined by arrows ---- */
+html.lk .d-mvb .you { padding: 0.7rem 0.8rem 0.6rem 0; }
+html.lk .d-mvb .you i { position: static; display: block; font-size: 1.05rem; }
+html.lk .d-mvb .ct s { background: var(--accent); }
+html.lk .d-mvb .mk { background: transparent; color: var(--ink); border: 0; border-top: 0.12rem solid var(--accent); border-radius: 0; padding: 0.8rem 0.8rem 0 0; justify-content: flex-start; gap: 0.35rem; }
+html.lk .d-mvb .mk .q { color: var(--chart-base); }
+html.lk .body:has(.d-mvline.shown) .d-mvb .mk.no { border-top: 0.12rem dashed var(--bad); }
+html.lk .body:has(.d-mvline.shown) .d-mvb .mk.no strong { color: var(--muted); }
+html.lk .body:has(.d-mvline.shown) .d-mvb .mk.no u { color: var(--bad) !important; }
+
+/* ---- slide 10: the buyer's thoughts as a plain staircase ---- */
+html.lk .d-think .bub { border: 0; background: transparent; padding-left: 0; transform: none; }
+html.lk .d-think .bub::before { display: none; }
+html.lk .d-think .bub.last { background: transparent; }
+html.lk .d-think .bub.last q { color: var(--bad); }
+html.lk .d-buyer { border: 0; background-color: var(--accent-soft); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%231f3d36'/%3E%3Cpath d='M16 100c0-22 15-33 34-33s34 11 34 33z' fill='%231f3d36'/%3E%3C/svg%3E"); }
+
+/* ---- slides 13 and 14: thought, way, real world, left to right ---- */
+html.lk .d-band .d-fact:not(:has(.n)) { border-top: 0; }
+html.lk .d-band .d-fact:has(.n) { padding-left: 1.6rem !important; }
+html.lk .d-band .bn { padding-left: 1.3rem; }
+html.lk .d-roomline .c { border-right-color: var(--line); }
+
+/* ---- photos: plain captions ---- */
+html.lk .d-side .ph { border-left: 0; }
+html.lk .d-side .ph .cap, html.lk .d-fail .fph span, html.lk .rv-ph .cap, html.lk .rv-ph figcaption { background: rgba(32, 36, 42, 0.86); border-radius: 0; }
+html.lk .d-side .d-fail { background: var(--surface); border: 0; border-radius: 0.3rem; padding: 1rem 1.3rem 0.9rem; }
+html.lk .d-vidbtn { background: transparent; color: var(--accent-text); border: 0.08rem solid var(--accent); border-radius: 0.3rem; }
+html.lk .d-timer { border: 0; background: transparent; padding-left: 0; border-radius: 0; }
+html.lk .d-timer button { border: 0.08rem solid var(--ink); border-radius: 0.3rem; }
+html.lk .d-empty { border: 0; border-left: 0.22rem solid var(--line); border-radius: 0; background: transparent; padding-left: 0.9rem; }
+
+/* ---- the live game on the slides: dark boxes become plain text ---- */
+html.lk .casebox { background: transparent; color: var(--ink); padding-left: 0; padding-right: 0; }
+html.lk .casebox .ask { color: var(--accent); }
+html.lk .s-panel.next { background: transparent; color: var(--ink); border-top: 0.12rem solid var(--accent); }
+html.lk .s-panel.next .label, html.lk .s-panel.next .s-sub { color: var(--muted); }
+html.lk .s-panel { padding-left: 0; }
+html.lk .teamcard .no { right: 0.2rem; }
+html.lk .tables { gap: 0.4rem 1.6rem; }
+html.lk .tables .tb { border: 0; border-top: 0.08rem solid var(--line); border-radius: 0; background: transparent; padding: 0.4rem 0.6rem 0 0; }
+html.lk .tables .tb .no { background: transparent; color: var(--muted); width: auto; height: auto; border-radius: 0; font-family: var(--font); font-weight: 600; font-size: 0.95rem; }
+html.lk .tables .tb .no::before { content: "Table "; }
+html.lk .tables .tb .ct { color: var(--accent); }
+html.lk .tables .tb.empty .ct { color: var(--chart-base); }
+html.lk .rv-ph { border: 0; }
+html.lk .slide .body.live .rv-ph { border-width: 0; }
+html.lk .rules li::before { background: transparent; color: var(--accent); width: auto; height: auto; border-radius: 0; box-shadow: none; border: 0; text-align: left; }
+
+/* ---- larger type where a slide had empty space; small gaps the serif needs ---- */
+html.lk .d-grid3.tall.d-answer.d-context .d-fact .q { font-size: 2.2rem; }
+html.lk .d-grid3.tall.d-answer.d-context .d-fact .t { font-size: 2.5rem; }
+html.lk .d-grid3.tall.d-answer.d-context .d-fact ul.t { font-size: 2.15rem; }
+html.lk .d-context ul.t li::before { box-shadow: none; width: 0.5rem; height: 0.5rem; }
+html.lk .d-mvb { justify-content: center; }
+html.lk .d-mvb .tier { flex: none; }
+html.lk .d-mvb .you > b { font-size: 1.9rem; }
+html.lk .d-mvb .mk { min-height: 6.8rem; }
+html.lk .d-mvb .mk strong { font-size: 2.4rem; }
+html.lk .d-mvb .arr { margin: 1.2rem 0 0.7rem; }
+html.lk .d-mvline { font-size: 2.1rem; }
+html.lk .d-grid3.tall.d-now + .d-take { margin-top: 0.3rem; }
+html.lk .d-band .d-fact:has(.n) .n { margin-top: 0.5rem; }
+html.lk .d-wfacts .d-fact .d-src { margin-top: 0.5rem; }
+html.lk [data-panel] .reasons { gap: 0.9rem; }
+html.lk [data-panel] .reasons .rs p { font-size: 1.3rem; line-height: 1.22; }
+html.lk [data-panel] .reasons .rs small { font-size: 0.74rem; }
+html.lk .d-head .d-wfacts .d-fact .n { font-size: 4.2rem; }
+html.lk .d-head .d-wfacts .d-fact .t, html.lk .d-head .d-wfacts .d-fact .n + .t { font-size: 1.35rem; }
+html.lk .d-head .d-play > div { padding: 0.85rem 0; }
+html.lk .d-head .d-play b { font-size: 1.75rem; }
+html.lk .d-head .d-reading { font-size: 1.3rem; padding: 0.8rem 1.1rem; }
+html.lk #fact-price .d-fact .n { font-size: 4.4rem; }
+html.lk #fact-price .d-fact .t { font-size: 1.5rem; line-height: 1.25; }
+html.lk [data-panel="way_price"] .quote { font-size: 1.5rem; line-height: 1.25; }
+html.lk [data-panel="way_price"] h3 { font-size: 1.7rem; }
+html.lk .d-mvb .you > b { font-size: 1.7rem; }
+html.lk .d-mvb .mk strong { font-size: 2.1rem; white-space: nowrap; }
+html.lk .d-head .d-play > div { padding: 0.6rem 0; }
+html.lk .d-head .d-play b { font-size: 1.5rem; }
+html.lk .d-head .d-reading { font-size: 1.2rem; padding: 0.7rem 1.1rem; }
+html.lk .d-head .d-wfacts .d-fact .n { font-size: 3.8rem; }
+html.lk .d-def { margin-bottom: 0.5rem; }
+html.lk .d-grid3.tall.d-now { min-height: 0; overflow: hidden; }
+html.lk .tables .tb .no { white-space: nowrap; }
+/* the film's button on the then-and-now slide appears with the "Now" column, when the film is next */
+html.lk .body:has(.d-era):not(:has(.d-era .now.shown)) > .d-vidbtn { visibility: hidden; }
+
+/* ---- the projector page (screen.html) shows the same game views, so it gets the same calm look ---- */
+html.lk.screen * { box-shadow: none !important; text-shadow: none !important; }
+html.lk.screen .sbar .chip { background: transparent; border: 0; padding: 0; color: var(--muted); font-weight: 600; }
+html.lk.screen .rv-ph { border-radius: 0.3rem; }
+html.lk .tables .tb .no { display: inline; }
+/* slide 21: both columns end on the same line */
+html.lk .d-head > div:first-child { justify-content: space-between; }
+html.lk .d-grid3.tall.d-now + .d-take { padding-bottom: 0.25rem; }
+/* the group's own question, word for word (slide 3): long, so smaller than a title */
+html.lk .d-hero-tx .d-title.d-ourq { font-size: 3.5rem; line-height: 1.05; }
+html.lk .d-hero-tx { width: 54%; }
+html.lk .stat .n { margin-top: 0.6rem; line-height: 1.1; }
+html.lk .d-hero-tx { width: 47%; padding-right: 0.5rem; }
+html.lk .d-hero-tx .d-title.d-ourq { font-size: 3.15rem; line-height: 1.08; }
+html.lk .d-cols.d-head { align-content: start; }
+html.lk .tables .tb { grid-template-columns: auto auto; align-items: baseline; min-width: 6.5rem; }
+html.lk .d-head > div:first-child { justify-content: flex-start; }
+html.lk .d-head #playbook { flex: 1; display: flex; flex-direction: column; }
+html.lk .d-head #playbook .d-play { flex: 1; grid-auto-rows: 1fr; }
+
+/* ---- slide 2: what B2B is. The definition, then B2C beside B2B, then what changes ---- */
+html.lk .d-b2b { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html.lk .d-defq { margin: 0.5rem 0 0; max-width: 62rem; }
+html.lk .d-defq q { quotes: "\201C" "\201D"; display: block; font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1.2; }
+html.lk .d-defq small { display: block; margin-top: 0.4rem; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+html.lk .d-b2b .d-fact .x { margin-top: 0.9rem; font-size: 1.5rem; line-height: 1.25; color: var(--muted); font-weight: 500; }
+html.lk .d-b2b .d-grid3.tall.d-answer.d-context .d-fact .t { font-size: 2.1rem; }
+html.lk .d-b2b .d-src { margin-top: 0.4rem; }
