@@ -272,7 +272,7 @@
         return "<div><i>" + t.no + "</i><p>" + esc(x.has) + "<span><b>Lacks:</b> " + esc(x.lacks) + "</span></p></div>";
       }).join(""));
     });
-    // slide 6: how many tables took each of case 1's moves (nothing is written when there is no game)
+    // slide 7: how many tables took each of case 1's moves (nothing is written when there is no game)
     Array.prototype.forEach.call(s.querySelectorAll("[data-move]"), function (el) {
       var k = D.st && D.st.cases[0], sp = k && k.rows.length ? B2B.engine.split(k.c, k.rows) : null, o = sp && sp[Number(el.getAttribute("data-move"))];
       setHtml(el, "mv" + stKey, o ? new Array(o.n + 1).join("<s></s>") + "<b" + (o.n ? "" : " class=\"z\"") + ">" + o.n + "</b>" + (o.n === 1 ? "table" : "tables") : "");
@@ -395,7 +395,7 @@
     clips.forEach(function (v) {
       v.at = slides[(Number(v.slide) || 8) - 1];
       if (!v.at) return;
-      // a slide that brings its own play button (the still of the ad on slide 2) uses that; any other slide gets one top right
+      // a slide that brings its own play button (the still of the ad on slide 4) uses that; any other slide gets one top right
       var btn = v.at.querySelector("[data-clipbtn]");
       if (!btn) {
         btn = document.createElement("button");
@@ -487,7 +487,7 @@
     D.frozen = r[2] && r[2].pub && r[2].pub.full ? r[2] : null;
     Array.prototype.forEach.call(document.querySelectorAll("[data-company]"), function (el) { if (r[0].company) el.textContent = r[0].company; });
     V.init(r[0], r[1]);
-    show(start - 1, start > 1);             // slide 1 opens the talk with only its question; any other slide opens with everything on it (for rehearsing)
+    show(start - 1, start > 1);             // the deck opens on the cover; a link to any other slide opens it with everything on it (for rehearsing)
     D.played = false; D.timed = false;      // the slide the deck opens on still has its film and its timer to come
     ui.watchVersion(false);
     ui.tickClocks(function () { return D.pub && D.pub.game; });

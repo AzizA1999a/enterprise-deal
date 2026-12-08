@@ -20,11 +20,11 @@ window.B2B_FACTS = {
       src: "Gartner sales surveys, June 2025 and March 2026." }
   ],
 
-  // The marketing terms on the bridge slide after the first case (slide 6).
-  termsSrc: "Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022. The four ways in are our own grouping: slides 13 and 14.",
+  // The marketing terms on the bridge slide after the first case (slide 7).
+  termsSrc: "Social proof: Cialdini, 2021. Offer, channel and price: Kotler, Keller and Chernev, 2022. The four ways in are our own grouping: slides 14 and 15.",
 
   // ================= 2. How and why does it work? =================
-  // The causal chain, told as five thoughts of a buyer (slide 10). q = the thought, in our own words; s = what research calls it.
+  // The causal chain, told as five thoughts of a buyer (slide 11). q = the thought, in our own words; s = what research calls it.
   chain: [
     { q: "Who are these people?", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
     { q: "If it fails, it is my name on it.", s: "Perceived risk. Personal value counts twice as much", src: "Bauer, 1960; CEB, 2013" },
@@ -130,7 +130,7 @@ window.B2B_FACTS = {
   ],
   // One line under "Our reading" on the same slide: a second firm, on proof.
   futureNote: "Forrester, 2026: 2 in 3 providers will lose deals over claims buyers cannot verify.",
-  // Five short steps. The watch-outs are spoken (script, slide 21); one source line sits under the list.
+  // Five short steps. The watch-outs are spoken (script, slide 22); one source line sits under the list.
   playbook: [
     { t: "Pick one kind of buyer with one problem.", src: "Moore, 1991; D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in.", src: "Dave et al., Bain, 2026" },
@@ -142,19 +142,19 @@ window.B2B_FACTS = {
   // ================= Picture credits (the last slide) =================
   // Every photo on the slides, with its maker, licence and where it is used. Our own pictures are listed too.
   pictures: [
-    "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 2.",
-    "The game screens on slide 4 are screenshots of our own classroom activity.",
-    "Rufus46. (2016). *Wittelsbacherplatz, Siemens Konzernzentrale, M\u00fcnchen (1)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Wittelsbacherplatz_Siemens_Konzernzentrale_Muenchen-1.jpg Slide 5.",
-    "McKay, S. (2016). *Bishop's Square, Spitalfields* [Photograph]. Geograph, via Wikimedia Commons. CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Bishop%27s_Square,_Spitalfields_-_geograph.org.uk_-_5155457.jpg Slide 12. The address is from Companies House: Allen & Overy's registered office was One Bishops Square until October 2026.",
-    "Blume, M. (2019, April 27). *CMA CGM Kerguelen, Container Terminal Burchardkai, Hamburg (P1080471)* [Photograph]. Wikimedia Commons. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:CMA_CGM_Kerguelen,_Container_Terminal_Burchardkai,_Hamburg_(P1080471).jpg Slide 15.",
-    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 17.",
-    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 17.",
-    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 17. CrowdStrike's former head office.",
-    "Raysonho. (2018). *Datadog at AWS Toronto Summit 2018* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:DatadogAWSTorontoSummit.jpg Slide 17.",
-    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 18. Not a GT Advanced crystal.",
-    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 18.",
-    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 19.",
-    "The door on slides 3 and 7 is an illustration, made with an AI image tool (Higgsfield) and shown here in the deck's two colours."
+    "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 4. The picture on the cover (slide 1) is the first frame of the same ad.",
+    "The game screens on slide 5 are screenshots of our own classroom activity.",
+    "Rufus46. (2016). *Wittelsbacherplatz, Siemens Konzernzentrale, M\u00fcnchen (1)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Wittelsbacherplatz_Siemens_Konzernzentrale_Muenchen-1.jpg Slide 6.",
+    "McKay, S. (2016). *Bishop's Square, Spitalfields* [Photograph]. Geograph, via Wikimedia Commons. CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Bishop%27s_Square,_Spitalfields_-_geograph.org.uk_-_5155457.jpg Slide 13. The address is from Companies House: Allen & Overy's registered office was One Bishops Square until October 2026.",
+    "Blume, M. (2019, April 27). *CMA CGM Kerguelen, Container Terminal Burchardkai, Hamburg (P1080471)* [Photograph]. Wikimedia Commons. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:CMA_CGM_Kerguelen,_Container_Terminal_Burchardkai,_Hamburg_(P1080471).jpg Slide 16.",
+    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 18.",
+    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 18.",
+    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 18. CrowdStrike's former head office.",
+    "Raysonho. (2018). *Datadog at AWS Toronto Summit 2018* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:DatadogAWSTorontoSummit.jpg Slide 18.",
+    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 19. Not a GT Advanced crystal.",
+    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 19.",
+    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 20.",
+    "The door on slides 3 and 8 is an illustration, made with an AI image tool (Higgsfield) and shown here in the deck's two colours."
   ],
 
   // ================= References (APA 7) =================

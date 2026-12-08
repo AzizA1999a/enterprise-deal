@@ -5,16 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Small company, big door &middot; Presentation</title>
-  <link rel="stylesheet" href="css/theme.css?v=2026-12-08p">
-  <link rel="stylesheet" href="css/app.css?v=2026-12-08p">
-  <link rel="stylesheet" href="css/look.css?v=2026-12-08p">
+  <link rel="stylesheet" href="css/theme.css?v=2026-12-08q">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-08q">
+  <link rel="stylesheet" href="css/look.css?v=2026-12-08q">
 </head>
 <body>
 <div id="deck">
 
-  <!-- 1 THE TALK OPENS HERE, WITH A QUESTION TO THE CLASS (speaker 4). The slide shows only the question; one click shows what B2B is.
-       Then the title and our own ad (slide 2), then our question (slide 3): the room knows the word before the question uses it. -->
-  <section class="slide" data-part="What is B2B?" data-lead="4" data-next="Our own ad">
+  <!-- 1 THE COVER: the deck's name, who we are, and a doorway from our own ad (its first frame, cropped below the ad's caption). -->
+  <section class="slide" data-bare data-lead="4">
+    <div class="d-open d-cover">
+      <div class="tx">
+        <div class="d-kicker">Group 4 &middot; B2B marketing deep dive</div>
+        <div class="d-title">Small company, <em>big&nbsp;door.</em></div>
+        <div class="grow"></div>
+        <div class="d-team" data-team></div>
+        <div class="d-coverline">GSBA 559 &middot; Professor Justine Farrell &middot; University of San Diego</div>
+      </div>
+      <div class="d-coverph"><img src="art/ad/cover.jpg" alt=""><span class="cap">A doorway from our own ad</span></div>
+    </div>
+  </section>
+
+  <!-- 2 A QUESTION TO THE CLASS, THEN WHAT B2B IS (speaker 4). The slide shows only the question; one click shows what B2B is.
+       Our question comes next (slide 3), so the room knows the word before the question uses it. -->
+  <section class="slide" data-part="What is B2B?" data-lead="4" data-next="Our question">
     <div class="d-kicker">Before we start</div>
     <div class="d-h" style="margin:0.4rem 0 0.6rem">What is <em>B2B</em>?</div>
     <div class="d-ask first"><b>Has anyone here worked in a business that sells to other businesses?</b><small>Hands up. One of you: what did you sell, and to whom?</small></div>
@@ -29,22 +43,7 @@
     </div>
   </section>
 
-  <!-- 2 TITLE (speaker 1): the deck's name and a still from our own ad. Press next (or V) to play it.
-       Our question is not here on purpose: the ad and the vote come first, the question arrives on slide 3. -->
-  <section class="slide" data-bare>
-    <div class="d-open">
-      <div class="tx">
-        <div class="d-kicker">Group 4 &middot; B2B marketing &middot; deep dive</div>
-        <div class="d-title">Small company, <em>big&nbsp;door.</em></div>
-        <div class="grow"></div>
-        <div class="d-team" data-team></div>
-      </div>
-      <button type="button" class="d-poster" data-clipbtn aria-label="Play our ad"><img src="art/ad/poster.jpg" alt=""><span class="pl"></span><span class="cap">Our own ad &middot; 15 seconds</span></button>
-    </div>
-  </section>
-
-
-  <!-- 3 THE QUESTION: slides 1 and 2 lead up to it -->
+  <!-- 3 THE QUESTION: the cover and what B2B is lead up to it -->
   <section class="slide" data-bare data-lead="1">
     <div class="d-hero"><img src="art/hero.jpg" alt=""></div>
     <div class="d-hero-tx">
@@ -55,7 +54,19 @@
     </div>
   </section>
 
-  <!-- 4 HOW YOU WILL DECIDE IT -->
+  <!-- 4 OUR OWN AD (speaker 1): one real small company, and a vote. Press next (or V) to play it; the vote question also shows beside the film when it ends. -->
+  <section class="slide" data-bare data-lead="1">
+    <div class="d-open d-adslide">
+      <button type="button" class="d-poster" data-clipbtn aria-label="Play our ad"><img src="art/ad/poster.jpg" alt=""><span class="pl"></span><span class="cap">Our own ad &middot; 15 seconds</span></button>
+      <div class="tx">
+        <div class="d-kicker">One small company &middot; ours</div>
+        <div class="d-title">Would a large<br>company see<br>this and<br><em>buy from us?</em></div>
+        <div class="d-adhands">Hands up: yes, then no.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 HOW YOU WILL DECIDE IT -->
   <section class="slide" data-part="The hook" data-lead="1" data-next="Case 1: you are the founder">
     <div class="d-cols wide-l d-setup">
       <div>
@@ -77,10 +88,10 @@
     </div>
   </section>
 
-  <!-- 5 CASE 1 (live) -->
+  <!-- 6 CASE 1 (live) -->
   <section class="slide" data-part="The hook" data-lead="1" data-live="case" data-case="1"></section>
 
-  <!-- 6 WHAT YOU JUST DID, IN MARKETING TERMS -->
+  <!-- 7 WHAT YOU JUST DID, IN MARKETING TERMS -->
   <section class="slide" data-part="The hook" data-lead="1" data-next="Our deep dive, in six stops">
     <div class="d-kicker">Why we started with a case</div>
     <div class="d-h" style="margin:0.4rem 0 0">Your five moves are the <em>whole talk</em></div>
@@ -111,7 +122,7 @@
     <div class="d-src" id="terms-src" style="margin-top:0.6rem"></div>
   </section>
 
-  <!-- 7 ROADMAP: A WALK TO HER DOOR -->
+  <!-- 8 ROADMAP: A WALK TO HER DOOR -->
   <section class="slide" data-part="Roadmap" data-lead="1" data-next="Stop 1: how did companies sell before?">
     <div class="d-kicker">Our deep dive, in six stops</div>
     <div class="d-h" style="margin:0.4rem 0 0">A walk to a large company&rsquo;s <em>door</em></div>
@@ -127,7 +138,7 @@
     </div>
   </section>
 
-  <!-- 8 1 THEN AND NOW: how one company sold to another, 1870 to today -->
+  <!-- 9 1 THEN AND NOW: how one company sold to another, 1870 to today -->
   <section class="slide" data-part="1 &middot; What is it, and why now?" data-lead="2" data-next="Who is knocking today?">
     <div class="d-kicker">Stop 1 &middot; Selling to a company, then and now</div>
     <div class="d-h" style="margin:0.4rem 0 0.5rem">The tools changed. The buyer&rsquo;s worry <em>did not</em>.</div>
@@ -143,7 +154,7 @@
     <div class="d-src">Hollander, n.d. &middot; Friedman, 1999 &middot; Leipziger Messe, n.d. &middot; Alibaba Group, 2014 &middot; Lun Plotkin et al., McKinsey, 2024 &middot; Forrester, 2024 (both are averages) &middot; Film: Video Guru, 2019. The last line is ours.</div>
   </section>
 
-  <!-- 9 1 WHAT IT IS, AND WHY NOW -->
+  <!-- 10 1 WHAT IT IS, AND WHY NOW -->
   <section class="slide" data-part="1 &middot; What is it, and why now?" data-lead="2" data-next="Then why do big buyers still say no?">
     <div class="d-kicker">Stop 1 &middot; Who is knocking?</div>
     <div class="d-h" style="margin:0.4rem 0 0.5rem">You are not the first at this <em>door</em></div>
@@ -153,7 +164,7 @@
     <div class="d-take step">Many large companies already buy from start-ups. Most buyers would rather skip the sales rep.</div>
   </section>
 
-  <!-- 10 2 THE CAUSAL CHAIN, AS FIVE THOUGHTS OF THE BUYER -->
+  <!-- 11 2 THE CAUSAL CHAIN, AS FIVE THOUGHTS OF THE BUYER -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="2" data-next="The second thought, in your own words">
     <div class="d-kicker">Stop 2 &middot; So why do big buyers still say no?</div>
     <div class="d-h" style="margin:0.4rem 0 0.6rem">What the buyer is <em>thinking</em></div>
@@ -162,7 +173,7 @@
     <div class="d-break one step"><small>What changes it</small><b>Lower the buyer&rsquo;s risk.</b></div>
   </section>
 
-  <!-- 11 2 RISK -->
+  <!-- 12 2 RISK -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="2" data-next="Case 2: this time the large company is interested">
     <div class="d-kicker">The second thought &middot; &ldquo;If it fails, it is my name on it&rdquo;</div>
     <div class="d-h" style="margin:0.4rem 0 1.1rem">Buyers often choose what is <em>safest</em> for them</div>
@@ -179,16 +190,16 @@
     </div>
   </section>
 
-  <!-- 12 CASE 2 (live) -->
+  <!-- 13 CASE 2 (live) -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="2" data-live="case" data-case="2"></section>
 
-  <!-- 13 2 WAYS 1 AND 2 -->
+  <!-- 14 2 WAYS 1 AND 2 -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="3" data-next="Ways 3 and 4: a small step, a partner">
     <div class="d-hrow"><div class="d-h">Four ways to lower the buyer&rsquo;s risk</div><div class="d-kicker">The research behind your moves</div></div>
     <div class="d-bands">
       <div class="d-band">
         <div class="ba"><span class="d-buyer"></span><small>The buyer thinks</small><q>Who are these people?</q></div>
-        <div class="bn"><i>1</i><b>Borrow trust</b><u>Referral</u></div>
+        <div class="bn"><i>1</i><b>Trust</b><u>Referral</u></div>
         <div class="bx step">
           <div id="fact-trust" class="bf"></div>
           <div class="br"><span class="d-tag room">Your answers</span><div data-panel="wayline_trust" data-empty="Filled in class with your answers."></div></div>
@@ -203,10 +214,10 @@
         </div>
       </div>
     </div>
-    <div class="d-src" style="margin-top:0.5rem">The four ways are our own grouping: Stuart et al., 1999; Spence, 1973; Rogers, 2003; Kotler, Keller and Chernev, 2022. Marketing terms: slide 6.</div>
+    <div class="d-src" style="margin-top:0.5rem">The four ways are our own grouping: Stuart et al., 1999; Spence, 1973; Rogers, 2003; Kotler, Keller and Chernev, 2022. Marketing terms: slide 7.</div>
   </section>
 
-  <!-- 14 2 WAYS 3 AND 4 -->
+  <!-- 15 2 WAYS 3 AND 4 -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="3" data-next="And when the large company is abroad?">
     <div class="d-hrow"><div class="d-h">Four ways to lower the buyer&rsquo;s risk</div><div class="d-kicker">Ways 3 and 4 of 4</div></div>
     <div class="d-bands">
@@ -229,7 +240,7 @@
     </div>
   </section>
 
-  <!-- 15 2 ABROAD: the same four ways when the large company is in another country -->
+  <!-- 16 2 ABROAD: the same four ways when the large company is in another country -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="3" data-next="And price?">
     <div class="d-side">
       <div class="ph" style="background-image:url(art/photos/container-ship-hamburg.jpg);background-size:auto 135%;background-position:36% 22%"><span class="cap">Burchardkai container terminal, Hamburg<small>Photo: Matti Blume, CC BY-SA 4.0</small></span></div>
@@ -238,7 +249,7 @@
         <div class="d-h" style="margin:0.1rem 0 0;font-size:2.75rem">Abroad: the <em>same</em> four ways</div>
         <div class="d-xn"><b>52%</b><span>of world goods trade is parts and materials: one company selling to another.</span></div>
         <div class="d-xb">
-          <div class="x step"><i>1</i><div><u>Borrow trust</u><b>A bank&rsquo;s promise</b></div><span>80 to 90% of world trade relies on trade finance.</span></div>
+          <div class="x step"><i>1</i><div><u>Trust</u><b>A bank&rsquo;s promise</b></div><span>80 to 90% of world trade relies on trade finance.</span></div>
           <div class="x step"><i>2</i><div><u>Show proof</u><b>The trade fair</b></div><span>352,000 overseas buyers at one Canton Fair.</span></div>
           <div class="x step"><i>3</i><div><u>Shrink the first step</u><b>Small steps abroad</b></div><span>Firms go abroad in small steps, as they learn.</span></div>
           <div class="x step"><i>4</i><div><u>Walk in with a partner</u><b>An intermediary</b></div><span>22% of China&rsquo;s exports in 2005 went through one.</span></div>
@@ -248,7 +259,7 @@
     </div>
   </section>
 
-  <!-- 16 2 PRICE -->
+  <!-- 17 2 PRICE -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="3" data-next="Should every start-up knock?">
     <div class="d-hrow"><div class="d-h">What about a low price?</div><div class="d-kicker">Not one of the four &middot; here is why</div></div>
     <div class="d-cols top">
@@ -264,7 +275,7 @@
     </div>
   </section>
 
-  <!-- 17 3 FOUR TESTS, EACH WITH A REAL COMPANY -->
+  <!-- 18 3 FOUR TESTS, EACH WITH A REAL COMPANY -->
   <section class="slide" data-part="3 &middot; Who is it best for?" data-lead="3" data-next="Case 3: the large company says yes">
     <div class="d-kicker">Stop 3 &middot; Should every start-up knock?</div>
     <div class="d-h" style="margin:0.4rem 0 0.6rem">Should you knock at all? Four tests</div>
@@ -272,10 +283,10 @@
     <div id="fit" class="d-fitbox" style="flex:1;min-height:0"></div>
   </section>
 
-  <!-- 18 CASE 3 (live) -->
+  <!-- 19 CASE 3 (live) -->
   <section class="slide" data-part="4 &middot; Where does it fall short?" data-lead="4" data-live="case" data-case="3"></section>
 
-  <!-- 19 4 A SECOND FAILURE, AND THE COSTS -->
+  <!-- 20 4 A SECOND FAILURE, AND THE COSTS -->
   <section class="slide" data-part="4 &middot; Where does it fall short?" data-lead="4" data-next="Your turn: your table's own start-up">
     <!-- The photo side comes first so that its click comes first; on the slide it stands on the right. -->
     <div class="d-side">
@@ -289,7 +300,7 @@
     </div>
   </section>
 
-  <!-- 20 5 GROUP TASK -->
+  <!-- 21 5 GROUP TASK -->
   <section class="slide" data-part="5 &middot; Your turn" data-lead="4" data-next="Will your plan still work in 2028?">
     <div class="d-cols top wide-r" style="gap:2rem">
       <div style="display:flex;flex-direction:column;gap:0.9rem">
@@ -310,7 +321,7 @@
     </div>
   </section>
 
-  <!-- 21 6 WHERE IT IS HEADING, AND THE PLAYBOOK -->
+  <!-- 22 6 WHERE IT IS HEADING, AND THE PLAYBOOK -->
   <section class="slide" data-part="6 &middot; Where is it heading?" data-lead="4" data-next="What surprised us">
     <div class="d-kicker">Stop 6 &middot; Will your plan still work in 2028?</div>
     <div class="d-h" style="margin:0.4rem 0 0.9rem">The door in 2028, and what to do first</div>
@@ -330,7 +341,7 @@
     </div>
   </section>
 
-  <!-- 22 WHAT SURPRISED US -->
+  <!-- 23 WHAT SURPRISED US -->
   <section class="slide" data-part="To close" data-lead="1" data-next="Our answer">
     <div class="d-kicker">Six stops done &middot; our take</div>
     <div class="d-h" style="margin:0.4rem 0 0.9rem">What surprised us</div>
@@ -340,7 +351,7 @@
     </div>
   </section>
 
-  <!-- 23 THE ANSWER, THEN QUESTIONS -->
+  <!-- 24 THE ANSWER, THEN QUESTIONS -->
   <section class="slide" data-part="To close" data-lead="1">
     <div class="d-kicker">We opened with this question</div>
     <div class="d-h" style="margin:0.4rem 0 1.3rem">How a start-up can reach <em>big players</em> to sell their products and services.</div>
@@ -353,37 +364,37 @@
     <div class="d-qa step"><b>Thank you. Questions?</b><div class="d-team" data-team></div></div>
   </section>
 
-  <!-- 24 REFERENCES -->
+  <!-- 25 REFERENCES -->
   <section class="slide" data-part="References">
     <div class="d-h" style="margin-bottom:0.8rem;font-size:2.2rem">References</div>
     <ul class="d-sources" id="sources1"></ul>
   </section>
 
-  <!-- 25 REFERENCES -->
+  <!-- 26 REFERENCES -->
   <section class="slide" data-part="References">
     <div class="d-h" style="margin-bottom:0.8rem;font-size:2.2rem">References (continued)</div>
     <ul class="d-sources" id="sources2"></ul>
   </section>
 
-  <!-- 26 REFERENCES -->
+  <!-- 27 REFERENCES -->
   <section class="slide" data-part="References">
     <div class="d-h" style="margin-bottom:0.8rem;font-size:2.2rem">References (continued)</div>
     <ul class="d-sources" id="sources3"></ul>
   </section>
 
-  <!-- 27 REFERENCES -->
+  <!-- 28 REFERENCES -->
   <section class="slide" data-part="References">
     <div class="d-h" style="margin-bottom:0.8rem;font-size:2.2rem">References (continued)</div>
     <ul class="d-sources" id="sources4"></ul>
   </section>
 
-  <!-- 28 REFERENCES -->
+  <!-- 29 REFERENCES -->
   <section class="slide" data-part="References">
     <div class="d-h" style="margin-bottom:0.8rem;font-size:2.2rem">References (continued)</div>
     <ul class="d-sources" id="sources5"></ul>
   </section>
 
-  <!-- 29 PICTURE CREDITS -->
+  <!-- 30 PICTURE CREDITS -->
   <section class="slide" data-part="References">
     <div class="d-h" style="margin-bottom:0.8rem;font-size:2.2rem">Picture credits</div>
     <ul class="d-sources one" id="pictures"></ul>
@@ -395,15 +406,15 @@
 <div id="deckhelp">&larr; &rarr; move &nbsp;&middot;&nbsp; F full screen</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=2026-12-08p"></script>
-<script src="js/engine.js?v=2026-12-08p"></script>
-<script src="js/api.js?v=2026-12-08p"></script>
-<script src="js/ui.js?v=2026-12-08p"></script>
-<script src="js/driver.js?v=2026-12-08p"></script>
-<script src="js/stats.js?v=2026-12-08p"></script>
-<script src="js/views.js?v=2026-12-08p"></script>
-<script src="js/facts.js?v=2026-12-08p"></script>
-<script src="js/facts-render.js?v=2026-12-08p"></script>
-<script src="js/deck.js?v=2026-12-08p"></script>
+<script src="js/config.js?v=2026-12-08q"></script>
+<script src="js/engine.js?v=2026-12-08q"></script>
+<script src="js/api.js?v=2026-12-08q"></script>
+<script src="js/ui.js?v=2026-12-08q"></script>
+<script src="js/driver.js?v=2026-12-08q"></script>
+<script src="js/stats.js?v=2026-12-08q"></script>
+<script src="js/views.js?v=2026-12-08q"></script>
+<script src="js/facts.js?v=2026-12-08q"></script>
+<script src="js/facts-render.js?v=2026-12-08q"></script>
+<script src="js/deck.js?v=2026-12-08q"></script>
 </body>
 </html>

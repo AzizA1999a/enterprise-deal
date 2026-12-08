@@ -195,3 +195,17 @@ html.lk .d-defq small { display: block; margin-top: 0.4rem; font-size: 0.95rem; 
 html.lk .d-b2b .d-fact .x { margin-top: 0.9rem; font-size: 1.5rem; line-height: 1.25; color: var(--muted); font-weight: 500; }
 html.lk .d-b2b .d-grid3.tall.d-answer.d-context .d-fact .t { font-size: 2.1rem; }
 html.lk .d-b2b .d-src { margin-top: 0.4rem; }
+
+/* ---- the cover (slide 1): the name, who we are, and a doorway from our own ad. The picture is the ad's first frame;
+   it is taller than its box and pinned to the bottom, so the ad's caption at the top of the frame is cut off. */
+html.lk .d-cover { grid-template-columns: minmax(0, 1fr) 29rem; gap: 3rem; padding-right: 3.6rem; }
+html.lk .d-cover .d-title { font-size: 8.2rem; }
+html.lk .d-coverph { position: relative; width: 29rem; height: 35.2rem; overflow: hidden; border-radius: 0.5rem; background: var(--ink); }
+html.lk .d-coverph img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; }
+html.lk .d-coverph .cap { position: absolute; left: 0; bottom: 0; background: rgba(32, 36, 42, 0.86); color: var(--surface); padding: 0.45rem 1rem 0.5rem; font-size: 0.8rem; font-weight: 600; }
+html.lk .d-coverline { margin-top: -0.8rem; color: var(--muted); font-size: 1rem; font-weight: 600; }
+/* ---- our own ad (slide 4): the still on the left, the vote beside it */
+html.lk .d-adslide { grid-template-columns: 20rem minmax(0, 1fr); padding: 4rem 3.6rem; }
+html.lk .d-adslide .d-title { font-size: 7.3rem; line-height: 1; }
+html.lk .d-adslide .tx { gap: 1rem; }
+html.lk .d-adhands { margin-top: auto; color: var(--muted); font-size: 1.9rem; font-weight: 600; }
