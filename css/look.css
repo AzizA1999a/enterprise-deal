@@ -164,8 +164,6 @@ html.lk .d-head .d-wfacts .d-fact .n { font-size: 3.8rem; }
 html.lk .d-def { margin-bottom: 0.5rem; }
 html.lk .d-grid3.tall.d-now { min-height: 0; overflow: hidden; }
 html.lk .tables .tb .no { white-space: nowrap; }
-/* the film's button on the then-and-now slide appears with the "Now" column, when the film is next */
-html.lk .body:has(.d-era):not(:has(.d-era .now.shown)) > .d-vidbtn { visibility: hidden; }
 
 /* ---- the projector page (screen.html) shows the same game views, so it gets the same calm look ---- */
 html.lk.screen * { box-shadow: none !important; text-shadow: none !important; }

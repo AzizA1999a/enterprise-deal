@@ -226,7 +226,6 @@ window.B2B_FACTS = {
     "The Office. (2020, March 31). *Chili's meeting - The Office US* [Video]. YouTube. https://www.youtube.com/watch?v=vYWwfdb2A88",
     "Tully, T., Redfern, J., Das, D., & Xiao, D. (2025, December 9). *2025: The state of generative AI in the enterprise*. Menlo Ventures. https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/",
     "Tully, T., Redfern, J., Das, D., & Xiao, D. (2026, November 3). *2026: The state of enterprise AI*. Menlo Ventures. https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/",
-    "Video Guru - The Explainer Video Experts. (2019, January 29). *A great example for a 30 seconds B2B explainer video - Multi lock* [Video]. YouTube. https://www.youtube.com/watch?v=IzRr9hFuGBQ",
     "Webster, F. E., Jr., & Wind, Y. (1972). A general model for understanding organizational buying behavior. *Journal of Marketing, 36*(2), 12-19. https://doi.org/10.1177/002224297203600204",
     "Weiblen, T., & Chesbrough, H. W. (2015). Engaging with startups to enhance corporate innovation. *California Management Review, 57*(2), 66-90. https://doi.org/10.1525/cmr.2015.57.2.66",
     "Wiik, J., Koporcic, N., Markovic, S., & Aarikka-Stenroos, L. (2025). B2B customer referencing in a community of practice context: Conceptualizing legitimating mechanisms in the health technology sector. *Industrial Marketing Management, 127*, 29-43. https://doi.org/10.1016/j.indmarman.2025.03.005",

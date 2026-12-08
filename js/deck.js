@@ -329,7 +329,7 @@
   }
 
   // ---------- an optional clip (config.js "video"), opened over the slide ----------
-  var clips = [cfg.video, cfg.ad, cfg.pitch].filter(function (v) { return v && v.url; }), vidBox = null;
+  var clips = [cfg.video, cfg.ad].filter(function (v) { return v && v.url; }), vidBox = null;
   function ytId(v) {
     var u = v.url, m;
     if ((m = u.match(/youtu\.be\/([\w-]{6,})/)) || (m = u.match(/[?&]v=([\w-]{6,})/)) || (m = u.match(/\/embed\/([\w-]{6,})/))) return m[1];

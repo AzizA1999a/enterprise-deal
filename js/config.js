@@ -38,13 +38,6 @@ window.B2B_CONFIG = {
            title: "The Office (US): a small paper company goes after a county contract",
            src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 17 },
 
-  // A 30-second B2B explainer film, posted on YouTube by an explainer-video agency as an example (Aziz picked it, 7 December).
-  // It plays on the then-and-now slide once the "Now" column is showing (after: 5 = the four years and "Now"),
-  // so the clicker order there is: four years, now, the film, close it, the last line.
-  pitch: { url: "https://www.youtube.com/watch?v=IzRr9hFuGBQ", start: 0, end: 0, slide: 9, after: 5, label: "Play the film",
-           title: "A 30-second B2B explainer film (\"Multi lock\")",
-           src: "Video Guru - The Explainer Video Experts, YouTube, 2019. Posted by an explainer-video agency as an example. Not evidence." },
-
   // Aziz's own company's 15-second ad, played over its own slide (slide 4): press next there, click the still, or press V.
   // It is a phone-shaped video (tall: true). When it ends, the question in "ask" appears beside it; Esc closes it.
   // Leave url empty and nothing shows.
