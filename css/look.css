@@ -219,3 +219,7 @@ html.lk .d-adhands { margin-top: auto; color: var(--muted); font-size: 1.9rem; f
 .d-agenda u { text-decoration: none; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); white-space: nowrap; }
 .d-agenda figure { position: relative; margin: 0; border-radius: 0.3rem; overflow: hidden; }
 .d-agenda figure img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
+
+/* references on two slides: three columns of small print, every entry complete */
+.d-sources.tight { columns: 3; column-gap: 1.8rem; font-size: 0.62rem; line-height: 1.28; overflow-wrap: anywhere; }
+.d-sources.tight li { margin-bottom: 0.24rem; padding-left: 1rem; text-indent: -1rem; }

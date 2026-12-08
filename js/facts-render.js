@@ -116,12 +116,17 @@
       '<div class="d-src pb-src">Sources. ' + F.playbook.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(String(x.src).replace(/\.$/, "")) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>";
   }
 
-  // references: split evenly over the reference slides
-  var src = F.sources || [], lists = ["sources1", "sources2", "sources3", "sources4", "sources5"].map($).filter(Boolean);
-  var per = Math.ceil(src.length / (lists.length || 1));
+  // references: split over the reference slides
+  var src = F.sources || [], lists = ["sources1", "sources2"].map($).filter(Boolean);
+  // split by length of text, not by count, so every reference slide is equally full
+  var total = src.reduce(function (n, x) { return n + String(x).length + 40; }, 0), run = 0, parts = lists.map(function () { return []; });
+  src.forEach(function (x) {
+    var k = Math.min(lists.length - 1, Math.floor(run * lists.length / (total || 1)));
+    if (parts[k]) parts[k].push(x);
+    run += String(x).length + 40;
+  });
   lists.forEach(function (el, i) {
-    var part = src.slice(i * per, (i + 1) * per);
-    el.innerHTML = part.length ? part.map(function (x) { return "<li>" + ital(x) + "</li>"; }).join("") : "";
+    el.innerHTML = parts[i].length ? parts[i].map(function (x) { return "<li>" + ital(x) + "</li>"; }).join("") : "";
   });
 
   if ($("pictures")) $("pictures").innerHTML = (F.pictures || []).map(function (x) { return "<li>" + ital(x) + "</li>"; }).join("");

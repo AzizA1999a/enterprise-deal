@@ -7,17 +7,17 @@
 window.B2B_FACTS = {
 
   // ================= 1. What is it, and why now? =================
-  defNote: "Researchers call it venture clienting: the large company buys from the start-up instead of investing in it. (Kurpjuweit and Wagner, 2020; Weiblen and Chesbrough, 2015; Baumg\u00e4rtner et al., 2025)",
+  defNote: "Researchers call it venture clienting: the large company buys from the start-up instead of investing in it. (Baumg\u00e4rtner et al., 2025)",
   // One slide: how common it is, who gets the money, and how buyers now like to buy.
   phenomenon: [
     { n: "~40%", t: "of the world's 500 largest companies buy from start-ups.",
       src: "Dushnitsky et al., Mack Institute (Wharton), 2025. Read from annual reports and websites; not confirmed with the companies." },
-    { chart: { unit: "%", max: 100, bars: [{ label: "2024", value: 36, base: true }, { label: "2025", value: 63, base: true }, { label: "2026", value: 77 }] },
+    { chart: { unit: "%", max: 100, bars: [{ label: "2025", value: 63, base: true }, { label: "2026", value: 77 }] },
       t: "Enterprise AI application spending that goes to AI-native companies.",
-      src: "Menlo Ventures, 2025 and 2026: an investor's own estimate. 2026 includes OpenAI and Anthropic; without them: 61%." },
+      src: "Tully et al., Menlo Ventures, 2026: an investor's own estimate. It counts the frontier AI labs as AI-native; without them the 2026 share is 61%." },
     { chart: { unit: "%", max: 100, bars: [{ label: "2025", value: 61, base: true }, { label: "2026", value: 67 }] },
       t: "B2B buyers who prefer to buy without a sales rep.",
-      src: "Gartner sales surveys, June 2025 and March 2026." }
+      src: "Gartner sales surveys, published June 2025 and March 2026. Buyers were asked the summer before." }
   ],
 
   // The marketing terms on the bridge slide after the first case (slide 7).
@@ -28,8 +28,8 @@ window.B2B_FACTS = {
   chain: [
     { q: "Who are these people?", s: "The liability of newness", src: "Stinchcombe, 1965", game: "You, in case 1" },
     { q: "If it fails, it is my name on it.", s: "Perceived risk. Personal value counts twice as much", src: "Bauer, 1960; CEB, 2013" },
-    { q: "And I am not the only one who decides.", s: "The buying center: 5 to 16 people", src: "Gartner, 2025; Webster and Wind, 1972" },
-    { q: "What we have works. Sort of.", s: "Status quo bias and switching costs", src: "Samuelson and Zeckhauser, 1988; Heide and Weiss, 1995" },
+    { q: "And I am not the only one who decides.", s: "The buying center: 13 people, on average", src: "Forrester, 2024; Webster and Wind, 1972" },
+    { q: "What we have works. Sort of.", s: "Status quo bias", src: "Samuelson and Zeckhauser, 1988" },
     { q: "Let\u2019s talk next quarter.", s: "40-60% of deals end in no decision", src: "Dixon and McKenna, 2022" }
   ],
   risk: [
@@ -48,7 +48,7 @@ window.B2B_FACTS = {
     { k: "In the real world", n: "80%", t: "of organizations require a security assessment before they buy software.",
       src: "G2, 2024. Over 1,900 software buyers; security or privacy assessment. G2 sells related products." },
     { k: "Why it works", t: "The buyer cannot see quality. So you send a signal that is costly to fake.",
-      src: "Spence, 1973; Kirmani and Rao, 2000; Wiik et al., 2025." }
+      src: "Spence, 1973." }
   ],
   pilot: [
     { k: "Why it works", t: "A small trial feels less risky. And a small yes makes a bigger yes more likely.",
@@ -58,9 +58,9 @@ window.B2B_FACTS = {
   ],
   partner: [
     { k: "In the real world", n: "2 in 3", t: "IT dollars are forecast to go through partners in 2026. Celonis too: SAP agreed to resell it in 2015.",
-      src: "Omdia forecast (Ashare, Channel Dive, Jan 2026): global IT spend, not only start-ups. Celonis: E-3 Magazin, 2015; a co-founder called working with SAP \"decisive\" for winning more customers (E-3 Magazin, 2017; our translation)." },
+      src: "Omdia forecast (Ashare, Channel Dive, Jan 2026): global IT spend, not only start-ups. Celonis: E-3 Magazin, 2015." },
     { k: "Why it works", t: "The partner is already an approved supplier. You arrive inside that trust.",
-      src: "Our reasoning. Microsoft: 95% of commercial revenue through partners (Schuster, 2019; its own claim)." }
+      src: "Our reasoning." }
   ],
   // Our own view, said as opinions: "What surprised us was..." Each one repeats a sourced finding from the slides before it.
   surprised: [
@@ -81,12 +81,12 @@ window.B2B_FACTS = {
     { crit: "Deal size and margin", test: "Is one deal worth months of selling?",
       yes: "A large, recurring contract.",
       no: "Cheap enough to buy online.",
-      src: "Janz, 2014; Leslie and Holloway, 2006",
+      src: "Janz, 2014",
       co: { img: "art/photos/atlassian-sydney.jpg", alt: "Atlassian Central, Sydney, December 2024", pos: "50% 30%", name: "Atlassian", fit: "poor", tag: "Sold another way", t: "No sales force: it sold online. 79 of the Fortune 100 bought anyway.", src: "Atlassian, Form F-1, 2015" } },
     { crit: "Product type", test: "How big a leap is it for the buyer?",
       yes: "One department owns the problem.",
       no: "It replaces a core system.",
-      src: "Robinson, Faris and Wind, 1967; Anderson, Chu and Weitz, 1987",
+      src: "Robinson, Faris and Wind, 1967",
       co: { img: "art/photos/better-place-cars.jpg", alt: "Better Place electric cars in Israel, 2012", pos: "70% 60%", name: "Better Place", fit: "lost", tag: "Failed it", t: "Cars had to fit its battery swap. Only Renault made them. Liquidation announced, 2013.", src: "LaMonica, MIT Technology Review, 2013; spoken: Slack at IBM, CNBC (Feiner), Feb 2020" } },
     { crit: "Proof", test: "Can you prove it works?",
       yes: "Proof the buyer can check.",
@@ -164,7 +164,6 @@ window.B2B_FACTS = {
     "Allen & Overy. (2023, February 15). *A&O announces exclusive launch partnership with Harvey* [Press release]. https://www.aoshearman.com/en/news/ao-announces-exclusive-launch-partnership-with-harvey",
     "Almquist, E., Cleghorn, J., & Sherer, L. (2018, March-April). The B2B elements of value. *Harvard Business Review, 96*(2), 72-81. https://www.bain.com/insights/the-b2b-elements-of-value-hbr/",
     "American Marketing Association. (n.d.). *Marketing vs. advertising*. Retrieved December 7, 2026, from https://www.ama.org/marketing-vs-advertising/",
-    "Anderson, E., Chu, W., & Weitz, B. (1987). Industrial purchasing: An empirical exploration of the buyclass framework. *Journal of Marketing, 51*(3), 71-86. https://doi.org/10.1177/002224298705100305",
     "Ashare, M. (2026, January 26). Channel sales to top $4 trillion this year. *Channel Dive*. https://www.channeldive.com/news/channel-partner-sales-growth-2026-omdia/810530/",
     "Atlassian Corporation Plc. (2015, November 9). *Form F-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1650372/000104746915008450/a2226437zf-1.htm",
     "Bauer, R. A. (1960). Consumer behavior as risk taking. In R. S. Hancock (Ed.), *Dynamic marketing for a changing world: Proceedings of the 43rd National Conference of the American Marketing Association* (pp. 389-398). American Marketing Association.",
@@ -183,7 +182,6 @@ window.B2B_FACTS = {
     "D\u00f6rner, K., Fl\u00f6totto, M., Henz, T., & Str\u00e5lin, T. (2020, September 30). *Can't buy love: Corporate-start-up partnerships in the DACH region*. McKinsey & Company. https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/cant-buy-love-corporate-start-up-partnerships-in-the-dach-region",
     "Dushnitsky, G., Garcia, C., Netessine, S., & Yakubovich, V. (2025). *When Goliath needs David: How corporations and startups are redefining corporate venturing*. Mack Institute for Innovation Management, The Wharton School. https://mackinstitute.wharton.upenn.edu/wp-content/uploads/2025/06/Mack-Institute-Corporate-Venturing-Report.pdf",
     "E-3 Magazin. (2015, November 3). *Process mining with SAP*. https://e3mag.com/en/process-mining-with-sap/",
-    "E-3 Magazin. (2017, June 28). *Process Mining mit k\u00fcnstlicher Intelligenz* [Interview with B. Nominacher]. https://e3mag.com/de/process-mining-mit-kuenstlicher-intelligenz/",
     "Fastly, Inc. (2020, October 28). *Third quarter 2020 shareholder letter* (Exhibit 99.1 to Form 8-K). U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1517413/000151741320000250/ex991-shareholderlette.htm",
     "Feiner, L. (2020, February 10). Slack downplays report that sent stock soaring 15%, shares fall after hours. *CNBC*. https://www.cnbc.com/2020/02/10/slack-downplays-report-that-sent-stock-soaring-15percent-shares-fall-after-hours.html",
     "Forrester. (2024, December 4). *Forrester: To master B2B buying mayhem, providers must prioritize buyers' needs* [Press release]. https://www.forrester.com/press-newsroom/forrester-the-state-of-business-buying-2024/",
@@ -191,13 +189,11 @@ window.B2B_FACTS = {
     "Freedman, J. L., & Fraser, S. C. (1966). Compliance without pressure: The foot-in-the-door technique. *Journal of Personality and Social Psychology, 4*(2), 195-202. https://doi.org/10.1037/h0023552",
     "Friedman, W. A. (1999, November 1). *John H. Patterson and the sales strategy of the National Cash Register Company, 1884 to 1922*. Harvard Business School Working Knowledge. Excerpt from *Business History Review, 72*(4), 552-584. https://www.library.hbs.edu/working-knowledge/john-h-patterson-and-the-sales-strategy-of-the-national-cash-register-company-1884-to-1922",
     "G2. (2024). *2024 buyer behavior report: Proving value in the age of AI*. https://research.g2.com/2024-buyer-behavior-report",
-    "Gartner. (2025a, May 7). *Gartner sales survey finds 74% of B2B buyer teams demonstrate \"unhealthy conflict\" during the decision process* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-05-07-gartner-sales-survey-finds-74-percent-of-b2b-buyer-teams-demonstrate-unhealthy-conflict-during-the-decision-process",
-    "Gartner. (2025b, June 25). *Gartner sales survey finds 61% of B2B buyers prefer a rep-free buying experience* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-sales-survey-finds-61-percent-of-b2b-buyers-prefer-a-rep-free-buying-experience",
-    "Gartner. (2025c, August 25). *Gartner says by 2030 that 75% of B2B buyers will prefer sales experiences that prioritize human interaction over AI* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-08-25-gartner-says-by-2030-that-75-percent-of-b2b-buyers-will-prefer-sales-experiences-that-prioritize-human-interaction-over-ai",
-    "Gartner. (2025d, November 14). *Strategic predictions for 2026: How AI's underestimated influence is reshaping business*. https://www.gartner.com/en/articles/strategic-predictions-for-2026",
+    "Gartner. (2025a, June 25). *Gartner sales survey finds 61% of B2B buyers prefer a rep-free buying experience* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-sales-survey-finds-61-percent-of-b2b-buyers-prefer-a-rep-free-buying-experience",
+    "Gartner. (2025b, August 25). *Gartner says by 2030 that 75% of B2B buyers will prefer sales experiences that prioritize human interaction over AI* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2025-08-25-gartner-says-by-2030-that-75-percent-of-b2b-buyers-will-prefer-sales-experiences-that-prioritize-human-interaction-over-ai",
+    "Gartner. (2025c, November 14). *Strategic predictions for 2026: How AI's underestimated influence is reshaping business*. https://www.gartner.com/en/articles/strategic-predictions-for-2026",
     "Gartner. (2026, March 9). *Gartner sales survey finds 67% of B2B buyers prefer a rep-free experience* [Press release]. https://www.gartner.com/en/newsroom/press-releases/2026-03-09-gartner-sales-survey-finds-67-percent-of-b2b-buyers-prefer-a-rep-free-experience",
     "GT Advanced Technologies Inc. (2014). *Form 10-Q for the quarterly period ended June 28, 2014*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/0001394954/000144530514003496/gtatq2cy2014-10q.htm",
-    "Heide, J. B., & Weiss, A. M. (1995). Vendor consideration and switching behavior for buyers in high-technology markets. *Journal of Marketing, 59*(3), 30-43. https://doi.org/10.1177/002224299505900303",
     "Heller, M. (2014, November 12). Glass supplier accuses Apple of \"bait and switch\". *CFO*. https://www.cfo.com/news/glass-supplier-accuses-apple-of-bait-and-switch/664792/",
     "Hollander, S. C. (n.d.). Traveling salesmen. In *Dictionary of American history*. Encyclopedia.com. https://www.encyclopedia.com/history/dictionaries-thesauruses-pictures-and-press-releases/traveling-salesmen",
     "Irvine, P. J., Park, S. S., & Y\u0131ld\u0131zhan, \u00c7. (2016). Customer-base concentration, profitability, and the relationship life cycle. *The Accounting Review, 91*(3), 883-906. https://doi.org/10.2308/accr-51246",
@@ -205,12 +201,9 @@ window.B2B_FACTS = {
     "Janz, C. (2014, October 27). *Five ways to build a $100 million business*. Point Nine. https://writing.pointnine.com/p/five-ways-to-build-a-100-million",
     "Johanson, J., & Vahlne, J.-E. (1977). The internationalization process of the firm—A model of knowledge development and increasing foreign market commitments. *Journal of International Business Studies, 8*(1), 23-32. https://doi.org/10.1057/palgrave.jibs.8490676",
     "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. *Econometrica, 47*(2), 263-292. https://doi.org/10.2307/1914185",
-    "Kirmani, A., & Rao, A. R. (2000). No pain, no gain: A critical review of the literature on signaling unobservable product quality. *Journal of Marketing, 64*(2), 66-79. https://doi.org/10.1509/jmkg.64.2.66.18000",
     "Kotler, P., Keller, K. L., & Chernev, A. (2022). *Marketing management* (16th ed.). Pearson.",
-    "Kurpjuweit, S., & Wagner, S. M. (2020). Startup supplier programs: A new model for managing corporate-startup partnerships. *California Management Review, 62*(3), 64-85. https://doi.org/10.1177/0008125620914995",
     "LaMonica, M. (2013, May 31). How Better Place came to a bitter end. *MIT Technology Review*. https://www.technologyreview.com/2013/05/31/178255/",
     "Leipziger Messe. (n.d.). *The history of Leipziger Messe*. https://www.leipziger-messe.de/en/company/portrait/history/",
-    "Leslie, M., & Holloway, C. A. (2006, July-August). The sales learning curve. *Harvard Business Review, 84*(7-8), 114-123. https://hbr.org/2006/07/the-sales-learning-curve",
     "Lun Plotkin, C., Stanley, J., & Harrison, L. (with Garc\u00eda de la Torre, V.). (2024, September 12). *Five fundamental truths: How B2B winners keep growing*. McKinsey & Company. https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/five-fundamental-truths-how-b2b-winners-keep-growing",
     "Moore, G. A. (1991). *Crossing the chasm*. HarperBusiness.",
     "O'Donnell, J. (2025, March 19). Process mining vendor Celonis sues SAP over data access. *TechTarget*. https://www.techtarget.com/searchsap/news/366620928/Process-mining-vendor-Celonis-sues-SAP-over-data-access",
@@ -219,16 +212,12 @@ window.B2B_FACTS = {
     "Robinson, P. J., Faris, C. W., & Wind, Y. (1967). *Industrial buying and creative marketing*. Allyn & Bacon.",
     "Rogers, E. M. (2003). *Diffusion of innovations* (5th ed.). Free Press.",
     "Samuelson, W., & Zeckhauser, R. (1988). Status quo bias in decision making. *Journal of Risk and Uncertainty, 1*(1), 7-59. https://doi.org/10.1007/BF00055564",
-    "Schuster, G. (2019, February 5). *Inspired and powered by partners*. Official Microsoft Blog. https://blogs.microsoft.com/blog/2019/02/05/inspired-and-powered-by-partners/",
     "Spence, M. (1973). Job market signaling. *The Quarterly Journal of Economics, 87*(3), 355-374. https://doi.org/10.2307/1882010",
     "Stinchcombe, A. L. (1965). Social structure and organizations. In J. G. March (Ed.), *Handbook of organizations* (pp. 142-193). Rand McNally.",
     "Stuart, T. E., Hoang, H., & Hybels, R. C. (1999). Interorganizational endorsements and the performance of entrepreneurial ventures. *Administrative Science Quarterly, 44*(2), 315-349. https://doi.org/10.2307/2666998",
     "The Office. (2020, March 31). *Chili's meeting - The Office US* [Video]. YouTube. https://www.youtube.com/watch?v=vYWwfdb2A88",
-    "Tully, T., Redfern, J., Das, D., & Xiao, D. (2025, December 9). *2025: The state of generative AI in the enterprise*. Menlo Ventures. https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/",
     "Tully, T., Redfern, J., Das, D., & Xiao, D. (2026, November 3). *2026: The state of enterprise AI*. Menlo Ventures. https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/",
     "Webster, F. E., Jr., & Wind, Y. (1972). A general model for understanding organizational buying behavior. *Journal of Marketing, 36*(2), 12-19. https://doi.org/10.1177/002224297203600204",
-    "Weiblen, T., & Chesbrough, H. W. (2015). Engaging with startups to enhance corporate innovation. *California Management Review, 57*(2), 66-90. https://doi.org/10.1525/cmr.2015.57.2.66",
-    "Wiik, J., Koporcic, N., Markovic, S., & Aarikka-Stenroos, L. (2025). B2B customer referencing in a community of practice context: Conceptualizing legitimating mechanisms in the health technology sector. *Industrial Marketing Management, 127*, 29-43. https://doi.org/10.1016/j.indmarman.2025.03.005",
     "World Trade Organization. (n.d.-a). *Information note on trade in intermediate goods: Fourth quarter 2023*. https://www.wto.org/english/res_e/statis_e/miwi_e/info_note_2023q4_e.pdf",
     "World Trade Organization. (n.d.-b). *Trade finance*. https://www.wto.org/english/thewto_e/coher_e/tr_finance_e.htm"
   ]
