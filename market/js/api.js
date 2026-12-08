@@ -1,7 +1,16 @@
-/* Data layer. Two interchangeable back ends with the same calls:
-   - local:  the whole game lives in this browser (offline demo and rehearsal)
-   - remote: Supabase database functions (the live class game)
-   Every call returns a Promise. Failures reject with an Error whose .code is a short keyword. */
+/* A copy of ../js/api.js with its own storage names (b2bmkt), so this game and the case game never share a host session,
+   a join code or an offline game in one browser. The referee is the same one; js/market.js says how this game uses it.
+
+   Data layer. Two interchangeable back ends:
+     B2B.localApi   the whole game kept in this browser (offline demo mode)
+     B2B.remoteApi  Supabase database functions (the live class game)
+   Every call returns a Promise. Failures reject with an Error whose .code is a short keyword.
+
+   The game: lobby -> briefing -> case 1: write ("open") -> the room's split -> what really happened ("reveal")
+   -> case 2 ... -> the last case ("locked"). js/engine.js says how the steps of a case map onto these phases.
+   The class is split into teams; in each case every team picks one move and writes one sentence saying why.
+   The referee (this file offline, the database online) stores the answers; it is the one written for the
+   earlier pitch game, so an answer is called a pitch here and the votes are never used. */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -15,10 +24,11 @@
 
   function fail(code) { var e = new Error(code); e.code = code; return e; }
   function uid() {
-    return root.crypto && root.crypto.randomUUID ? root.crypto.randomUUID() :
-      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-        var r = (Math.random() * 16) | 0; return (c === "x" ? r : (r & 3) | 8).toString(16);
-      });
+    if (root.crypto && root.crypto.randomUUID) return root.crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      return (c === "x" ? r : (r & 3) | 8).toString(16);
+    });
   }
   B2B.uid = uid;
 
@@ -26,48 +36,72 @@
   // Local back end
   // =====================================================================
   var KEY = "b2bmkt.game.";
-  function load(code) { var s = store.getItem(KEY + String(code || "").toUpperCase()); return s ? JSON.parse(s) : null; }
+  // A game saved by an earlier version of this site is treated as not there.
+  function load(code) {
+    var s = store.getItem(KEY + String(code || "").toUpperCase()), g = s ? JSON.parse(s) : null;
+    return g && Array.isArray(g.pitches) && Array.isArray(g.votes) && Array.isArray(g.teams) ? g : null;
+  }
   function save(g) { store.setItem(KEY + g.code, JSON.stringify(g)); }
   function need(code) { var g = load(code); if (!g) throw fail("no_game"); return g; }
   function needHost(code, pin) { var g = need(code); if (g.pin !== String(pin)) throw fail("bad_pin"); return g; }
-  function byToken(g, token) { return g.players.filter(function (p) { return p.token === token; })[0]; }
-  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
-
-  function remaining(g, now) {
-    return g.phase === "paused" ? g.paused_ms || 0 : g.phase === "open" ? Math.max(0, g.ends_at - now) : 0;
-  }
-  function clock(g, now) {
-    return g.phase === "open" || g.phase === "paused" ? Math.round(((g.total_ms || 0) - remaining(g, now)) / 1000) : null;
-  }
+  function byToken(g, token) { return g.players.filter(function (p) { return p.token === token; })[0] || null; }
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0] || null; }
+  function teamOf(g, p) { return p && p.card ? byId(g.teams, p.card.team) : null; }
+  function membersOf(g, teamId) { return g.players.filter(function (p) { return p.card && p.card.team === teamId; }); }
+  // Seconds into the current step (writing or voting); null outside one.
+  function clock(g, now) { return g.phase === "open" || g.phase === "defend" || g.phase === "vote" ? Math.max(0, Math.round(((g.total_ms || 0) - Math.max(0, g.ends_at - now)) / 1000)) : null; }
   function log(g, type, actor, data) {
     var now = Date.now();
-    g.events.push({ at: now, t: clock(g, now), type: type, actor: actor || null, data: data || null });
+    g.events.push({ at: now, round: g.round || 0, t: clock(g, now), type: type, actor: actor || null, data: data || null });
   }
   function gameView(g) {
-    return { code: g.code, phase: g.phase, briefing_ends_at: g.briefing_ends_at, opened_at: g.opened_at,
-             ends_at: g.ends_at, paused_ms: g.paused_ms, total_ms: g.total_ms, view: g.view };
-  }
-  function offerView(o) {
-    return { id: o.id, seller_id: o.seller_id, buyer_id: o.buyer_id, price: o.price, pilot: o.pilot, proof: o.proof,
-             fast: !!o.fast, guess: o.guess || null, cost: o.cost || 0,
-             status: o.status, reason: o.reason, created_at: o.created_at, sent_t: o.sent_t,
-             decided_at: o.decided_at, decided_t: o.decided_t, delivered: o.delivered, seller_points: o.seller_points,
-             revisions: o.revisions || 0 };
+    // setup: how the class is split (the host's choice). tables: how many players have tapped each table number.
+    var tables = {};
+    g.players.forEach(function (p) { if (p.pick != null) tables[p.pick] = (tables[p.pick] || 0) + 1; });
+    return { code: g.code, phase: g.phase, round: g.round || 0, rounds: g.rules ? g.rules.rounds : 0, rules: g.rules,
+             briefing_ends_at: g.briefing_ends_at, ends_at: g.ends_at, total_ms: g.total_ms, slot_ms: g.slot_ms || null, view: g.view, setup: g.setup || null, tables: tables };
   }
   function playerRow(p, withToken) {
-    var r = { id: p.id, name: p.name, role: p.role, category: p.category, card: p.card, pub: p.pub, is_bot: p.is_bot,
-              offers_left: p.offers_left, decision: p.decision, decided_at: p.decided_at, decided_t: p.decided_t,
-              points: p.points, exit_answer: p.exit_answer, exit_at: p.exit_at, joined_at: p.joined_at,
-              stay_level: p.stay_level == null ? null : p.stay_level };
+    var r = { id: p.id, name: p.name, role: p.role, card: p.card, pub: p.pub, pick: p.pick == null ? null : p.pick, is_bot: p.is_bot, joined_at: p.joined_at };
     if (withToken) r.token = p.token;
     return r;
   }
-  function cleanGuess(v) {
-    return ["lowest_cost", "lowest_risk", "fastest_deployment", "none"].indexOf(v) >= 0 ? v : null;
+  function teamRow(t) { return { id: t.id, no: t.no, name: t.name, tagline: t.tagline }; }
+  function publicPlayer(p) { return { id: p.id, name: p.name, role: p.role, is_bot: p.is_bot, team: p.pub ? p.pub.team : null }; }
+  function pitchRow(p) { return { id: p.id, round: p.round, team_id: p.team_id, text: p.text, tag: p.tag, hidden: !!p.hidden, by: p.by, at: p.at }; }
+  function voteRow(v) { return { round: v.round, player_id: v.player_id, pitch_id: v.pitch_id, at: v.at }; }
+  // The counted pitches of a round, with the team's number and name on each.
+  function results(g, round) {
+    var teams = {};
+    g.teams.forEach(function (t) { teams[t.id] = t; });
+    return B2B.engine.tally(g.pitches, g.votes, round).map(function (r) {
+      var t = teams[r.team_id] || {};
+      return { id: r.id, team_no: t.no, team_name: t.name, text: r.text, tag: r.tag, votes: r.votes, win: r.win };
+    });
   }
-  function openOnly(g) {
-    if (g.phase !== "open" || Date.now() >= g.ends_at) throw fail("not_open");
+  function standings(g) {
+    return B2B.engine.standings(g.teams, g.pitches, g.votes, B2B.engine.closedRounds(g)).map(function (s) {
+      return { no: s.no, name: s.name, votes: s.votes, wins: s.wins, place: s.place, byRound: s.byRound };
+    });
   }
+  // The pitches of this round in speaking order, with the team on each but not the label.
+  // Shown while teams defend them out loud, and while the class votes.
+  function ballot(g) {
+    var teams = {};
+    g.teams.forEach(function (t) { teams[t.id] = t; });
+    return B2B.engine.speakers(g.pitches.filter(function (p) { return p.round === g.round && !p.hidden && teams[p.team_id]; }).map(function (p) {
+      return { id: p.id, team_id: p.team_id, team_no: teams[p.team_id].no, team_name: teams[p.team_id].name, text: p.text };
+    }), g.round);
+  }
+  function listed(g) { return g.phase === "defend" || g.phase === "vote"; }
+  // The yeses so far: for every counted round, the team (or teams, on a tie) whose pitch won that buyer.
+  function signed(g) {
+    var out = [];
+    for (var r = 1; r <= B2B.engine.closedRounds(g); r++) results(g, r).filter(function (x) { return x.win; }).sort(function (a, b) { return a.team_no - b.team_no; })
+        .forEach(function (x) { out.push({ round: r, team_no: x.team_no, team_name: x.team_name }); });
+    return out;
+  }
+  function counted(g) { return g.phase === "reveal" || g.phase === "locked"; }
 
   var local = {
     createGame: function (pin) {
@@ -76,8 +110,8 @@
         code = "";
         for (var i = 0; i < 4; i++) code += letters[Math.floor(Math.random() * letters.length)];
       } while (load(code));
-      save({ code: code, pin: String(pin), phase: "lobby", view: "closed", briefing_ends_at: null, opened_at: null,
-             ends_at: null, paused_ms: null, total_ms: null, players: [], offers: [], events: [], created_at: Date.now() });
+      save({ code: code, pin: String(pin), phase: "lobby", round: 0, rules: null, view: "closed", briefing_ends_at: null,
+             ends_at: null, total_ms: null, players: [], teams: [], pitches: [], votes: [], events: [], created_at: Date.now() });
       return { code: code };
     },
 
@@ -90,155 +124,102 @@
       if (!name) throw fail("bad_name");
       var base = name, n = 1;
       while (g.players.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) name = base + " " + ++n;
-      me = { id: uid(), name: name, token: token, role: null, category: null, card: null, pub: null, is_bot: !!bot,
-             offers_left: null, decision: null, decided_at: null, decided_t: null, points: null,
-             exit_answer: null, exit_at: null, joined_at: Date.now() };
+      me = { id: uid(), name: name, token: token, role: null, card: null, pub: null, state: null, pick: null, is_bot: !!bot, joined_at: Date.now() };
       g.players.push(me);
       log(g, "join", me.id, { name: name });
       save(g);
       return { id: me.id, name: me.name };
     },
 
+    // What one phone may know: the player, their team, and what this step of the round needs.
     state: function (code, token) {
       var g = load(code);
       if (!g) return null;
-      var out = { now: Date.now(), game: gameView(g), n_players: g.players.length, me: null, buyers: [], offers: [] };
+      var out = { now: Date.now(), game: gameView(g), n_players: g.players.length, me: null, team: null, mates: [],
+                  teams: g.teams.map(function (t) { return { no: t.no, name: t.name }; }), pitch: null, wrote: 0, ballot: [], voted: null, results: [], standings: [], signed: signed(g) };
       var me = byToken(g, token);
       if (!me) return out;
       out.me = playerRow(me);
-      if (me.role === "seller") {
-        out.buyers = g.players.filter(function (b) { return b.role === "buyer" && b.category === me.category; })
-          .map(function (b) { return { id: b.id, name: b.name, pub: b.pub, decided: !!b.decision }; });
-        out.offers = g.offers.filter(function (o) { return o.seller_id === me.id; }).map(offerView);
-      } else if (me.role === "buyer") {
-        out.offers = g.offers.filter(function (o) { return o.buyer_id === me.id; }).map(function (o) {
-          var v = offerView(o), s = byId(g.players, o.seller_id);
-          v.seller = { name: s.name, pub: s.pub };
-          return v;
-        });
+      var team = teamOf(g, me);
+      if (!me.role || !team) return out;
+      out.team = teamRow(team);
+      out.mates = membersOf(g, team.id).map(function (p) { return { id: p.id, name: p.name, is_bot: p.is_bot }; });
+      var now = g.pitches.filter(function (p) { return p.round === g.round; });
+      out.wrote = now.length;
+      var mine = now.filter(function (p) { return p.team_id === team.id; })[0];
+      if (mine) { var by = byId(g.players, mine.by); out.pitch = { text: mine.text, tag: mine.tag, by_name: by ? by.name : "", hidden: !!mine.hidden }; }
+      if (listed(g)) {
+        out.ballot = ballot(g).map(function (p) { return { id: p.id, team_no: p.team_no, team_name: p.team_name, text: p.text, own: p.team_id === team.id }; });
+        var v = g.votes.filter(function (x) { return x.round === g.round && x.player_id === me.id; })[0];
+        out.voted = v ? v.pitch_id : null;
       }
+      if (counted(g)) out.results = results(g, g.round).map(function (r) { r.own = r.team_no === team.no; return r; });
+      out.standings = standings(g);
       return out;
     },
 
+    // What the projector may show.
     public: function (code) {
       var g = load(code);
       if (!g) return null;
-      var locked = g.phase === "locked";
+      var now = g.pitches.filter(function (p) { return p.round === g.round; });
       return {
-        now: Date.now(), game: gameView(g), n_offers: g.offers.length,
-        players: g.players.map(function (p) {
-          return { id: p.id, name: p.name, role: p.role, is_bot: p.is_bot, org: p.pub ? p.pub.org : null,
-                   decision: p.decision, decided_t: p.decided_t, exit_done: !!p.exit_answer,
-                   defence: p.pub && p.pub.defence ? p.pub.defence : null };
-        }),
-        deals: g.offers.filter(function (o) { return o.status === "accepted"; })
-          .map(function (o) { return { seller_id: o.seller_id, buyer_id: o.buyer_id, decided_t: o.decided_t, delivered: o.delivered }; }),
-        full: locked ? { players: g.players.map(function (p) { return playerRow(p); }), offers: g.offers.map(offerView) } : null
+        now: Date.now(), game: gameView(g),
+        players: g.players.map(publicPlayer),
+        teams: g.teams.map(function (t) { return { id: t.id, no: t.no, name: t.name, size: membersOf(g, t.id).length }; }),
+        wrote: now.length,
+        cast: g.votes.filter(function (v) { return v.round === g.round; }).length,
+        ballot: listed(g) ? ballot(g).map(function (p) { return { id: p.id, team_no: p.team_no, team_name: p.team_name, text: p.text }; }) : [],
+        results: counted(g) ? results(g, g.round) : [],
+        standings: standings(g), signed: signed(g),
+        full: g.phase === "locked" ? { players: g.players.map(function (p) { return playerRow(p); }), teams: g.teams.map(teamRow), pitches: g.pitches.map(pitchRow),
+                                       votes: g.votes.map(voteRow), rules: g.rules } : null
       };
     },
 
-    // extra = { fast, guess }: fast-track deployment, and the seller's read of what the buyer cares about.
-    offer: function (code, token, buyerId, price, pilot, proof, desk, extra) {
-      var g = need(code), me = byToken(g, token);
-      extra = extra || {};
-      if (!me || me.role !== "seller") throw fail("not_joined");
-      openOnly(g);
-      if (!(me.offers_left > 0)) throw fail("no_offers_left");
-      var b = byId(g.players, buyerId);
-      if (!b || b.role !== "buyer" || b.category !== me.category) throw fail("wrong_category");
-      if (b.decision) throw fail("buyer_closed");
-      if (b.card.desk && String(desk || "").trim() !== String(b.card.desk)) throw fail("bad_desk");
-      if (g.offers.some(function (x) { return x.seller_id === me.id && x.buyer_id === b.id && x.status === "pending"; })) throw fail("already_pitched");
-      price = Number(price);
-      if (!(price >= me.card.floor && price <= me.card.list)) throw fail("bad_price");
-      proof = (proof || []).slice();
-      if (proof.some(function (a) { return me.card.assets.indexOf(a) < 0; })) throw fail("bad_proof");
-      var E = B2B.engine, terms = { pilot: !!pilot, fast: !!extra.fast, proof: proof };
-      var cost = E.offerCost(me.card, terms);
-      if (cost > E.tokensFree(me.card, g.offers.filter(function (x) { return x.seller_id === me.id; }))) throw fail("no_tokens");
-      var now = Date.now();
-      var o = { id: uid(), seller_id: me.id, buyer_id: b.id, price: price, pilot: !!pilot, proof: proof, fast: !!extra.fast,
-                guess: cleanGuess(extra.guess), cost: cost, status: "pending",
-                reason: null, created_at: now, sent_t: clock(g, now), decided_at: null, decided_t: null, delivered: null, seller_points: null, revisions: 0 };
-      g.offers.push(o);
-      me.offers_left -= 1;
-      log(g, "offer", me.id, { offer: o.id, buyer: b.id, price: price, pilot: !!pilot, proof: proof, fast: o.fast, guess: o.guess, tokens: cost });
+    // A player taps the number of the table they are sitting at. Before Start: any table the host has set up.
+    // After Start (a late joiner): one of the teams that exist. Once in a team, the choice is fixed.
+    pick: function (code, token, table) {
+      var g = need(code), me = byToken(g, token), n = Number(table);
+      if (!me) throw fail("not_joined");
+      if (me.role) throw fail("in_team");
+      if (g.phase === "locked") throw fail("closed");
+      var ok = g.phase === "lobby" ? n >= 1 && n <= B2B.engine.setupOf(g).teams && n === Math.floor(n) : g.teams.some(function (t) { return t.no === n; });
+      if (!ok) throw fail("bad_table");
+      me.pick = n;
+      log(g, "pick", me.id, { table: n });
       save(g);
-      return { id: o.id };
+      return { ok: true, table: n };
     },
 
-    // Change the terms of a term sheet the buyer has not answered yet. Free: it does not use up an offer.
-    revise: function (code, token, offerId, price, pilot, proof, extra) {
-      var g = need(code), me = byToken(g, token);
-      extra = extra || {};
-      if (!me || me.role !== "seller") throw fail("not_joined");
-      openOnly(g);
-      var o = byId(g.offers, offerId);
-      if (!o || o.seller_id !== me.id || o.status !== "pending") throw fail("offer_gone");
-      price = Number(price);
-      if (!(price >= me.card.floor && price <= me.card.list)) throw fail("bad_price");
-      proof = (proof || []).slice();
-      if (proof.some(function (a) { return me.card.assets.indexOf(a) < 0; })) throw fail("bad_proof");
-      var E = B2B.engine, fast = extra.fast == null ? !!o.fast : !!extra.fast;
-      var cost = E.offerCost(me.card, { pilot: !!pilot, fast: fast, proof: proof });
-      if (cost > E.tokensFree(me.card, g.offers.filter(function (x) { return x.seller_id === me.id; }), o.id)) throw fail("no_tokens");
-      var guess = extra.guess == null ? o.guess || null : cleanGuess(extra.guess);
-      log(g, "revise", me.id, { offer: o.id, buyer: o.buyer_id, from: { price: o.price, pilot: o.pilot, proof: o.proof, fast: !!o.fast, tokens: o.cost || 0 },
-                                to: { price: price, pilot: !!pilot, proof: proof, fast: fast, guess: guess, tokens: cost } });
-      o.price = price; o.pilot = !!pilot; o.proof = proof; o.fast = fast; o.guess = guess; o.cost = cost; o.revisions = (o.revisions || 0) + 1;
+    // Save the team's pitch for this round. Any member can; the last save is the team's pitch.
+    write: function (code, token, text, tag) {
+      var g = need(code), me = byToken(g, token), team = teamOf(g, me);
+      if (!me || !me.role || !team) throw fail("not_joined");
+      if (g.phase !== "open") throw fail("not_open");
+      var R = g.rules, clean = B2B.engine.cleanPitch(text, R.limit);
+      if (!clean) throw fail("bad_text");
+      if (R.tags.indexOf(tag) < 0) throw fail("bad_tag");
+      var p = g.pitches.filter(function (x) { return x.round === g.round && x.team_id === team.id; })[0];
+      if (!p) { p = { id: uid(), round: g.round, team_id: team.id, hidden: false }; g.pitches.push(p); }
+      p.text = clean; p.tag = tag; p.by = me.id; p.at = Date.now();
+      log(g, "pitch", me.id, { round: g.round, team: team.id, tag: tag, text: clean });
       save(g);
-      return { ok: true };
+      return { ok: true, text: clean, tag: tag };
     },
 
-    decide: function (code, token, offerId, accept, reason, expectPrice) {
-      var g = need(code), me = byToken(g, token);
-      if (!me || me.role !== "buyer") throw fail("not_joined");
-      openOnly(g);
-      var o = byId(g.offers, offerId);
-      if (!o || o.buyer_id !== me.id || o.status !== "pending") throw fail("offer_gone");
-      var now = Date.now(), t = clock(g, now);
-      if (accept) {
-        if (me.decision) throw fail("already_decided");
-        if (expectPrice != null && Number(expectPrice) !== o.price) throw fail("offer_changed");
-        if (o.price > me.card.budget) throw fail("over_budget");
-        o.status = "accepted"; o.decided_at = now; o.decided_t = t;
-        g.offers.forEach(function (x) {
-          if (x.buyer_id === me.id && x.status === "pending") { x.status = "lost"; x.decided_at = now; x.decided_t = t; }
-        });
-        me.decision = "startup"; me.decided_at = now; me.decided_t = t;
-        log(g, "accept", me.id, { offer: o.id, seller: o.seller_id });
-      } else {
-        o.status = "rejected"; o.reason = reason || null; o.decided_at = now; o.decided_t = t;
-        log(g, "reject", me.id, { offer: o.id, seller: o.seller_id, reason: reason || null });
-      }
-      save(g);
-      return { ok: true };
-    },
-
-    // seen = how many counter-offers from the incumbent the buyer had on screen when they chose to stay.
-    incumbent: function (code, token, seen) {
-      var g = need(code), me = byToken(g, token);
-      if (!me || me.role !== "buyer") throw fail("not_joined");
-      openOnly(g);
-      if (me.decision) throw fail("already_decided");
-      var now = Date.now(), t = clock(g, now);
-      var made = ((me.card.incumbent || {}).counters || []).length;
-      me.stay_level = Math.max(0, Math.min(made, Math.floor(Number(seen) || 0)));
-      me.decision = "incumbent"; me.decided_at = now; me.decided_t = t;
-      g.offers.forEach(function (x) {
-        if (x.buyer_id === me.id && x.status === "pending") { x.status = "lost_incumbent"; x.decided_at = now; x.decided_t = t; }
-      });
-      log(g, "incumbent", me.id, { counter_offers_seen: me.stay_level });
-      save(g);
-      return { ok: true };
-    },
-
-    exit: function (code, token, answer) {
-      var g = need(code), me = byToken(g, token);
-      if (!me || !me.role) throw fail("not_joined");
-      if (g.phase !== "locked") throw fail("not_locked");
-      me.exit_answer = String(answer); me.exit_at = Date.now();
-      log(g, "exit", me.id, { answer: me.exit_answer });
+    // Vote for the best pitch of another team. One vote per player per round; it can be changed until voting closes.
+    vote: function (code, token, pitchId) {
+      var g = need(code), me = byToken(g, token), team = teamOf(g, me);
+      if (!me || !me.role || !team) throw fail("not_joined");
+      if (g.phase !== "vote") throw fail("not_voting");
+      var p = byId(g.pitches, pitchId);
+      if (!p || p.round !== g.round || p.hidden) throw fail("no_pitch");
+      if (p.team_id === team.id) throw fail("own_pitch");
+      var v = g.votes.filter(function (x) { return x.round === g.round && x.player_id === me.id; })[0];
+      if (!v) { v = { round: g.round, player_id: me.id }; g.votes.push(v); }
+      v.pitch_id = p.id; v.at = Date.now();
+      log(g, "vote", me.id, { round: g.round, pitch: p.id, team: p.team_id });
       save(g);
       return { ok: true };
     },
@@ -246,57 +227,79 @@
     hostState: function (code, pin) {
       var g = needHost(code, pin);
       return { now: Date.now(), game: gameView(g),
-               players: g.players.map(function (p) { return playerRow(p, p.is_bot); }),
-               offers: g.offers.map(offerView) };
+               players: g.players.map(function (p) { return playerRow(p, p.is_bot); }), teams: g.teams.map(teamRow),
+               pitches: g.pitches.map(pitchRow), votes: g.votes.map(voteRow) };
     },
 
     hostEvents: function (code, pin) { return needHost(code, pin).events.slice(); },
 
     host: function (code, pin, action, arg) {
-      var g = needHost(code, pin), now = Date.now(), changed = false;
+      var g = needHost(code, pin), now = Date.now(), changed = false, rounds = g.rules ? g.rules.rounds : 0;
       arg = arg || {};
-      if (action === "start" && g.phase === "lobby") {
-        g.phase = "briefing"; g.briefing_ends_at = now + (arg.briefing_ms || 0); changed = true;
-      } else if (action === "open" && g.phase === "briefing") {
-        g.phase = "open"; g.opened_at = now; g.total_ms = arg.market_ms; g.ends_at = now + arg.market_ms; changed = true;
-      } else if (action === "pause" && g.phase === "open") {
-        g.paused_ms = Math.max(0, g.ends_at - now); g.phase = "paused"; changed = true;
-      } else if (action === "resume" && g.phase === "paused") {
-        g.ends_at = now + g.paused_ms; g.paused_ms = null; g.phase = "open"; changed = true;
-      } else if (action === "extend" && (g.phase === "open" || g.phase === "paused")) {
-        if (g.phase === "open") g.ends_at = Math.max(g.ends_at, now) + arg.ms; else g.paused_ms += arg.ms;
-        g.total_ms += arg.ms; changed = true;
-      } else if (action === "lock" && (g.phase === "open" || g.phase === "paused")) {
-        var t = clock(g, now);
-        g.offers.forEach(function (o) { if (o.status === "pending") { o.status = "expired"; o.decided_at = now; o.decided_t = t; } });
-        g.players.forEach(function (p) {
-          if (p.role === "buyer" && !p.decision) { p.decision = "incumbent_default"; p.decided_at = now; p.decided_t = t; }
-        });
-        log(g, "lock", null, null);
-        g.phase = "locked"; g.view = "closed"; changed = true;
+      if (action === "setup" && g.phase === "lobby") {
+        // how the class will be split: by the table each student taps, or at random; and how many tables or teams
+        if ((arg.split !== "pick" && arg.split !== "random") || !(arg.teams >= 1 && arg.teams <= 8)) throw fail("bad_arg");
+        g.setup = { split: arg.split, teams: Math.round(arg.teams) }; changed = true;
+      } else if (action === "start" && g.phase === "lobby") {
+        if (!arg.rules || arg.rules.mode !== "pitch" || !(arg.rules.rounds > 0)) throw fail("bad_arg");
+        g.phase = "briefing"; g.round = 0; g.rules = arg.rules; g.briefing_ends_at = now + (arg.briefing_ms || 0); changed = true;
+      } else if (action === "open" && (g.phase === "briefing" || g.phase === "reveal") && g.round < rounds) {
+        // the next buyer appears and the teams write
+        if (!(arg.ms > 0)) throw fail("bad_arg");
+        g.phase = "open"; g.round += 1; g.total_ms = arg.ms; g.ends_at = now + arg.ms; changed = true;
+      } else if (action === "defend" && g.phase === "open") {
+        // writing is over: each team defends its pitch out loud, one slot of slot_ms each
+        if (!(arg.ms > 0) || !(arg.slot_ms > 0)) throw fail("bad_arg");
+        g.phase = "defend"; g.total_ms = arg.ms; g.slot_ms = arg.slot_ms; g.ends_at = now + arg.ms; changed = true;
+      } else if (action === "skip" && g.phase === "defend") {
+        // the team that is speaking has finished early: the next slot starts now
+        var left = Math.max(0, g.ends_at - now), cut = left % g.slot_ms || Math.min(left, g.slot_ms);
+        g.ends_at -= cut; g.total_ms = Math.max(0, g.total_ms - cut); changed = true;
+      } else if (action === "vote" && (g.phase === "open" || g.phase === "defend")) {
+        // the pitches stay on the screen and everyone votes
+        if (!(arg.ms > 0)) throw fail("bad_arg");
+        g.phase = "vote"; g.total_ms = arg.ms; g.slot_ms = null; g.ends_at = now + arg.ms; changed = true;
+      } else if (action === "close" && g.phase === "vote") {
+        // The last round closes the game; any other round goes to a reveal, with the next round on a timer.
+        if (g.round >= rounds) { g.phase = "locked"; g.view = "closed"; g.ends_at = null; }
+        else { g.phase = "reveal"; g.ends_at = arg.reveal_ms > 0 ? now + arg.reveal_ms : null; }
+        changed = true;
+      } else if (action === "extend" && (g.phase === "briefing" || g.phase === "open" || g.phase === "vote" || (g.phase === "reveal" && g.ends_at))) {
+        if (!(arg.ms > 0)) throw fail("bad_arg");
+        if (g.phase === "briefing") g.briefing_ends_at = Math.max(g.briefing_ends_at, now) + arg.ms;
+        else { g.ends_at = Math.max(g.ends_at, now) + arg.ms; if (g.phase !== "reveal") g.total_ms += arg.ms; }
+        changed = true;
+      } else if (action === "hold" && g.phase === "reveal") {
+        g.ends_at = null; changed = true;     // the next round waits for the host
+      } else if (action === "hide") {
+        // the host takes a pitch off the screen and out of the vote (or puts it back)
+        var p = byId(g.pitches, arg.id);
+        if (!p) throw fail("no_pitch");
+        p.hidden = !!arg.hidden; changed = true;
       } else if (action === "view" && g.phase === "locked") {
         g.view = arg.view; changed = true;
       } else if (action === "reset") {
-        g.players = []; g.offers = []; g.events = [];
-        g.phase = "lobby"; g.view = "closed";
-        g.briefing_ends_at = g.opened_at = g.ends_at = g.paused_ms = g.total_ms = null; changed = true;
+        g.players = []; g.teams = []; g.pitches = []; g.votes = []; g.events = [];
+        g.phase = "lobby"; g.round = 0; g.rules = null; g.view = "closed";
+        g.briefing_ends_at = g.ends_at = g.total_ms = g.slot_ms = null; changed = true;
       }
-      if (changed && action !== "lock" && action !== "reset") log(g, action, null, arg);
+      if (changed && action !== "reset") log(g, action, null, action === "start" ? { briefing_ms: arg.briefing_ms } : arg);
       if (changed) save(g);
       return { changed: changed };
     },
 
+    // The host laptop splits the class into teams (js/engine.js) and stores the result here.
     hostApply: function (code, pin, patch) {
       var g = needHost(code, pin);
+      (patch.teams || []).forEach(function (u) {
+        var t = byId(g.teams, u.id);
+        if (!t) { t = { id: u.id }; g.teams.push(t); }
+        ["no", "name", "tagline"].forEach(function (k) { if (u[k] != null) t[k] = u[k]; });
+      });
       (patch.players || []).forEach(function (u) {
         var p = byId(g.players, u.id);
         if (!p) return;
-        ["role", "category", "card", "pub", "offers_left", "points"].forEach(function (k) { if (u[k] != null) p[k] = u[k]; });
-      });
-      (patch.offers || []).forEach(function (u) {
-        var o = byId(g.offers, u.id);
-        if (!o) return;
-        ["delivered", "seller_points"].forEach(function (k) { if (u[k] != null) o[k] = u[k]; });
+        ["role", "card", "pub"].forEach(function (k) { if (u[k] != null) p[k] = u[k]; });
       });
       (patch.events || []).forEach(function (e) { log(g, String(e.type), e.actor || null, e.data || null); });
       save(g);
@@ -319,7 +322,7 @@
   // Remote back end (Supabase database functions)
   // =====================================================================
   // A call that gets no answer is given up after 10 seconds, so one stuck connection cannot freeze a phone or the host.
-  // The caller's loop simply asks again; every game action is safe to repeat.
+  // The caller's loop simply asks again.
   var RPC_TIMEOUT_MS = 10000;
   function rpc(fn, params) {
     var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -344,27 +347,15 @@
   var remoteApi = {
     createGame: function (pin) { return rpc("sim_create_game", { p_pin: String(pin) }); },
     join: function (code, name, token, bot) { return rpc("sim_join", { p_code: code, p_name: name, p_token: token, p_bot: !!bot }); },
-    state: function (code, token) { return rpc("sim_state", { p_code: code, p_token: token }); },
-    public: function (code) { return rpc("sim_public", { p_code: code }); },
-    offer: function (code, token, buyerId, price, pilot, proof, desk, extra) {
-      extra = extra || {};
-      return rpc("sim_offer", { p_code: code, p_token: token, p_buyer: buyerId, p_price: price, p_pilot: !!pilot, p_proof: proof || [], p_desk: desk == null ? null : String(desk),
-                                p_fast: !!extra.fast, p_guess: extra.guess || null });
-    },
-    revise: function (code, token, offerId, price, pilot, proof, extra) {
-      extra = extra || {};
-      return rpc("sim_revise", { p_code: code, p_token: token, p_offer: offerId, p_price: price, p_pilot: !!pilot, p_proof: proof || [],
-                                 p_fast: extra.fast == null ? null : !!extra.fast, p_guess: extra.guess || null });
-    },
-    decide: function (code, token, offerId, accept, reason, expectPrice) {
-      return rpc("sim_decide", { p_code: code, p_token: token, p_offer: offerId, p_accept: !!accept, p_reason: reason || null, p_expect_price: expectPrice == null ? null : expectPrice });
-    },
-    incumbent: function (code, token, seen) { return rpc("sim_incumbent", { p_code: code, p_token: token, p_seen: Math.floor(Number(seen) || 0) }); },
-    exit: function (code, token, answer) { return rpc("sim_exit", { p_code: code, p_token: token, p_answer: answer }); },
-    hostState: function (code, pin) { return rpc("sim_host_state", { p_code: code, p_pin: String(pin) }); },
+    state: function (code, token) { return rpc("sim_pitch_state", { p_code: code, p_token: token }); },
+    public: function (code) { return rpc("sim_pitch_public", { p_code: code }); },
+    pick: function (code, token, table) { return rpc("sim_team_pick", { p_code: code, p_token: token, p_table: Number(table) }); },
+    write: function (code, token, text, tag) { return rpc("sim_pitch_write", { p_code: code, p_token: token, p_text: String(text == null ? "" : text), p_tag: String(tag || "") }); },
+    vote: function (code, token, pitchId) { return rpc("sim_pitch_vote", { p_code: code, p_token: token, p_pitch: String(pitchId || "") }); },
+    hostState: function (code, pin) { return rpc("sim_pitch_host_state", { p_code: code, p_pin: String(pin) }); },
     hostEvents: function (code, pin) { return rpc("sim_host_events", { p_code: code, p_pin: String(pin) }); },
-    host: function (code, pin, action, arg) { return rpc("sim_host", { p_code: code, p_pin: String(pin), p_action: action, p_arg: arg || {} }); },
-    hostApply: function (code, pin, patch) { return rpc("sim_host_apply", { p_code: code, p_pin: String(pin), p_patch: patch }); }
+    host: function (code, pin, action, arg) { return rpc("sim_pitch_host", { p_code: code, p_pin: String(pin), p_action: action, p_arg: arg || {} }); },
+    hostApply: function (code, pin, patch) { return rpc("sim_team_apply", { p_code: code, p_pin: String(pin), p_patch: patch }); }
   };
 
   // =====================================================================
@@ -375,7 +366,7 @@
   } catch (e) { /* not in a browser */ }
 
   B2B.hasRemote = !!(cfg.supabaseUrl && cfg.supabaseKey);
-  // "Start Offline" switches the main game to offline (b2bsim.offline): with no internet this game is offline too.
+  // "Start Offline" switches the case game to offline (b2bsim.offline): with no internet this game is offline too.
   B2B.mode = B2B.hasRemote && store.getItem("b2bmkt.offline") !== "1" && store.getItem("b2bsim.offline") !== "1" ? "online" : "local";
   B2B.localApi = localApi;
   B2B.remoteApi = remoteApi;
@@ -388,23 +379,19 @@
       bad_name: "Please enter your name.",
       closed: "This game has already finished.",
       not_joined: "You are not in this game yet.",
-      not_open: "The market is not open right now.",
-      not_locked: "The market has not closed yet.",
-      no_offers_left: "You have used all your offers.",
-      wrong_category: "That buyer is not in your category.",
-      buyer_closed: "That buyer has already decided.",
-      bad_price: "The price must be between your floor and your list price.",
-      bad_proof: "You can only show proof you actually hold.",
-      no_tokens: "Not enough tokens. Take something off this term sheet, or off another open one.",
-      bad_desk: "That is not their desk number. Ask them to show you their badge.",
-      already_pitched: "You already have an open term sheet with this buyer. Edit that one.",
-      offer_changed: "The seller just changed these terms. Check them again.",
+      not_open: "Time is up.",
+      not_defending: "No table is speaking right now.",
+      not_voting: "Voting is not open right now.",
+      bad_text: "Write one line first.",
+      bad_tag: "Choose first.",
+      no_pitch: "That answer was not found.",
+      own_pitch: "That is your own table's pitch. Vote for another one.",
+      bad_table: "There is no group with that number.",
+      in_team: "You are already in a team.",
       bad_arg: "That action could not be completed.",
-      already_decided: "You have already made your decision.",
-      over_budget: "That price is over your budget.",
-      offer_gone: "That offer is no longer open.",
       network: "No connection. Trying again…"
     };
-    return map[e && e.code] || "Something went wrong (" + ((e && (e.code || e.message)) || "unknown") + ").";
+    var code = e && e.code ? e.code : String(e && e.message ? e.message : e);
+    return map[code] || "Something went wrong (" + code + ").";
   };
 })(typeof window !== "undefined" ? window : globalThis);

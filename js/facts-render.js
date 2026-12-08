@@ -89,7 +89,7 @@
   }
 
   if ($("fit")) {
-    // Four cards, one per test: the question, when to go, then one real company in a photo with how it did.
+    // One card per test (three since 8 December): the question, when to go, then one real company in a photo with how it did.
     // co.fit: "good" passed, "poor" sold another way, "lost" failed the test and lost; co.tag says which.
     $("fit").innerHTML = !(F.fit || []).length ? EMPTY :
       '<div class="d-tests">' + F.fit.map(function (x, i) {
@@ -100,7 +100,7 @@
           (co.name ? '<div class="tc"><b>' + esc(co.name) + (co.tag ? " <u>" + esc(co.tag) + "</u>" : "") + "</b>" + esc(co.t) + "</div>" : "") + "</div>";
       }).join("") + "</div>" +
       // one source line for the whole slide: the companies, then the two photo credits
-      '<div class="d-src" style="margin-top:0.5rem">The four tests are our own grouping. Companies: ' + F.fit.map(function (x) { return x.co && x.co.src ? esc(x.co.src) : ""; }).filter(Boolean).join("; ") + "." +
+      '<div class="d-src" style="margin-top:0.5rem">The three tests are our own grouping. Companies: ' + F.fit.map(function (x) { return x.co && x.co.src ? esc(x.co.src) : ""; }).filter(Boolean).join("; ") + "." +
       (F.fitPhotos ? " " + esc(F.fitPhotos) : "") + "</div>";
   }
 

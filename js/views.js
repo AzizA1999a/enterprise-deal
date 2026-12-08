@@ -195,7 +195,7 @@
       }).join(" ") + "</div>";
     }
   };
-  [1, 2, 3].forEach(function (n) {
+  [1, 2].forEach(function (n) {
     // How this room split on case n.
     V.panels["case" + n] = function (st) {
       var k = st.cases[n - 1];

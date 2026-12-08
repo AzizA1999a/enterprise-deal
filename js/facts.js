@@ -21,7 +21,7 @@ window.B2B_FACTS = {
   ],
 
   // The marketing terms on the bridge slide after the first case (slide 8).
-  termsSrc: "The grouping into four is ours: slides 15 and 16.",
+  termsSrc: "The grouping into four is ours: slides 16 and 17.",
 
   // ================= 2. How and why does it work? =================
   // The causal chain, told as five thoughts of a buyer (slide 12). q = the thought, in our own words; s = what research calls it.
@@ -86,7 +86,7 @@ window.B2B_FACTS = {
       src: "Dixon and McKenna, Harvard Business Review, 2022." },
     { n: "27th of 36", t: "is where cost reduction ranked for buyer loyalty. We had assumed cost comes first.",
       src: "Almquist et al., Harvard Business Review, 2018. IT infrastructure buyers; loyalty, not the first purchase." },
-    { n: "84%", t: "\"of deals start with a referral.\" We traced it to a vendor's marketing page.",
+    { n: "84%", t: "\u201cof deals start with a referral.\u201d We traced it to a vendor\u2019s marketing page.",
       src: "Our own check: we found no rigorous public study behind it." }
   ],
   price: [
@@ -109,13 +109,9 @@ window.B2B_FACTS = {
     { crit: "Proof", test: "Can you prove it works?",
       yes: "Proof the buyer can check.",
       no: "Proof takes years.",
-      co: { img: "art/photos/crowdstrike-sunnyvale.jpg", alt: "CrowdStrike's former head office in Sunnyvale", name: "CrowdStrike", fit: "good", tag: "Passed it", t: "US government authorization, 2018. 44 of the Fortune 100 by January 2019.", src: "CrowdStrike, Form S-1, 2019" } },
-    { crit: "Purchase frequency and relationship", test: "Does it grow after the first sale?",
-      yes: "Use spreads unit to unit.",
-      no: "A one-off purchase.",
-      co: { img: "art/photos/datadog-stand.jpg", alt: "Datadog's stand at a trade show, 2018", pos: "80% 40%", name: "Datadog", fit: "good", tag: "Passed it", t: "Existing customers spent 146% of the year before.", src: "Datadog, Form S-1, 2019" } }
+      co: { img: "art/photos/crowdstrike-sunnyvale.jpg", alt: "CrowdStrike's former head office in Sunnyvale", name: "CrowdStrike", fit: "good", tag: "Passed it", t: "US government authorization, 2018. 44 of the Fortune 100 by January 2019.", src: "CrowdStrike, Form S-1, 2019" } }
   ],
-  // Credit for the two photos on slide 18 whose licence asks for the maker's name.
+  // Credit for the two photos on slide 19 whose licence asks for the maker's name.
   fitPhotos: "Photos: the cars, Better Place, CC BY 2.0; the CrowdStrike building, Coolcaesar, CC BY 4.0.",
   // ================= 4. Where does it fall short? =================
   limits: [
@@ -148,7 +144,7 @@ window.B2B_FACTS = {
   ],
   // One line under "Our reading" on the same slide: a second firm, on proof.
   futureNote: "Forrester, 2026: 2 in 3 providers will lose deals over claims buyers cannot verify.",
-  // Five short steps. The watch-outs are spoken (script, slide 22); one source line sits under the list.
+  // Five short steps. The watch-outs are spoken (script, slide 23); one source line sits under the list.
   playbook: [
     { t: "Pick one kind of buyer with one problem.", src: "D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in." },
@@ -164,13 +160,12 @@ window.B2B_FACTS = {
     "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 5.",
     "The game screens on slide 6 are screenshots of our own classroom activity.",
     "Rufus46. (2016). *Wittelsbacherplatz, Siemens Konzernzentrale, M\u00fcnchen (1)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Wittelsbacherplatz_Siemens_Konzernzentrale_Muenchen-1.jpg Slide 7.",
-    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 18.",
-    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 18.",
-    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 18. CrowdStrike's former head office.",
-    "Raysonho. (2018). *Datadog at AWS Toronto Summit 2018* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:DatadogAWSTorontoSummit.jpg Slide 18.",
-    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 19. Not a GT Advanced crystal.",
-    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 19.",
-    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 20.",
+    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 19.",
+    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 19.",
+    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 19. CrowdStrike's former head office.",
+    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 20. Not a GT Advanced crystal.",
+    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 20.",
+    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 21.",
     "The door on slides 4 and 9 is an illustration, made with an AI image tool (Higgsfield) and shown here in the deck's two colours."
   ],
 
@@ -189,7 +184,6 @@ window.B2B_FACTS = {
     "Celonis. (n.d.). *Siemens + Celonis*. https://www.celonis.com/solutions/stories/siemens-digital-transformation-process-mining",
     "Chandrasekaran, A. (2026, January 26). *Why half of GenAI projects fail: Avoid these 5 common mistakes*. Gartner. https://www.gartner.com/en/articles/genai-project-failure",
     "CrowdStrike Holdings, Inc. (2019, May 14). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1535527/000104746919003095/a2238800zs-1.htm",
-    "Datadog, Inc. (2019, August 23). *Form S-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1561550/000119312519227783/d745413ds1.htm",
     "Dave, R., Prauer, Z., Carikcioglu, I., Whitley, M., Nazander, E., & Cleghorn, J. (2026, June 19). *Raising the odds on a deal: How likelihood to buy rewires B2B growth*. Bain & Company. https://www.bain.com/insights/raising-the-odds-on-a-deal-how-likelihood-to-buy-rewires-b2b-growth/",
     "Dixon, M., & McKenna, T. (2022, June 24). Stop losing sales to customer indecision. *Harvard Business Review*. https://hbr.org/2022/06/stop-losing-sales-to-customer-indecision",
     "D\u00f6rner, K., Fl\u00f6totto, M., Henz, T., & Str\u00e5lin, T. (2020, September 30). *Can't buy love: Corporate-start-up partnerships in the DACH region*. McKinsey & Company. https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/cant-buy-love-corporate-start-up-partnerships-in-the-dach-region",

@@ -4,7 +4,7 @@ Slides with a live classroom activity about marketing a start-up to a large comp
 phones and tap the number of the table they are sitting at; each table becomes a team, so nobody has to move
 (the app can also split the class at random instead).
 
-The activity is called "What would you do?". Twice in the talk (slides 7 and 19) the room gets a real company at a
+The activity is called "What would you do?". Twice in the talk (slides 7 and 20) the room gets a real company at a
 turning point, with the name hidden. Each table picks one move and writes one sentence: why. The screen then
 shows how the room split and every table's reason, and names two tables that chose differently so they can
 explain. Only then does it show what the company really did, with its source.
@@ -12,8 +12,8 @@ explain. Only then does it show what the company really did, with its source.
 Nobody votes, and there are no points and no winner. Afterwards the slides put what the tables wrote next
 to the research.
 
-Between the two cases, on slide 14, the class plays a second, separate game: **Sellers and buyers** (see
-"Sellers and buyers: the second game" below). It has its own pages in `market/`, its own host page and its own game code.
+Between the two cases, on slide 15, the class plays a second, separate game: **Sellers and buyers** (see
+"Sellers and buyers: the second game" below; slide 14 explains it first). It has its own pages in `market/`, its own host page and its own game code.
 
 ## The pages
 
@@ -29,46 +29,56 @@ One window must stay open and in front for the whole game, because it runs the a
 the class into teams, late joiners, opening and closing each round on the clock): either the presentation or the host panel. If both
 are open in the same browser, only one of them does that work.
 
-## Sellers and buyers: the second game (slide 14)
+## Sellers and buyers: the second game (slides 14 and 15)
 
-On 8 December Aziz asked for the first game of this project back, in place of case 2 and on its own host page:
-"the game that we made at the beginning which is sellers and buyers ... build the latest version we built", then
-"make in a different host web page". It is the version of 23 November (commit `38cf14e`), restored into `market/`:
+Rebuilt on 8 December for Aziz's own design: "make the game have the class divided into 8 groups: groups 1 through 4
+being buyers, groups 5 through 8 being sellers. Arrange for each group of buyers to have a pair of sellers that they
+work with, and they have to negotiate within themselves. The win or loss can be measured by whether or not the buyers
+buy." Then: "add a slide before the game to explain it" (slide 14).
 
 | Page | Who uses it | File |
 |---|---|---|
-| Player | every student, on a phone (slide 14 shows the QR code) | `market/index.html` |
-| Host panel | the presenting computer, or a teammate's device | `market/host.html` |
-| Projector | shown inside slide 14; also opens by itself | `market/screen.html` |
+| Player | every student, on a phone (slide 15 shows the QR code) | `market/index.html` |
+| Host page | the presenting computer, or a teammate's device | `market/host.html` |
+| Projector | shown inside slide 15; also opens by itself | `market/screen.html` |
 
-**How it plays.** Every student is one person: a start-up seller or a buyer at a large company (about 60% sellers).
-45 seconds to read the role card, then a 5-minute market on foot. A seller asks a buyer what matters, writes a term
-sheet on the phone, and needs the buyer's desk number to send it; the buyer signs one deal or stays with the current
-supplier. A seller has six tokens (a small team's time) and cannot give everything to everyone. Each buyer's current
-supplier is played by the computer and makes counter-offers. Then one exit question, and the results.
-Every company in it is invented, and the screen says so. The role cards in `market/data/cards.json` are drafts.
+**How it plays.** The class sits in 8 groups (the same table numbers as in the cases). Groups 1 to 4 are buyers, each
+a large company that already has a supplier. Groups 5 to 8 are sellers, four start-ups that sell the same kind of
+software. Every buyer group hears two seller groups, in a ring: 1 hears 5 and 6, 2 hears 6 and 7, 3 hears 7 and 8,
+4 hears 8 and 5. So every seller group has two buyers and splits up, half to each. They negotiate face to face.
+Each phone holds its group's card. 45 seconds to read it, then 4 minutes to negotiate. A buyer group records one
+decision on any of its phones: buy from one of its two sellers, or stay with its supplier, and one line why (the last
+one saved counts). A seller wins when a buyer buys. The results show, for every buyer, what it did and why, and how
+many buyers bought.
 
-**Before class.** On the presenting computer open `market/host.html` and press Create game. Slide 14 then shows that
+Our reading of "a pair of sellers" is two seller groups per buyer group. One seller per buyer would be one line:
+`sellersFor` in `market/js/market.js`. With 6 or 4 groups the first half buy and the second half sell (set the
+number on the host page); a group nobody taps is left out, and the game will not start with only one side present.
+
+Every company, product and number in the game is invented, and the screen says so. The cards in
+`market/data/cards.json` are drafts for the team to rewrite.
+
+**Before class.** On the presenting computer open `market/host.html` and press Create game. Slide 15 then shows that
 game (it reads the code from this browser). Leave the host page open in another tab. The class joins with a second
-scan when the talk reaches slide 14: it is not the same game as the cases.
+scan when the talk reaches slide 15: it is not the same game as the cases.
 
-**In class, with the clicker.** On slide 14 "next" deals the roles, opens the market at once (it also opens by itself
-after the 45 seconds), closes it early (two presses within four seconds; it also closes by itself at zero), shows the
-results, and then moves to slide 15. A teammate can do the same from `market/host.html` on another device ("Return to
-a game", with the code and PIN); in that case open the slides with `?m=CODE` so slide 14 shows that game. Run it from
-one place, not two: the page that runs it also plays the suppliers' account managers.
+**In class, with the clicker.** On slide 15 "next" starts the game (every phone shows its card), starts the
+negotiation at once (it also starts by itself after the 45 seconds), and ends it early (two presses within four
+seconds; it also ends by itself at zero). The results come up by themselves; the next press moves to slide 16. With
+too few players, or with only buyers or only sellers, the first press says so and a second press skips the game. A
+teammate can do the same from `market/host.html` on another device ("Return to a game", with the code and PIN); in
+that case open the slides with `?m=CODE` so slide 15 shows that game. Run it from one place, not two.
 
-**What is different from 23 November.** Its own folder and its own saved-data names (`b2bmkt.*`), so it cannot clash
-with the case game in the same browser. Today's colours and fonts (`../css/theme.css`) and a calm layer
-(`market/css/calm.css`: no hard shadows, thin rules). No generated pictures on the phones. Briefing 45 s and market
-300 s (`market/js/config.js`; it was 60 s and 480 s when this game opened the talk). Empty benchmark slots show
-nothing. The projector page runs the automatic steps when the game was created in the same browser, and a hidden
-tab hands that job to the visible one (`leader` in `market/js/driver.js`). No database change: the functions this
-game calls (`sim_host`, `sim_offer`, `sim_decide` and the rest of `supabase/schema.sql` to `004_tokens.sql`) were
-never removed.
+**How it is built.** Its own folder and its own saved-data names (`b2bmkt.*`), so it cannot clash with the case game
+in the same browser. `market/js/api.js`, `engine.js`, `driver.js` and `ui.js` are copies of the case game's files;
+what makes it this game is `market/js/market.js` (who buys, who sells, who hears whom, what counts as a win). It uses
+the case game's referee with no database change: one round, in which a buyer group's answer is its decision (the tag
+`s6` means "bought from group 6", `stay` means it stayed) and its one line why. The site's own styles (`../css`) plus
+`market/css/market.css`.
 
-**Checks.** `node market/test/simulate.js 28 20` (offline rules), `node market/test/online.js 26 40` (one short game
-against the live database; delete the game it prints afterwards).
+**Checks.** `node market/test/simulate.js` (40 offline games and the rules), `LOCAL=1 node market/test/online.js 14 8`
+(one short game offline), `node market/test/online.js 26 8` (the same against the live database; delete the game it
+prints afterwards).
 
 ## How the slides follow the assignment brief
 
@@ -108,7 +118,7 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
      (`reveal` on each case), beside what this room chose. It stays until the host opens the next case from
      that case's slide.
 - **The host can hide an answer** from the host panel while tables decide; it then stays off the screen.
-- **After the last case** each phone says thank you and stays there. (Until 8 December it showed a card for the group task; that task is now one question on slide 21 and needs no phone.)
+- **After the last case** each phone says thank you and stays there. (Until 8 December it showed a card for the group task; that task is now one question on slide 22 and needs no phone.)
 
 ## Rehearsing alone (demo mode)
 
@@ -372,6 +382,20 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **After an independent check of the game swap (8 December).** On slide 14 no press can trap the presenter any more: with fewer than two players, or with no answer from the server yet, the first press says so and a second press skips the game. A press that would leave the slide while the game runs from another device, and the press that closes the market early, both take two presses a moment apart, so a clicker that sends one press twice or a held key cannot do it. If the game's screen is still loading, the first press waits. When the main game is offline ("Start Offline"), this game is offline too. The phones get a "Back to the cases" link after the market, because slide 20 needs them in the first game again. One invented incumbent was renamed (its name contained "Giant"). In the script: card 25 reads two lines (two cases), the "three minutes behind" rule is now a minute and a half (the margin is 1:40), and the set-up list says what to do with a game left from rehearsal.
 
 - **The slide on selling abroad is deleted** (Aziz, 8 December, with a screenshot of slide 17, "Abroad: the same four ways": "delete this slide completely"). Gone with it: its script card (1:15), its four references (WTO twice, Canton Fair, Ahn et al.), the Hamburg photo and its credit, and the hand-over line on card 16, which now leads straight to price. **Everything after slide 16 moved up by one** (26 slides: 24 + references 25 and 26): price is 17, the four tests 18, case 2 is 19, the second failure 20, the group task 21, 2028 and the playbook 22, what surprised us 23, the answer 24. The entries above this one use the numbers of the day they were written. Plan: 57:05, margin 2:55; 43 references, 12 picture credits.
+
+- **8 December, last: the game rebuilt for eight groups, and a slide that explains it** (Aziz's words are quoted in "Sellers and buyers: the second game" above). The 23 November market (single roles, tokens, a computer-played supplier) is gone from `market/`. New slide 14, "Sellers and buyers: who gets a yes?": the two sides, who hears whom, how a seller wins. The game is slide 15. **Everything after slide 13 moved by one** (27 slides: 25 + references 26 and 27): `script.html`, `deck.html`, `js/facts.js` credit tags, `js/config.js`, comments. Script: card 14 (1:00) and card 15 (7:15: join 1:00, read 0:45, negotiate 4:00, results 1:30).
+- **Three tests, not four** (Aziz, with a screenshot of test 4, Datadog: "remove this and just keep 3"). Gone: the fourth card, its photo and credit, its reference, and its paragraph in the script (card 19 is 2:45, 3 clicks). Slide 23 says "Passed the three tests?".
+- **The clip is on the low-price slide again** (Aziz: "the clip in slide 18 should be in slide 17"). When the slide on selling abroad was deleted, `video.slide` in `js/config.js` was not moved with it. It is tied to a slide number: whenever slides shift, check `video.slide`, `ad.slide` and `howto.slide`. The clip is on slide 18 now.
+- **The group task asks the question word for word**: "How would you approach a prospective client from a B2B perspective?" (he changed "B2B sales perspective").
+- **The closing slide lists only cases that exist** (Aziz, with a screenshot showing "case 3: no answers": "now we only have two cases and a game"). `js/stats.js` caps the rounds at the number of cases in `data/cards.json`, so a game started before the change no longer shows a third line.
+- **Time plan: 56:35, margin 3:25.** 10 percent fast 50:56; 10 percent slow 62:15. Speaking: Aziz 10:25, Karina 15:35, Marc 10:15, Taylor 18:20. The paragraph of trim history left the script; it is in these notes.
+- **All 27 slides looked at for flow and alignment** (Aziz: "check all the slides flow and alignment"): every slide photographed at 1600 by 900 and checked for overlap; the "next" line of each slide matches the slide that follows; leads run Taylor 1 to 4, Aziz 5 to 9, Karina 10 to 15, Marc 16 to 19, Taylor 20 to 23, Aziz 24 to 25. Fixed on the way: straight quote marks on slide 24.
+- **Fixes after an independent check of the game, before publishing.** (1) Slide 15 can never trap the clicker: when a
+  step fails (no connection) the slide says so and the next press leaves it; a game this slide cannot run is skipped.
+  (2) A phone's unsaved draft no longer replaces a decision its group already saved in the last seconds.
+  (3) If a group has nobody yet, the first press asks before starting without it. (4) A hidden host tab hands the
+  automatic steps to the visible slide. (5) A Start that half failed can be pressed again. (6) The game's host page
+  refuses to reset the case game when given its code. (7) The host page offers 4, 6 or 8 groups (not 2).
 
 ## Changes of 5 December 2026
 

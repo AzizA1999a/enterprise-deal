@@ -1,5 +1,5 @@
-/* Headless full game with simulated players, to check the rules end to end.
-   Run:  node test/simulate.js [players] [games]                               */
+/* Headless games of sellers and buyers with simulated players, to check the rules end to end. Always offline.
+   Run:  node market/test/simulate.js [players] [games]   */
 const path = require("path");
 const fs = require("fs");
 const assert = require("assert");
@@ -7,191 +7,132 @@ const assert = require("assert");
 let fakeNow = 1_700_000_000_000;
 Date.now = () => fakeNow;
 
-globalThis.B2B_CONFIG = undefined;
-globalThis.window = undefined;
-function load(f) { new Function(fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8").replace(/window\.B2B_CONFIG/g, "globalThis.B2B_CONFIG"))(); }
-delete globalThis.window;
-load("config.js"); load("engine.js"); load("api.js"); load("driver.js"); load("stats.js");
+const dir = path.join(__dirname, "..");
+function load(f) { new Function(fs.readFileSync(path.join(dir, "js", f), "utf8").replace(/window\.B2B_CONFIG/g, "globalThis.B2B_CONFIG"))(); }
+load("config.js"); load("engine.js"); load("api.js"); load("driver.js"); load("market.js");
 
-const B2B = globalThis.B2B, cfg = globalThis.B2B_CONFIG, api = B2B.localApi; // always offline, never the live database
-const cards = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "cards.json"), "utf8"));
-const problems = B2B.engine.validateCards(cards);
-assert.deepStrictEqual(problems, [], "cards.json problems: " + problems.join(" | "));
+const B2B = globalThis.B2B, cfg = globalThis.B2B_CONFIG, api = B2B.localApi, E = B2B.engine, M = B2B.market;
+const cards = JSON.parse(fs.readFileSync(path.join(dir, "data", "cards.json"), "utf8"));
+assert.deepStrictEqual(E.validateCards(cards, cfg), []);
+["buy", "stay"].forEach(k => { assert.ok(cards.samples[k].length >= 3); cards.samples[k].forEach(s => assert.ok(s.length <= cfg.game.limit, "a sample line is too long: " + s)); });
+assert.strictEqual(new Set(cards.buyers.concat(cards.sellers).map(c => c.org)).size, 8, "eight different companies");
+// every page script parses, and every page loads its scripts in an order that works
+fs.readdirSync(path.join(dir, "js")).filter(f => f.endsWith(".js")).forEach(f => {
+  try { new Function(fs.readFileSync(path.join(dir, "js", f), "utf8")); } catch (e) { assert.fail("market/js/" + f + " does not parse: " + e.message); }
+});
+const stamp = (o => o.version || o.v || o.stamp || Object.values(o)[0])(JSON.parse(fs.readFileSync(path.join(dir, "..", "version.json"), "utf8")));
+["index.html", "host.html", "screen.html"].forEach(p => {
+  const html = fs.readFileSync(path.join(dir, p), "utf8"), order = [...html.matchAll(/src="js\/([a-z]+)\.js\?v=([\w-]+)"/g)];
+  const at = n => order.findIndex(m => m[1] === n);
+  assert.ok(at("engine") < at("api") && at("api") < at("ui") && at("ui") < at("market"), p + ": script order");
+  if (at("driver") >= 0) assert.ok(at("driver") < at("market"), p + ": the driver comes before market.js");
+  order.forEach(m => assert.strictEqual(m[2], stamp, p + ": " + m[1] + ".js carries the site's version"));
+  [...html.matchAll(/(?:src|href)="([^"?]+)\?v=/g)].forEach(m => assert.ok(fs.existsSync(path.join(dir, m[1])), p + " links a file that is not there: " + m[1]));
+});
 
-async function playGame(nPlayers, quiet) {
-  const pin = "1234";
-  const { code } = await api.createGame(pin);
-  const ctx = { code, pin, cards, cfg, api };
-  B2B.bots.plans = {}; B2B.rivals.plans = {};
-  await B2B.bots.add(ctx, nPlayers - 2, []);
-  let hs = await api.hostState(code, pin);
-  await B2B.driver.start(ctx, hs);
+// ---------- who is a buyer, who is a seller, who talks to whom ----------
+assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7, 8].map(no => M.roleOf(no, 8)), ["buyer", "buyer", "buyer", "buyer", "seller", "seller", "seller", "seller"]);
+assert.deepStrictEqual([1, 2, 3, 4].map(b => M.sellersFor(b, 8)), [[5, 6], [6, 7], [7, 8], [8, 5]], "every buyer group has a pair of seller groups");
+assert.deepStrictEqual([5, 6, 7, 8].map(s => M.buyersFor(s, 8)), [[1, 4], [1, 2], [2, 3], [3, 4]], "every seller group has two buyers");
+assert.deepStrictEqual([1, 2, 3].map(b => M.sellersFor(b, 6)), [[4, 5], [5, 6], [6, 4]]);
+assert.deepStrictEqual([M.sellersFor(1, 4), M.sellersFor(2, 4)], [[3, 4], [4, 3]]);
+assert.deepStrictEqual([M.sellersFor(1, 2), M.buyersFor(2, 2)], [[2], [1]], "two groups: one buyer, one seller");
+for (let n = 2; n <= 8; n += 2) for (let b = 1; b <= n / 2; b++) M.sellersFor(b, n).forEach(s => { assert.strictEqual(M.roleOf(s, n), "seller"); assert.ok(M.buyersFor(s, n).includes(b)); });
+assert.deepStrictEqual([M.sellerOf("s6"), M.sellerOf("stay"), M.sellerOf("s9"), M.tagFor(7)], [6, null, null, "s7"]);
+assert.deepStrictEqual([M.cardOf(cards, 1, 8).org, M.cardOf(cards, 5, 8).org, M.cardOf(cards, 4, 6).org], [cards.buyers[0].org, cards.sellers[0].org, cards.sellers[0].org]);
+// what happened
+{
+  const teams = [1, 2, 3, 4, 5, 6, 7].map(no => ({ no }));   // group 8 is not in the game
+  const O = M.outcome(teams, [{ team_no: 1, tag: "s6", text: "a" }, { team_no: 2, tag: "stay", text: "b" }, { team_no: 3, tag: "s8", text: "c" }, { team_no: 4, tag: "s6", text: "d" }], 8);
+  assert.deepStrictEqual(O.buyers.map(b => [b.no, b.seller, b.stay, b.sellers]), [[1, 6, false, [5, 6]], [2, null, true, [6, 7]], [3, null, true, [7]], [4, null, true, [5]]],
+    "a purchase only counts from one of the buyer's own sellers, and only from a group that is in the game");
+  assert.deepStrictEqual([O.bought, O.total, O.sellers.map(s => s.wins)], [1, 4, [[], [1], []]]);
+  assert.deepStrictEqual(M.outcome(teams, [], 8).buyers.map(b => b.decided), [false, false, false, false]);
+}
+assert.strictEqual(E.stale({ phase: "open", rules: { mode: "pitch", kind: "cases", rounds: 2 } }), true, "a case game is not this game");
+assert.strictEqual(E.stale({ phase: "lobby" }), false);
 
-  // Two late joiners during the briefing.
-  await B2B.bots.add(ctx, 2, hs.players.map(p => p.name));
-  for (let i = 0; i < 4000; i++) {
-    hs = await api.hostState(code, pin);
-    await B2B.driver.tick(ctx, hs);
-    hs = await api.hostState(code, pin);
-    if (await B2B.rivals.tick(ctx, hs)) hs = await api.hostState(code, pin);
-    await B2B.bots.tick(ctx, hs);
-    // resource tokens: never more tied up than the seller holds, at any moment
-    for (const s of hs.players) {
-      if (s.role !== "seller" || !s.card.tokens) continue;
-      assert.ok(B2B.engine.tokensUsed(s.card, hs.offers.filter(o => o.seller_id === s.id)) <= s.card.tokens.budget, "a seller never ties up more tokens than it holds");
-    }
-    fakeNow += 1000;
-    if (hs.game.phase === "locked" && hs.players.every(p => p.exit_answer)) break;
+const refuses = async (job, code, why) => { let err = null; try { await job; } catch (e) { err = e.code; } assert.strictEqual(err, code, why + " (got " + err + ")"); };
+async function until(ctx, done, why, stepMs) {
+  for (let i = 0; i < 600; i++) {
+    const hs = await B2B.hostRound(ctx, true);
+    if (done(hs)) return hs;
+    fakeNow += stepMs || 1500;
   }
-  hs = await api.hostState(code, pin);
-  const pub = await api.public(code);
-
-  // ---- invariants ----
-  assert.strictEqual(hs.game.phase, "locked");
-  assert.ok(hs.players.every(p => p.role), "everyone has a role");
-  const sellers = hs.players.filter(p => p.role === "seller"), buyers = hs.players.filter(p => p.role === "buyer");
-  for (const s of sellers) {
-    const sent = hs.offers.filter(o => o.seller_id === s.id);
-    assert.ok(sent.length <= cfg.offersPerSeller, "seller offer limit");
-    assert.strictEqual(s.offers_left, cfg.offersPerSeller - sent.length);
-    if (cfg.tokens.on) assert.deepStrictEqual(s.card.tokens, { budget: cfg.tokens.perSeller, pilot: s.card.assets.includes("pilot_ready") ? cfg.tokens.pilotReady : cfg.tokens.pilot,
-      fast: cfg.tokens.fast, proof: cfg.tokens.proof, fastWeeks: cfg.tokens.fastWeeks }, "token rules are on the seller's card");
-    for (const o of sent) {
-      assert.strictEqual(o.cost, B2B.engine.offerCost(s.card, o), "the recorded token cost matches the terms");
-      assert.ok(["lowest_cost", "lowest_risk", "fastest_deployment", "none"].includes(o.guess), "every term sheet records the seller's read of the buyer");
-      assert.ok(o.price >= s.card.floor && o.price <= s.card.list, "price in range");
-      assert.ok(o.proof.every(a => s.card.assets.includes(a)), "proof held");
-      const b = buyers.find(x => x.id === o.buyer_id);
-      assert.strictEqual(b.category, s.category, "same category");
-    }
-    for (const c of s.card.connections) {
-      const b = buyers.find(x => x.id === c.id);
-      assert.ok(b && b.category === s.category, "connection in category");
-      assert.ok(b.card.connections.some(x => x.id === s.id && x.type === c.type && x.reliability === s.card.reliability), "mirrored");
-      assert.strictEqual(c.priority, b.card.priority);
-    }
-  }
-  for (const b of buyers) {
-    const acc = hs.offers.filter(o => o.buyer_id === b.id && o.status === "accepted");
-    assert.ok(acc.length <= 1, "one deal per buyer");
-    assert.ok(b.decision, "every buyer ends with a decision");
-    assert.strictEqual(b.decision === "startup", acc.length === 1);
-    if (acc.length) assert.ok(acc[0].price <= b.card.budget, "within budget");
-    assert.ok(b.card.connections.length <= cfg.maxConnectionsPerBuyer);
-    assert.ok(typeof b.points === "number");
-    // the incumbent's account manager
-    const made = B2B.engine.counters(b.card), R = cfg.rivals;
-    assert.ok(made.length <= R.maxCounters, "counter-offer limit");
-    assert.ok(made.every((c, i) => c.pct <= R.maxDiscount && (i === 0 || c.pct >= made[i - 1].pct)), "discounts only deepen, up to the cap");
-    assert.ok(made.filter(c => c.kind === "final").length <= 1 && made.every((c, i) => c.kind !== "final" || i === made.length - 1), "the final offer is the last one");
-    assert.ok(made.every(c => c.kind !== "early" || !hs.offers.some(o => o.buyer_id === b.id && o.created_at < c.at)), "early renewal only before any pitch");
-    assert.strictEqual((b.pub.defence ? b.pub.defence.n : 0), made.length, "sellers see the right number of counter-offers");
-    if (b.decision === "incumbent") {
-      const taken = B2B.engine.standing(b.card, b.stay_level);
-      assert.strictEqual(b.points, cfg.points.incumbent + (taken ? taken.pct + (taken.addon ? R.addonPoints : 0) : 0), "stay points follow the accepted counter-offer");
-    }
-    if (b.decision === "incumbent_default") assert.strictEqual(b.points, cfg.points.incumbent, "no decision, no discount");
-  }
-  const counterEvents = (await api.hostEvents(code, pin)).filter(e => e.type === "counter").length;
-  assert.strictEqual(counterEvents, buyers.reduce((n, b) => n + B2B.engine.counters(b.card).length, 0), "every counter-offer is logged");
-  assert.ok(!JSON.stringify(pub.players).includes("pct"), "the projector never shows a discount during play");
-  assert.ok(hs.offers.every(o => o.status !== "pending"), "no pending offers after lock");
-  assert.ok(hs.offers.filter(o => o.status === "accepted").every(o => typeof o.delivered === "boolean"));
-  assert.ok(pub.full && pub.full.players.every(p => !("token" in p)), "public data has no tokens");
-
-  const st = B2B.stats.compute(pub.full, cards);
-  const csv = B2B.exporter.offersCsv(pub.full, cards, cfg);
-  assert.strictEqual(csv.trim().split("\r\n").length, hs.offers.length + 1);
-  B2B.exporter.playersCsv(pub.full, cards);
-  B2B.exporter.eventsCsv(await api.hostEvents(code, pin), hs.players);
-  if (!quiet) {
-    const cats = [...new Set(hs.players.map(p => p.category))];
-    console.log(`players ${hs.players.length}: ${sellers.length} sellers / ${buyers.length} buyers, ${cats.length} categories`);
-    console.log(`connections per seller: ${sellers.map(s => s.card.connections.length).join("")}`);
-    console.log(JSON.stringify(st, null, 1));
-  }
-  return st;
+  throw new Error("never happened: " + why);
 }
 
-// The token limit, step by step, on one seller with three buyers to pitch.
-async function tokenRules() {
-  if (!cfg.tokens.on) return;
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const pin = "1234", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api };
-    B2B.bots.plans = {}; B2B.rivals.plans = {};
-    await B2B.bots.add(ctx, 40, []);
-    let hs = await api.hostState(code, pin);
-    await B2B.driver.start(ctx, hs);
-    fakeNow += (cfg.briefingSeconds + 1) * 1000;
-    await B2B.driver.tick(ctx, await api.hostState(code, pin));
-    hs = await api.hostState(code, pin);
-    assert.strictEqual(hs.game.phase, "open");
-    const s = hs.players.find(p => p.role === "seller" && !p.card.assets.includes("pilot_ready") && p.card.assets.includes("reference") &&
-      hs.players.filter(b => b.role === "buyer" && b.category === p.category).length >= 3);
-    if (!s) continue;
-    const bs = hs.players.filter(b => b.role === "buyer" && b.category === s.category).slice(0, 3);
-    const T = s.card.tokens, send = (b, pilot, proof, fast) => api.offer(code, s.token, b.id, s.card.list, pilot, proof, b.card.desk, { fast: !!fast, guess: "none" });
-    const refuses = async (job, why) => { let err = null; try { await job; } catch (e) { err = e.code; } assert.strictEqual(err, "no_tokens", why); };
-    const o1 = await send(bs[0], true, []);                                   // pilot: 3 of 6
-    const o2 = await send(bs[1], true, []);                                   // pilot: 6 of 6
-    await refuses(send(bs[2], true, []), "a third pilot is refused: no tokens left");
-    await refuses(api.revise(code, s.token, o2.id, s.card.list, true, ["reference"], { guess: "none" }), "an edit that needs more tokens than are free is refused");
-    hs = await api.hostState(code, pin);
-    assert.strictEqual(hs.players.find(p => p.id === s.id).offers_left, cfg.offersPerSeller - 2, "a refused term sheet does not use one up");
-    assert.strictEqual(B2B.engine.tokensFree(s.card, hs.offers.filter(o => o.seller_id === s.id)), T.budget - 2 * T.pilot);
-    await api.revise(code, s.token, o2.id, s.card.list, false, ["reference"], { guess: "lowest_risk" });   // swap the pilot for a reference: frees 2
-    await api.decide(code, bs[0].token, o1.id, false, "price");               // a rejection gives the tokens back
-    const o3 = await send(bs[2], true, ["reference"]);                        // pilot + reference: 4, with 1 tied up elsewhere
-    hs = await api.hostState(code, pin);
-    const mine = hs.offers.filter(o => o.seller_id === s.id);
-    assert.strictEqual(mine.find(o => o.id === o2.id).guess, "lowest_risk");
-    assert.strictEqual(mine.find(o => o.id === o3.id).cost, T.pilot + T.proof);
-    assert.strictEqual(B2B.engine.tokensFree(s.card, mine), T.budget - T.proof - (T.pilot + T.proof));
-    // fast-track counts for the buyer: a slow start-up meets a "4 weeks" need only with it
-    const slow = { deployWeeks: cfg.tokens.fastWeeks + 2 }, bc = { incumbent: { price: 100 }, priority: "fastest_deployment", constraint: { type: "max_deploy_weeks", weeks: cfg.tokens.fastWeeks } };
-    assert.deepStrictEqual([B2B.engine.fit(bc, { price: 90, proof: [] }, slow, cfg).priorityMet, B2B.engine.fit(bc, { price: 90, proof: [], fast: true }, slow, cfg).priorityMet], [false, true]);
-    assert.strictEqual(B2B.engine.fit(bc, { price: 90, proof: [], fast: true }, slow, cfg).constraintMet, true);
-    return true;
-  }
-  throw new Error("token rules: no suitable seller found in 60 games");
+async function play(n, groups, seed) {
+  B2B.bots.rnd = E.makeRng(seed); B2B.bots.plans = {};
+  const pin = "4321", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api };
+  await api.host(code, pin, "setup", { split: "pick", teams: groups });
+  await B2B.bots.add(ctx, n, []);
+  let hs = await api.hostState(code, pin);
+  assert.strictEqual(hs.players.length, n);
+  await B2B.driver.start(ctx, hs);
+  hs = await api.hostState(code, pin);
+  const R = hs.game.rules, teams = hs.teams.length, buyers = hs.teams.filter(t => M.roleOf(t.no, groups) === "buyer");
+  assert.deepStrictEqual([R.mode, R.kind, R.rounds, R.groups, hs.game.phase, E.stale(hs.game)], ["pitch", "market8", 1, groups, "briefing", false]);
+  assert.strictEqual(teams, Math.min(groups, n), "every group with people in it is in the game");
+  hs.teams.forEach(t => assert.deepStrictEqual([t.name, t.tagline], [M.cardOf(cards, t.no, groups).org, M.roleOf(t.no, groups)], "a group is named after its card"));
+  assert.ok(hs.players.every(p => p.role && p.card && p.card.teamNo === p.pick), "everyone is in the group they tapped");
+
+  await until(ctx, h => h.game.phase === "open", "the negotiation starts by itself after the cards are read");
+  const seller = hs.players.find(p => M.roleOf(p.card.teamNo, groups) === "seller"), buyer = hs.players.find(p => M.roleOf(p.card.teamNo, groups) === "buyer");
+  assert.deepStrictEqual((await api.public(code)).results, [], "no decision is public while the groups negotiate");
+  await refuses(api.write(code, buyer.token, "why", "z"), "bad_tag", "a decision that does not exist is refused");
+  await refuses(api.write(code, buyer.token, "   ", "stay"), "bad_text", "an empty reason is refused");
+  const st = await api.state(code, seller.token);
+  assert.ok(st.team && st.team.no === seller.card.teamNo && st.teams.length === teams, "a phone knows its group and the groups in the game");
+
+  hs = await until(ctx, h => h.game.phase !== "open" && h.game.phase !== "vote", "the decisions are collected at zero");
+  assert.strictEqual(hs.game.phase, "locked", "one round: the results are the end");
+  await refuses(api.write(code, buyer.token, "too late", "stay"), "not_open", "no decision after the time is up");
+  const pub = await api.public(code), O = M.outcome(pub.teams, pub.results, groups);
+  assert.strictEqual(pub.results.length, buyers.length, "every simulated buyer group decided, and only buyer groups did");
+  pub.results.forEach(r => assert.ok(M.roleOf(r.team_no, groups) === "buyer" && M.TAGS.includes(r.tag) && r.text));
+  assert.deepStrictEqual([O.total, O.buyers.every(b => b.decided), O.sellers.reduce((a, s) => a + s.wins.length, 0)], [buyers.length, true, O.bought]);
+  O.buyers.forEach(b => { if (b.seller != null) assert.ok(M.sellersFor(b.no, groups).includes(b.seller), "a buyer buys only from one of its own sellers"); });
+  fakeNow += 20 * 60 * 1000;
+  assert.strictEqual((await B2B.hostRound(ctx, true)).game.phase, "locked", "the results stay");
+  return O;
 }
 
 (async () => {
-  const n = Number(process.argv[2] || 28), games = Number(process.argv[3] || 1);
-  await tokenRules();
-  if (games === 1) { await playGame(n, false); console.log("OK"); return; }
-  if (process.argv[4] === "norivals") cfg.rivals.on = false;
-  const acc = { withC: [0, 0], without: [0, 0], inc: [0, 0], notCheap: [0, 0], offers: 0, deals: 0, fail: [0, 0], d: { counters: 0, pitched: 0, signed: 0, wonBack: 0, early: 0, notPitched: 0, disc: [], lev: 0 }, noWin: [0, 0], price: [], read: { right: [0, 0], wrong: [0, 0], none: [0, 0] }, load: { light: [0, 0], mid: [0, 0], heavy: [0, 0] }, fit: [0, 0], noFit: [0, 0], tok: [] };
+  const n = Number(process.argv[2] || 28), games = Number(process.argv[3] || 40);
+  let bought = 0, total = 0;
   for (let i = 0; i < games; i++) {
-    const s = await playGame(n, true);
-    acc.withC[0] += s.quick.connWith.won; acc.withC[1] += s.quick.connWith.n;
-    acc.without[0] += s.quick.connWithout.won; acc.without[1] += s.quick.connWithout.n;
-    acc.inc[0] += s.quick.incumbent.count; acc.inc[1] += s.quick.incumbent.n;
-    acc.notCheap[0] += s.quick.notCheapest.count; acc.notCheap[1] += s.quick.notCheapest.n;
-    acc.fail[0] += s.delivery.all.failed; acc.fail[1] += s.delivery.all.n;
-    acc.offers += s.counts.offers; acc.deals += s.counts.deals;
-    const d = s.defence;
-    acc.d.counters += d.counters; acc.d.pitched += d.pitched; acc.d.signed += d.signed; acc.d.wonBack += d.wonBack;
-    acc.d.early += d.earlyLocked; acc.d.notPitched += d.notPitched; acc.d.lev += d.leverage;
-    if (d.avgDiscount != null) acc.d.disc.push(d.avgDiscount);
-    acc.noWin[0] += s.firstWin.noWin; acc.noWin[1] += s.firstWin.sellers;
-    if (s.price.win != null) acc.price.push(s.price.win);
-    s.read.bars.forEach(b => { acc.read[b.key][0] += b.rate.won; acc.read[b.key][1] += b.rate.n; });
-    s.load.bars.forEach(b => { acc.load[b.key][0] += b.rate.won; acc.load[b.key][1] += b.rate.n; });
-    acc.fit[0] += s.read.fit.won; acc.fit[1] += s.read.fit.n; acc.noFit[0] += s.read.noFit.won; acc.noFit[1] += s.read.noFit.n;
-    if (s.load.avg != null) acc.tok.push(s.load.avg);
+    const groups = [8, 8, 6, 4, 2][i % 5], O = await play(i % 5 === 4 ? 5 : n, groups, 2000 + i);
+    bought += O.bought; total += O.total;
   }
-  const pct = a => (100 * a[0] / a[1]).toFixed(0) + "% (" + a[0] + "/" + a[1] + ")";
-  console.log(`${games} games of ${n} players — all invariants held`);
-  console.log("win rate with connection:", pct(acc.withC), "| without:", pct(acc.without));
-  console.log("stayed with incumbent:", pct(acc.inc), "| winners not cheapest:", pct(acc.notCheap), "| deliveries failed:", pct(acc.fail));
-  console.log("offers per game:", (acc.offers / games).toFixed(1), "| deals per game:", (acc.deals / games).toFixed(1));
-  const mean = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : "-";
-  console.log("sellers with no deal:", pct(acc.noWin), "| average winning price, % of incumbent:", mean(acc.price));
-  console.log("account managers:", cfg.rivals.on ? "ON" : "off", "| counter-offers per game:", (acc.d.counters / games).toFixed(1),
-    "| pitched buyers won back:", pct([acc.d.wonBack, acc.d.pitched]), "| pitched buyers who signed:", pct([acc.d.signed, acc.d.pitched]),
-    "| never-pitched buyers closed early:", acc.d.notPitched ? pct([acc.d.early, acc.d.notPitched]) : "-", "| average discount accepted:", mean(acc.d.disc) + "%");
-  console.log("knew what the buyer cared about:", pct(acc.read.right), "| guessed wrong:", pct(acc.read.wrong), "| did not ask:", pct(acc.read.none));
-  console.log("term sheets that fit priority and rule:", pct(acc.fit), "| the rest:", pct(acc.noFit));
-  console.log("tokens on the term sheet, 0-1:", pct(acc.load.light), "| 2-3:", pct(acc.load.mid), "| 4+:", pct(acc.load.heavy), "| average per term sheet:", mean(acc.tok));
+  assert.ok(bought > 0 && bought < total, "some simulated buyers buy and some stay");
+
+  // only one side has people: the game does not start
+  {
+    const pin = "1111", { code } = await api.createGame(pin), ctx = { code, pin, cards, cfg, api };
+    await api.host(code, pin, "setup", { split: "pick", teams: 8 });
+    for (let i = 0; i < 3; i++) { await api.join(code, "P" + i, "tok" + i, false); await api.pick(code, "tok" + i, 1 + i); }
+    await refuses(B2B.driver.start(ctx, await api.hostState(code, pin)), "need_both", "buyers alone cannot play");
+    assert.ok(/buyer group and one seller group/.test(B2B.errorText({ code: "need_both" })));
+    // a seller joins: now it starts; a group nobody tapped is left out; a late joiner lands in the group they tap
+    await api.join(code, "S", "tokS", false); await api.pick(code, "tokS", 6);
+    await B2B.driver.start(ctx, await api.hostState(code, pin));
+    let hs = await api.hostState(code, pin);
+    assert.deepStrictEqual(hs.teams.map(t => t.no).sort(), [1, 2, 3, 6]);
+    await api.join(code, "Late", "tokL", false); await api.pick(code, "tokL", 6);
+    hs = await until(ctx, h => h.game.phase === "open" && h.players.every(p => p.role), "the late joiner gets a group");
+    assert.strictEqual(hs.players.find(p => p.name === "Late").card.teamNo, 6);
+    // real buyers decide: 1 buys from 6 (its own seller), 2 buys from 6, 3 writes a seller that is not its own
+    await api.write(code, "tok0", "They had a customer we could call.", "s6");
+    await api.write(code, "tok1", "A trial with one team is a small risk.", "s6");
+    await api.write(code, "tok1", "Changed our mind: no certificate.", "stay");      // the last one saved counts
+    await api.write(code, "tok2", "x", "s5");
+    await api.write(code, "tokS", "we sold!", "s6");   // a seller's page has no decision to save; if one is sent anyway it changes nothing
+    await B2B.driver.hide(ctx, (await api.hostState(code, pin)).pitches.find(p => p.text === "x").id, true);
+    await B2B.driver.collect(ctx);
+    const pub = await api.public(code), O = M.outcome(pub.teams, pub.results, 8);
+    assert.deepStrictEqual(O.buyers.map(b => [b.no, b.seller, b.decided]), [[1, 6, true], [2, null, true], [3, null, false]], "hidden lines stay off the screen");
+    assert.deepStrictEqual([O.bought, O.total, O.sellers.map(s => [s.no, s.wins])], [1, 3, [[6, [1]]]]);
+  }
+  console.log("sellers and buyers: " + games + " simulated games ok · " + bought + " of " + total + " simulated buyers bought");
 })().catch(e => { console.error(e); process.exit(1); });

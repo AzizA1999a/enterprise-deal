@@ -1,6 +1,21 @@
-/* Game rules: role assignment, connections, offer fit, scoring, delivery.
-   Pure functions with no network or page access, so the same code runs on the
-   host laptop, on phones (to explain an offer) and in the offline demo. */
+/* A copy of ../js/engine.js (teams, tables, counting). What is different in this game is in js/market.js. */
+/* Game rules for "What would you do?". Pure functions with no network or page access, so the same code runs
+   on the host laptop, on phones and in the offline demo.
+
+   The game in one paragraph: the class is split into teams (tables). There are a few cases, one per round.
+   Each case is a real company at a turning point, with its name hidden. Every table decides as the founder:
+   it picks one move and writes one sentence saying why. Then the screen shows how the room split, and tables
+   that chose differently explain why. Last, the screen shows what the company really did, and its source.
+   There are no points and no winner.
+
+   How a case maps onto the referee's phases (the database is the one written for the earlier pitch game,
+   used unchanged):
+     open            the tables choose and write                               step "write"
+     vote            passes in a moment; nobody votes
+     reveal          with a clock (ends_at set): the room's split               step "split"
+                     held (ends_at empty): what the company really did          step "truth"
+     locked          the last case. view "closed": the split; any other view: what really happened
+   A table's answer is stored as a pitch: its text is the reason, its tag is the option ("a" for the first...). */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -26,397 +41,214 @@
   function pick(arr, rnd) { return arr[Math.floor(rnd() * arr.length)]; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  var ROMAN = ["", "", " II", " III", " IV", " V", " VI"];
-  // Stable pseudo-random number in [0,1) from a string, so two host screens always agree.
-  function hash01(str) {
-    var h = 2166136261;
-    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
-    return (h >>> 0) / 4294967296;
+  function uid(rnd) {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (rnd() * 16) | 0;
+      return (c === "x" ? r : (r & 3) | 8).toString(16);
+    });
   }
+  // An answer is stored with the letter of the option the table picked: "a" is the case's first option, and so on.
+  var SLOTS = ["a", "b", "c", "d", "e"];
+  // The four ways in, and price: an option may be tied to one of them ("way" in data/cards.json), for the slides.
+  var WAYS = ["trust", "proof", "step", "partner", "price"];
 
   // ---------- card file checks ----------
-  function validateCards(cards) {
-    var problems = [];
-    if (!cards || !cards.categories || !cards.sellers || !cards.buyers) {
-      return ["cards.json must contain categories, sellers and buyers."];
-    }
-    cards.categories.forEach(function (c) {
-      if (!cards.sellers.some(function (s) { return s.category === c.id; })) problems.push('No seller cards for category "' + c.id + '".');
-      if (!cards.buyers.some(function (b) { return b.category === c.id; })) problems.push('No buyer cards for category "' + c.id + '".');
+  function validateCards(cards, cfg) {
+    var problems = [], rounds = (cfg && cfg.game && cfg.game.rounds) || 3;
+    if (!cards || !Array.isArray(cards.sellers) || !Array.isArray(cards.cases)) return ["cards.json must contain sellers (the start-ups) and cases."];
+    if (cards.sellers.length < 8) problems.push("cards.json needs at least 8 start-ups, one for each team.");
+    cards.sellers.forEach(function (s) { if (!s.name || !s.tagline) problems.push("A start-up card needs a name and a tagline: " + JSON.stringify(s.name || "?")); });
+    if (cards.cases.length < rounds) problems.push("cards.json needs " + rounds + " cases, one for each round.");
+    cards.cases.forEach(function (c, i) {
+      var n = "Case " + (i + 1);
+      if (!c.title || !c.ask) problems.push(n + ' needs "title" and "ask".');
+      if (!Array.isArray(c.options) || c.options.length < 2 || c.options.length > SLOTS.length) problems.push(n + " needs 2 to " + SLOTS.length + " options.");
+      else c.options.forEach(function (o) { if (!o.title) problems.push(n + ": every option needs a title."); if (o.way && WAYS.indexOf(o.way) < 0) problems.push(n + ': "way" must be one of ' + WAYS.join(", ") + "."); });
+      if (!c.reveal || !c.reveal.who || !c.reveal.did || !c.reveal.src) problems.push(n + ' needs "reveal" with "who", "did" and "src" (the source).');
     });
-    cards.sellers.forEach(function (s) {
-      if (!(s.floor <= s.list)) problems.push("Seller " + s.id + ": floor must not exceed list price.");
-      if (!(s.reliability > 0 && s.reliability <= 1)) problems.push("Seller " + s.id + ": reliability must be between 0 and 1.");
-      (s.assets || []).forEach(function (a) { if (!cards.proofs[a]) problems.push("Seller " + s.id + ': unknown asset "' + a + '".'); });
-    });
-    cards.buyers.forEach(function (b) {
-      if (!cards.priorities[b.priority]) problems.push("Buyer " + b.id + ': unknown priority "' + b.priority + '".');
-      if (!b.incumbent || !(b.incumbent.price > 0)) problems.push("Buyer " + b.id + ": incumbent price missing.");
-      var t = b.constraint && b.constraint.type;
-      if (["requires_proof", "requires_pilot", "min_savings", "max_deploy_weeks"].indexOf(t) < 0) problems.push("Buyer " + b.id + ': unknown constraint type "' + t + '".');
-    });
-    if (cards.rivals) {
-      ["early", "counter", "final"].forEach(function (k) { if (!cards.rivals[k]) problems.push('rivals: the "' + k + '" message is missing.'); });
-      Object.keys(cards.priorities).forEach(function (k) { if (!(cards.rivals.addons || {})[k]) problems.push('rivals: no add-on text for priority "' + k + '".'); });
-    }
     return problems;
   }
 
-  // ---------- assignment ----------
-  function categoriesInPlay(nBuyers, cards, cfg) {
-    var n = clamp(Math.floor(nBuyers / (cfg.minBuyersPerCategory || 2)), 1, cards.categories.length);
-    return cards.categories.slice(0, n).map(function (c) { return c.id; });
+  // ---------- how the class is split ----------
+  // Two ways, chosen by the host before Start (kept with the game, so every phone knows):
+  //   "pick"    students tap the number of the table they are sitting at; each table becomes a team. Nobody moves.
+  //   "random"  the app spreads everyone evenly over the chosen number of teams, and people move to sit together.
+  function setupOf(game) {
+    var s = (game && game.setup) || {};
+    return { split: s.split === "random" ? "random" : "pick", teams: clamp(Math.round(Number(s.teams)) || 6, 1, 8) };
+  }
+  function maxTeams(nPlayers) { return clamp(Math.floor(nPlayers / 2), 1, 8); }       // at least two people in a team
+  function minTeams(nPlayers) { return nPlayers >= 4 ? 2 : 1; }
+  function defaultTeams(nPlayers) { return clamp(Math.round(nPlayers / 5), minTeams(nPlayers), maxTeams(nPlayers)); }
+  // Sizes of the teams, as even as possible: 28 players in 6 teams -> [5, 5, 5, 5, 4, 4].
+  function teamSizes(nPlayers, nTeams) {
+    var out = [], base = Math.floor(nPlayers / nTeams), extra = nPlayers % nTeams;
+    for (var i = 0; i < nTeams; i++) out.push(base + (i < extra ? 1 : 0));
+    return out;
   }
 
-  function makeCtx(assigned, cards, cfg, rnd) {
-    var ctx = { cards: cards, cfg: cfg, rnd: rnd, players: [], used: {}, dirty: {}, desks: {} };
-    (assigned || []).forEach(function (p) {
-      var w = { id: p.id, name: p.name, role: p.role, category: p.category, card: clone(p.card) };
-      ctx.players.push(w);
-      if (w.card && w.card.desk) ctx.desks[w.card.desk] = true;
-      if (w.card && w.card.templateId) ctx.used[w.card.templateId] = (ctx.used[w.card.templateId] || 0) + 1;
+  // ---------- the set-up of one game ----------
+  // Everything the referee (the database, or the offline store) needs. Nothing in it is secret.
+  function makeRules(nTeams, cards, cfg, rnd, split) {
+    var G = cfg.game;
+    // mode stays "pitch": that is the name the referee knows. kind "cases" marks this game for every page.
+    return { mode: "pitch", kind: "cases", split: split === "random" ? "random" : "pick", teams: nTeams,
+             rounds: Math.min(G.rounds, (cards.cases || []).length || G.rounds), limit: G.limit, tags: SLOTS.slice() };
+  }
+  // A game started by an older version of this site (a host page left open, or a cached copy) is not a
+  // game of cases. Every page checks this and says so, instead of failing on data it cannot read.
+  function stale(game) {
+    if (!game || game.phase === "lobby") return false;
+    var R = game.rules;
+    return !(R && R.mode === "pitch" && R.kind === "cases" && R.rounds > 0);
+  }
+  // Where the current case is: "write", "split" (the room's answers), "truth" (what the company did), or null.
+  function caseStep(game) {
+    if (!game) return null;
+    if (game.phase === "open" || game.phase === "defend" || game.phase === "vote") return "write";
+    if (game.phase === "reveal") return game.ends_at ? "split" : "truth";
+    if (game.phase === "locked") return game.view === "closed" ? "split" : "truth";
+    return null;
+  }
+  // The case of a round, and the option behind an answer's letter.
+  function caseOf(cards, round) { return ((cards && cards.cases) || [])[round - 1] || null; }
+  function optionOf(c, tag) { var i = SLOTS.indexOf(tag); return (c && c.options && c.options[i]) || { title: "Option " + String(tag || "?").toUpperCase(), sub: "" }; }
+  // How the room split on one case. rows: the answers [{team_no, tag, text}]. Returns one line per option, in the
+  // order of the case: { tag, title, sub, way, n, tables: [team numbers] }.
+  function split(c, rows) {
+    return ((c && c.options) || []).map(function (o, i) {
+      var mine = (rows || []).filter(function (r) { return r.tag === SLOTS[i]; }).sort(function (x, y) { return x.team_no - y.team_no; });
+      return { tag: SLOTS[i], title: o.title, sub: o.sub || "", way: o.way || null, n: mine.length, tables: mine.map(function (r) { return r.team_no; }), rows: mine };
     });
-    return ctx;
   }
-
-  function place(ctx, p, role, category) {
-    var cards = ctx.cards;
-    var pool = (role === "seller" ? cards.sellers : cards.buyers).filter(function (t) { return t.category === category; });
-    if (!pool.length) throw new Error("No " + role + " cards for category " + category);
-    var least = Math.min.apply(null, pool.map(function (t) { return ctx.used[t.id] || 0; }));
-    var t = pick(pool.filter(function (x) { return (ctx.used[x.id] || 0) === least; }), ctx.rnd);
-    var uses = (ctx.used[t.id] = (ctx.used[t.id] || 0) + 1);
-    var suffix = ROMAN[uses] != null ? ROMAN[uses] : " " + uses;
-    var cat = cards.categories.filter(function (c) { return c.id === category; })[0];
-    var card, pub;
-    if (role === "seller") {
-      card = {
-        role: "seller", templateId: t.id, category: category, categoryName: cat.name,
-        org: t.name + suffix, tagline: t.tagline, list: t.list, floor: t.floor,
-        assets: (t.assets || []).slice(), reliability: t.reliability, deployWeeks: t.deploy_weeks, connections: []
-      };
-      // What this seller's extras cost. Kept on the card so the phone, the host and the database all agree.
-      var T = ctx.cfg.tokens;
-      if (T && T.on) {
-        card.tokens = { budget: T.perSeller, pilot: card.assets.indexOf("pilot_ready") >= 0 ? T.pilotReady : T.pilot,
-                        fast: T.fast, proof: T.proof, fastWeeks: T.fastWeeks };
-      }
-      pub = { org: card.org, tagline: card.tagline, category: category, deployWeeks: card.deployWeeks };
-    } else {
-      card = {
-        role: "buyer", templateId: t.id, category: category, categoryName: cat.name,
-        org: t.enterprise + suffix, title: t.title, need: t.need, budget: t.budget,
-        incumbent: { name: t.incumbent.name, price: t.incumbent.price },
-        priority: t.priority, constraint: clone(t.constraint), connections: []
-      };
-      // A desk number only the buyer can see: a seller has to walk over and ask for it.
-      if (ctx.cfg.requireMeetingCode) {
-        var desk;
-        do { desk = String(10 + Math.floor(ctx.rnd() * 90)); } while (ctx.desks[desk] && Object.keys(ctx.desks).length < 90);
-        ctx.desks[desk] = true;
-        card.desk = desk;
-      }
-      pub = { org: card.org, title: card.title, category: category, need: card.need };
-    }
-    var w = { id: p.id, name: p.name, role: role, category: category, card: card, pub: pub, isNew: true };
-    ctx.players.push(w);
-    return w;
+  // Two tables to ask "why?": one from the most chosen option and one from another option, lowest table numbers.
+  // Returns [] when fewer than two options were chosen.
+  function pair(c, rows) {
+    var used = split(c, rows).filter(function (o) { return o.n; }).sort(function (x, y) { return y.n - x.n; });
+    return used.length < 2 ? [] : [used[0].rows[0], used[used.length - 1].rows[0]];
   }
+  // Rounds whose votes are counted.
+  function closedRounds(game) {
+    if (!game) return 0;
+    if (game.phase === "open" || game.phase === "defend" || game.phase === "vote") return Math.max(0, (game.round || 0) - 1);
+    if (game.phase === "reveal" || game.phase === "locked") return game.round || 0;
+    return 0;
+  }
+  function newState() { return {}; }
+  function newMemberState() { return {}; }
 
-  function connect(ctx, seller, buyer) {
-    var type = pick(Object.keys(ctx.cards.relationships), ctx.rnd);
-    seller.card.connections.push({
-      id: buyer.id, name: buyer.name, org: buyer.card.org, type: type,
-      priority: buyer.card.priority, constraint: clone(buyer.card.constraint)
+  // ---------- dealing teams ----------
+  function memberPatch(p, team) {
+    return { id: p.id, role: "member", card: { team: team.id, teamNo: team.no, org: team.name, tagline: team.tagline }, pub: { org: team.name, team: team.no } };
+  }
+  // Who goes with whom. Both return [{ no, members: [player...] }], with no empty team.
+  // Random: everyone spread evenly over nTeams teams.
+  function groupRandom(players, nTeams, rnd) {
+    var order = shuffle(players, rnd), at = 0;
+    return teamSizes(order.length, nTeams).map(function (size, i) { return { no: i + 1, members: order.slice(at, (at += size)) }; })
+      .filter(function (g) { return g.members.length; });
+  }
+  // By table: each player goes to the table number they tapped (p.pick). A table nobody tapped is left out,
+  // so team numbers stay the table numbers. Anyone who did not tap goes to the smallest table.
+  function groupByPick(players, nTables, rnd) {
+    var tables = [], rest = [];
+    for (var i = 1; i <= nTables; i++) tables.push({ no: i, members: [] });
+    shuffle(players, rnd).forEach(function (p) {
+      var n = Number(p.pick);
+      if (p.pick != null && n >= 1 && n <= nTables && n === Math.floor(n)) tables[n - 1].members.push(p); else rest.push(p);
     });
-    buyer.card.connections.push({
-      id: seller.id, name: seller.name, org: seller.card.org, type: type,
-      reliability: seller.card.reliability
+    var any = tables.some(function (t) { return t.members.length; });
+    rest.forEach(function (p) {
+      var pool = any ? tables.filter(function (t) { return t.members.length; }) : tables;
+      pool.slice().sort(function (a, b) { return a.members.length - b.members.length || a.no - b.no; })[0].members.push(p);
     });
-    ctx.dirty[seller.id] = true;
-    ctx.dirty[buyer.id] = true;
+    return tables.filter(function (t) { return t.members.length; });
   }
-
-  // Pick the least-connected eligible partner in the same category.
-  function findPartner(ctx, who, wantRole, maxPerPartner) {
-    var linked = {};
-    who.card.connections.forEach(function (c) { linked[c.id] = true; });
-    var pool = ctx.players.filter(function (x) {
-      return x.role === wantRole && x.category === who.category && !linked[x.id] && x.card.connections.length < maxPerPartner;
+  // Turn the groups into teams. Returns a patch: { teams, players }.
+  function assignGroups(groups, cards, rules, rnd) {
+    rnd = rnd || makeRng();
+    var names = shuffle(cards.sellers, rnd), teams = [], out = [];
+    groups.forEach(function (g, i) {
+      var t = { id: uid(rnd), no: g.no, name: names[i % names.length].name, tagline: names[i % names.length].tagline };
+      teams.push(t);
+      g.members.forEach(function (p) { out.push(memberPatch(p, t)); });
     });
-    if (!pool.length) return null;
-    var least = Math.min.apply(null, pool.map(function (x) { return x.card.connections.length; }));
-    return pick(pool.filter(function (x) { return x.card.connections.length === least; }), ctx.rnd);
+    return { teams: teams, players: out };
   }
-
-  function connectSeller(ctx, seller, count) {
-    for (var i = 0; i < count; i++) {
-      var b = findPartner(ctx, seller, "buyer", ctx.cfg.maxConnectionsPerBuyer || 2);
-      if (!b) return;
-      connect(ctx, seller, b);
-    }
+  function assign(players, nTeams, cards, rules, rnd) {
+    rnd = rnd || makeRng();
+    return assignGroups(groupRandom(players, nTeams, rnd), cards, rules, rnd);
   }
-
-  function toPatch(ctx) {
-    var out = [];
-    ctx.players.forEach(function (w) {
-      if (w.isNew) {
-        out.push({ id: w.id, role: w.role, category: w.category, card: w.card, pub: w.pub,
-                   offers_left: w.role === "seller" ? ctx.cfg.offersPerSeller : null });
-      } else if (ctx.dirty[w.id]) {
-        out.push({ id: w.id, card: w.card });
-      }
+  // Late joiners. In a game split by table they go to the table they tapped (and wait until they have tapped one);
+  // otherwise to the smallest team. `assigned` = players that hold a card.
+  function assignLate(newcomers, assigned, teams, cards, rules) {
+    var size = {}, byPick = rules.split === "pick", out = [];
+    teams.forEach(function (t) { size[t.id] = 0; });
+    assigned.forEach(function (p) { if (p.card && size[p.card.team] != null) size[p.card.team]++; });
+    newcomers.forEach(function (p) {
+      var t = byPick ? teams.filter(function (x) { return x.no === Number(p.pick); })[0]
+                     : teams.slice().sort(function (a, b) { return size[a.id] - size[b.id] || a.no - b.no; })[0];
+      if (!t) return;                                  // has not tapped a table yet
+      size[t.id]++;
+      out.push(memberPatch(p, t));
     });
     return { players: out };
   }
+  function membersOf(players, teamId) { return players.filter(function (p) { return p.card && p.card.team === teamId; }); }
 
-  // First assignment, when the host presses Start. `players` = [{id, name}].
-  function assign(players, cards, cfg, rnd) {
-    rnd = rnd || makeRng();
-    var ctx = makeCtx([], cards, cfg, rnd);
-    var order = shuffle(players, rnd);
-    var n = order.length;
-    var nS = Math.round(n * cfg.sellerShare);
-    if (n >= 2) nS = clamp(nS, 1, n - 1);
-    var sellers = order.slice(0, nS), buyers = order.slice(nS);
-    var cats = categoriesInPlay(buyers.length, cards, cfg);
-    var placedSellers = [];
-    buyers.forEach(function (p, i) { place(ctx, p, "buyer", cats[i % cats.length]); });
-    sellers.forEach(function (p, i) { placedSellers.push(place(ctx, p, "seller", cats[i % cats.length])); });
-    // Fixed quotas, so both "connected" and "not connected" groups are large enough to compare.
-    var mix = cfg.connectionMix || [0.4, 0.4, 0.2];
-    var n2 = Math.round(nS * mix[2]);
-    var n0 = Math.round(nS * mix[0]);
-    var n1 = Math.max(0, nS - n0 - n2);
-    shuffle(placedSellers, rnd).forEach(function (s, i) {
-      connectSeller(ctx, s, i < n2 ? 2 : i < n2 + n1 ? 1 : 0);
+  // ---------- counting ----------
+  // The pitches of one round with their votes, best first. A pitch the host has hidden is left out.
+  // pitches: [{id, round, team_id, text, tag, hidden}]   votes: [{round, player_id, pitch_id}]
+  function tally(pitches, votes, round) {
+    var n = {};
+    votes.forEach(function (v) { if (v.round === round) n[v.pitch_id] = (n[v.pitch_id] || 0) + 1; });
+    var rows = pitches.filter(function (p) { return p.round === round && !p.hidden; }).map(function (p) {
+      return { id: p.id, round: p.round, team_id: p.team_id, text: p.text, tag: p.tag, votes: n[p.id] || 0, win: false };
     });
-    return toPatch(ctx);
+    var top = rows.reduce(function (a, r) { return Math.max(a, r.votes); }, 0);
+    rows.forEach(function (r) { r.win = top > 0 && r.votes === top; });
+    return rows.sort(function (a, b) { return b.votes - a.votes || (a.id < b.id ? -1 : 1); });
   }
-
-  // Late joiners. `assigned` = players that already hold a role (with cards).
-  function assignLate(newcomers, assigned, cards, cfg, rnd) {
-    rnd = rnd || makeRng();
-    var ctx = makeCtx(assigned, cards, cfg, rnd);
-    var mix = cfg.connectionMix || [0.4, 0.4, 0.2];
-    newcomers.forEach(function (p) {
-      var nS = ctx.players.filter(function (x) { return x.role === "seller"; }).length;
-      var nB = ctx.players.length - nS;
-      var n = ctx.players.length + 1;
-      var role = Math.abs((nS + 1) / n - cfg.sellerShare) <= Math.abs(nS / n - cfg.sellerShare) ? "seller" : "buyer";
-      if (nB === 0) role = "buyer";
-      var cats = [];
-      ctx.players.forEach(function (x) { if (cats.indexOf(x.category) < 0) cats.push(x.category); });
-      if (!cats.length) cats = categoriesInPlay(1, cards, cfg);
-      var counts = cats.map(function (c) {
-        return ctx.players.filter(function (x) { return x.category === c && x.role === role; }).length;
+  // The table of teams after `rounds` counted rounds: yeses (rounds won: `wins`) and votes.
+  // The most yeses comes first; votes break a tie; `place` is shared when both are level.
+  function standings(teams, pitches, votes, rounds) {
+    var by = {};
+    teams.forEach(function (t) { by[t.id] = { id: t.id, no: t.no, name: t.name, votes: 0, wins: 0, byRound: [] }; });
+    for (var r = 1; r <= rounds; r++) {
+      tally(pitches, votes, r).forEach(function (row) {
+        var t = by[row.team_id];
+        if (!t) return;
+        t.votes += row.votes; t.byRound[r - 1] = row.votes;
+        if (row.win) t.wins++;
       });
-      var least = Math.min.apply(null, counts);
-      var w = place(ctx, p, role, cats[counts.indexOf(least)]);
-      if (role === "seller") {
-        var r = rnd();
-        connectSeller(ctx, w, r < mix[0] ? 0 : r < mix[0] + mix[1] ? 1 : 2);
-      } else if (rnd() < 0.5) {
-        var s = findPartner(ctx, w, "seller", 2);
-        if (s) connect(ctx, s, w);
-      }
-    });
-    return toPatch(ctx);
-  }
-
-  // ---------- resource tokens ----------
-  // Proof a seller can choose to show. "Pilot-ready" is not shown: it makes the pilot cheaper.
-  function showable(sellerCard) { return (sellerCard.assets || []).filter(function (a) { return a !== "pilot_ready"; }); }
-  // Tokens one term sheet ties up. 0 when the game runs without tokens.
-  function offerCost(sellerCard, offer) {
-    var T = sellerCard && sellerCard.tokens;
-    if (!T) return 0;
-    return (offer.pilot ? T.pilot : 0) + (offer.fast ? T.fast : 0) +
-      (offer.proof || []).filter(function (a) { return a !== "pilot_ready"; }).length * T.proof;
-  }
-  // Tokens tied up right now: open and signed term sheets. `exceptId` leaves out the one being edited.
-  function tokensUsed(sellerCard, offers, exceptId) {
-    return (offers || []).reduce(function (n, o) {
-      return n + ((o.status === "pending" || o.status === "accepted") && o.id !== exceptId ? offerCost(sellerCard, o) : 0);
-    }, 0);
-  }
-  function tokensFree(sellerCard, offers, exceptId) {
-    var T = sellerCard && sellerCard.tokens;
-    return T ? T.budget - tokensUsed(sellerCard, offers, exceptId) : Infinity;
-  }
-  // Weeks to go live under a term sheet: fast-track brings a slow start-up down to the fast-track time.
-  function deployWeeks(offer, sellerPub, cfg) {
-    var w = sellerPub && sellerPub.deployWeeks, fw = cfg.tokens && cfg.tokens.fastWeeks;
-    return offer && offer.fast && w != null && fw != null ? Math.min(w, fw) : w;
-  }
-  // Did the seller know what this buyer cared about? "right", "wrong", or "none" (did not ask).
-  function readOf(offer, buyerCard) {
-    return !offer.guess || offer.guess === "none" ? "none" : offer.guess === buyerCard.priority ? "right" : "wrong";
-  }
-
-  // ---------- offer fit and scoring ----------
-  // sellerPub needs deployWeeks; offer needs price, pilot, proof (and fast, when fast-track was added).
-  function fit(buyerCard, offer, sellerPub, cfg) {
-    var inc = buyerCard.incumbent.price;
-    var savingsPct = ((inc - offer.price) / inc) * 100;
-    var proof = offer.proof || [];
-    var weeks = deployWeeks(offer, sellerPub, cfg);
-    var rules = cfg.priorityRules;
-    var priorityMet =
-      buyerCard.priority === "lowest_cost" ? savingsPct >= rules.lowestCostSavingsPct :
-      buyerCard.priority === "lowest_risk" ? !!offer.pilot || proof.indexOf("reference") >= 0 :
-      buyerCard.priority === "fastest_deployment" ? weeks != null && weeks <= rules.fastestDeployWeeks : false;
-    var c = buyerCard.constraint || {};
-    var constraintMet =
-      c.type === "requires_proof" ? proof.indexOf(c.proof) >= 0 :
-      c.type === "requires_pilot" ? !!offer.pilot :
-      c.type === "min_savings" ? savingsPct >= c.pct :
-      c.type === "max_deploy_weeks" ? weeks != null && weeks <= c.weeks : true;
-    return { savingsPct: savingsPct, priorityMet: priorityMet, constraintMet: constraintMet, overBudget: offer.price > buyerCard.budget };
-  }
-
-  function priorityRule(key, cfg) {
-    var r = cfg.priorityRules;
-    return key === "lowest_cost" ? "Met when the price is at least " + r.lowestCostSavingsPct + "% under your incumbent." :
-           key === "lowest_risk" ? "Met when the offer includes a pilot or shows a reference customer." :
-           key === "fastest_deployment" ? "Met when the start-up deploys in " + r.fastestDeployWeeks + " weeks or less. Fast-track counts." : "";
-  }
-
-  // ---------- the incumbent fights back ----------
-  // A buyer's incumbent is played by the computer. Its counter-offers are kept on the
-  // buyer's card as card.incumbent.counters = [{ kind, pct, addon, attack, vs, sig, at, t }].
-  function counters(card) { return (card && card.incumbent && card.incumbent.counters) || []; }
-  // The counter-offer a buyer accepted: `level` is how many counter-offers they had seen when they chose to stay.
-  function standing(card, level) {
-    var list = counters(card);
-    return level > 0 && list.length ? list[Math.min(level, list.length) - 1] : null;
-  }
-  // What staying is worth with a given counter-offer (or with none).
-  function stayValue(counter, cfg) {
-    var P = cfg.points, parts = [{ label: "Stayed with the incumbent", value: P.incumbent }];
-    if (counter) {
-      if (counter.pct) parts.push({ label: "Counter-offer: " + counter.pct + "% off your renewal", value: Math.round(counter.pct * P.perPercentSaved) });
-      if (counter.addon) parts.push({ label: "Counter-offer: an extra that fits your priority", value: (cfg.rivals || {}).addonPoints || 0 });
     }
-    return { total: parts.reduce(function (s, x) { return s + x.value; }, 0), parts: parts };
-  }
-
-  // Should this buyer's incumbent make a (new) counter-offer right now? Pure: the caller handles the timing.
-  // buyer = { card }, offers = every offer this buyer received, pubs = seller id -> pub, opts.early = the early-renewal moment has come.
-  function rivalCounter(buyer, offers, pubs, cfg, opts) {
-    var R = cfg.rivals;
-    if (!R || !R.on) return null;
-    var card = buyer.card, list = counters(card), last = list[list.length - 1];
-    if (list.length >= R.maxCounters || (last && last.kind === "final")) return null;
-    var live = offers.filter(function (o) { return o.status === "pending" && o.price <= card.budget; });
-    if (!live.length) {
-      // Nobody has reached this buyer yet: try to close the renewal before a start-up gets in the door.
-      if (!list.length && !offers.length && opts && opts.early) return { kind: "early", pct: R.earlyDiscount, addon: false, attack: null, vs: null, sig: "" };
-      return null;
-    }
-    var best = null, bestSav = -Infinity;
-    live.forEach(function (o) {
-      var f = fit(card, o, pubs[o.seller_id], cfg);
-      if (f.savingsPct > bestSav) { best = o; bestSav = f.savingsPct; }
+    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.wins - a.wins || b.votes - a.votes || a.no - b.no; });
+    list.forEach(function (t, i) {
+      var prev = list[i - 1];
+      t.place = prev && prev.votes === t.votes && prev.wins === t.wins ? prev.place : i + 1;
     });
-    // Only react to something new: a new term sheet, or better terms on an old one.
-    var sig = live.map(function (o) { return o.id + ":" + o.price + ":" + (o.pilot ? 1 : 0) + ":" + (o.proof || []).length + (o.fast ? ":f" : ""); }).sort().join("|");
-    if (last && last.sig === sig) return null;
-    var answered = list.filter(function (c) { return c.kind !== "early"; }).length;
-    var isFinal = answered >= 1 || list.length >= R.maxCounters - 1;
-    var prev = last ? last.pct : 0;
-    var want = Math.round(Math.max(0, bestSav) * (isFinal ? R.finalMatchShare : R.matchShare));
-    var pct = clamp(Math.max(want, R.firstDiscount, prev + (isFinal ? R.finalStep || 0 : 0)), prev, R.maxDiscount);
-    var proof = best.proof || [];
-    var attack = proof.indexOf("reference") < 0 ? "reference" : proof.indexOf("security_cert") < 0 ? "security_cert" : !best.pilot ? "pilot" : "young";
-    var pub = pubs[best.seller_id] || {};
-    return { kind: isFinal ? "final" : "counter", pct: pct, addon: isFinal, attack: attack, vs: pub.org || null, sig: sig };
+    return list;
   }
-
-  // offer = the accepted offer (with delivered true/false), or null when the buyer stayed with the incumbent.
-  // stay = { decision, level } of a buyer who did not sign a start-up.
-  function buyerPoints(buyerCard, offer, sellerPub, cfg, stay) {
-    var P = cfg.points;
-    if (!offer) {
-      if (stay && stay.decision === "incumbent_default" && counters(buyerCard).length) {
-        return { total: P.incumbent, parts: [{ label: "Never decided: renewed at the full price", value: P.incumbent }] };
-      }
-      return stayValue(stay && stay.decision === "incumbent" ? standing(buyerCard, stay.level) : null, cfg);
-    }
-    if (offer.delivered === false) {
-      return offer.pilot
-        ? { total: P.failedWithPilot, parts: [{ label: "Start-up failed, but the pilot limited the damage", value: P.failedWithPilot }] }
-        : { total: P.failed, parts: [{ label: "Start-up failed to deliver", value: P.failed }] };
-    }
-    var f = fit(buyerCard, offer, sellerPub, cfg);
-    var parts = [{ label: "Start-up delivered", value: P.startupBase }];
-    var sav = clamp(Math.round(f.savingsPct * P.perPercentSaved), -P.savingsCap, P.savingsCap);
-    parts.push({ label: sav >= 0 ? "Savings against the incumbent" : "Paid more than the incumbent", value: sav });
-    if (f.priorityMet) parts.push({ label: "Fits your hidden priority", value: P.priorityBonus });
-    if (!f.constraintMet) parts.push({ label: "Broke your boss's rule", value: -P.constraintPenalty });
-    var total = Math.max(0, parts.reduce(function (s, x) { return s + x.value; }, 0));
-    return { total: total, parts: parts };
+  // The order in which teams defend their pitch out loud: by team number, starting one team later each round.
+  // list: the round's pitches that are not hidden, each with team_no.
+  function speakers(list, round) {
+    var a = list.slice().sort(function (x, y) { return x.team_no - y.team_no; }), k = a.length ? (Math.max(1, round) - 1) % a.length : 0;
+    return a.slice(k).concat(a.slice(0, k));
   }
-
-  function sellerDealPoints(sellerCard, offer, cfg) {
-    var P = cfg.points;
-    if (offer.delivered === false) return 0;
-    var span = sellerCard.list - sellerCard.floor;
-    var held = span > 0 ? (offer.price - sellerCard.floor) / span : 1;
-    var pts = P.sellerDeal + Math.round(P.sellerPriceHeld * clamp(held, 0, 1));
-    // With tokens in play a pilot is paid for in tokens, not in points.
-    if (!sellerCard.tokens && offer.pilot && sellerCard.assets.indexOf("pilot_ready") < 0) pts -= P.sellerPilotCost || 0;
-    return Math.max(0, pts);
+  // Who is speaking now: every team gets one slot of game.slot_ms, and the last slot ends when the step ends.
+  function speakerIndex(game, n, now) {
+    if (!n || !game || game.phase !== "defend" || !(game.slot_ms > 0)) return 0;
+    var left = Math.max(0, game.ends_at - now);
+    return clamp(n - Math.ceil(left / game.slot_ms), 0, n - 1);
   }
-
-  // ---------- delivery ----------
-  function needsResolve(players, offers) {
-    return offers.some(function (o) { return o.status === "accepted" && o.delivered == null; }) ||
-           players.some(function (p) { return p.role && p.points == null; });
-  }
-
-  // Draw delivery once per signed deal and score everyone. Returns a patch.
-  function resolve(players, offers, cfg, rnd) {
-    rnd = rnd || makeRng();
-    var byId = {};
-    players.forEach(function (p) { byId[p.id] = p; });
-    var offerPatch = [], sellerTotals = {}, buyerDeal = {};
-    offers.forEach(function (o) {
-      if (o.status !== "accepted") return;
-      var seller = byId[o.seller_id];
-      var delivered = o.delivered != null ? o.delivered : hash01("delivery:" + o.id) < seller.card.reliability;
-      var resolved = { price: o.price, pilot: o.pilot, proof: o.proof, fast: o.fast, delivered: delivered };
-      var sp = sellerDealPoints(seller.card, resolved, cfg);
-      sellerTotals[o.seller_id] = (sellerTotals[o.seller_id] || 0) + sp;
-      buyerDeal[o.buyer_id] = { offer: resolved, sellerPub: seller.pub };
-      offerPatch.push({ id: o.id, delivered: delivered, seller_points: sp });
-    });
-    var playerPatch = [];
-    players.forEach(function (p) {
-      if (p.role === "seller") playerPatch.push({ id: p.id, points: sellerTotals[p.id] || 0 });
-      else if (p.role === "buyer") {
-        var d = buyerDeal[p.id];
-        playerPatch.push({ id: p.id, points: buyerPoints(p.card, d ? d.offer : null, d ? d.sellerPub : null, cfg, { decision: p.decision, level: p.stay_level }).total });
-      }
-    });
-    return { offers: offerPatch, players: playerPatch };
-  }
-
-  // ---------- clock ----------
-  function remainingMs(game, now) {
-    if (game.phase === "paused") return game.paused_ms || 0;
-    if (game.phase === "open") return Math.max(0, game.ends_at - now);
-    return 0;
-  }
+  // A pitch as the referee stores it: one line, trimmed. Returns "" when nothing is left.
+  function cleanPitch(text, limit) { return String(text == null ? "" : text).replace(/\s+/g, " ").trim().slice(0, limit || 140); }
 
   B2B.engine = {
-    makeRng: makeRng, hash01: hash01, shuffle: shuffle, pick: pick, clone: clone, clamp: clamp,
-    validateCards: validateCards, categoriesInPlay: categoriesInPlay,
-    assign: assign, assignLate: assignLate,
-    showable: showable, offerCost: offerCost, tokensUsed: tokensUsed, tokensFree: tokensFree, deployWeeks: deployWeeks, readOf: readOf,
-    fit: fit, priorityRule: priorityRule, buyerPoints: buyerPoints, sellerDealPoints: sellerDealPoints,
-    counters: counters, standing: standing, stayValue: stayValue, rivalCounter: rivalCounter,
-    needsResolve: needsResolve, resolve: resolve, remainingMs: remainingMs
+    SLOTS: SLOTS, WAYS: WAYS, caseStep: caseStep, caseOf: caseOf, optionOf: optionOf, split: split, pair: pair,
+    makeRng: makeRng, shuffle: shuffle, pick: pick, clone: clone, clamp: clamp, uid: uid,
+    validateCards: validateCards, setupOf: setupOf, groupRandom: groupRandom, groupByPick: groupByPick, assignGroups: assignGroups, maxTeams: maxTeams, minTeams: minTeams,
+    defaultTeams: defaultTeams, teamSizes: teamSizes, makeRules: makeRules, stale: stale, closedRounds: closedRounds, newState: newState, newMemberState: newMemberState,
+    assign: assign, assignLate: assignLate, membersOf: membersOf, tally: tally, standings: standings, cleanPitch: cleanPitch, speakers: speakers, speakerIndex: speakerIndex
   };
 })(typeof window !== "undefined" ? window : globalThis);

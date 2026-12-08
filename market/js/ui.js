@@ -1,4 +1,4 @@
-/* Small helpers shared by the three pages. */
+/* A copy of ../js/ui.js with this game's storage names. Small helpers shared by the three pages. */
 (function (root) {
   "use strict";
   var B2B = (root.B2B = root.B2B || {});
@@ -25,8 +25,7 @@
     left: function (game) {
       if (!game) return null;
       if (game.phase === "briefing") return Math.max(0, game.briefing_ends_at - ui.now());
-      if (game.phase === "open") return Math.max(0, game.ends_at - ui.now());
-      if (game.phase === "paused") return game.paused_ms;
+      if (game.phase === "open" || game.phase === "defend" || game.phase === "vote") return Math.max(0, game.ends_at - ui.now());
       return null;
     },
 
@@ -58,11 +57,61 @@
     tickClocks: function (getGame) {
       setInterval(function () {
         var game = getGame(), left = ui.left(game);
+        // While tables defend their pitches: mark the one speaking now, and show the time left in its slot.
+        document.querySelectorAll("[data-speakers]").forEach(function (box) {
+          var n = Number(box.getAttribute("data-speakers")) || 0, i = B2B.engine.speakerIndex(game, n, ui.now());
+          box.querySelectorAll("[data-speaker]").forEach(function (el) {
+            var k = Number(el.getAttribute("data-speaker"));
+            el.classList.toggle("now", k === i); el.classList.toggle("done", k < i);
+          });
+        });
+        document.querySelectorAll("[data-slot]").forEach(function (el) {
+          var slot = game && game.slot_ms, l = left == null || !slot ? null : left - (Math.ceil(left / slot) - 1) * slot;
+          el.textContent = l == null ? "" : ui.mmss(l);
+          el.classList.toggle("low", l != null && l <= 5000);
+        });
         document.querySelectorAll("[data-clock]").forEach(function (el) {
           el.textContent = left == null ? "" : ui.mmss(left);
-          el.classList.toggle("low", !!game && game.phase === "open" && left <= 30000);
+          el.classList.toggle("low", !!game && (game.phase === "open" || game.phase === "vote") && left <= 10000);
         });
       }, 250);
+    },
+
+    // The version this page was loaded with (the ?v= stamp on its scripts), and a check against the published one.
+    // A phone reloads itself once; the host panel, slides and projector show a bar with a Reload button,
+    // because reloading them is the presenter's call.
+    version: (function () {
+      var el = root.document && root.document.querySelector('script[src*="js/ui.js"]');
+      var m = el && /[?&]v=([^&]+)/.exec(el.getAttribute("src") || "");
+      return m ? m[1] : "";
+    })(),
+    hardReload: function () {
+      var u = new URL(root.location.href);
+      u.searchParams.set("_", String(Date.now()));          // a new address, so the browser fetches the page again
+      root.location.replace(u.toString());
+    },
+    watchVersion: function (auto) {
+      if (!ui.version) return;
+      function check() {
+        fetch("../version.json?_=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (!j || !j.v || j.v === ui.version) return;
+          var once = "b2bmkt.reloaded." + j.v, done = false;
+          try { done = root.sessionStorage.getItem(once) === "1"; } catch (e) { /* no storage */ }
+          if (auto && !done) {
+            try { root.sessionStorage.setItem(once, "1"); } catch (e) { /* no storage */ }
+            return ui.hardReload();
+          }
+          if (root.document.getElementById("newversion")) return;
+          var bar = root.document.createElement("div");
+          bar.id = "newversion";
+          bar.innerHTML = "<span>This page is out of date. A newer version of the game has been published.</span><button type=\"button\">Reload now</button>";
+          bar.querySelector("button").addEventListener("click", function (ev) { ev.stopPropagation(); ui.hardReload(); });
+          root.document.body.appendChild(bar);
+        }).catch(function () { /* offline: nothing to compare with */ });
+      }
+      check();
+      setInterval(check, 60000);
+      root.document.addEventListener("visibilitychange", function () { if (!root.document.hidden) check(); });
     },
 
     download: function (filename, text) {

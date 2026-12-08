@@ -96,7 +96,7 @@ html.lk .d-think .bub.last { background: transparent; }
 html.lk .d-think .bub.last q { color: var(--bad); }
 html.lk .d-buyer { border: 0; background-color: var(--accent-soft); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%231f3d36'/%3E%3Cpath d='M16 100c0-22 15-33 34-33s34 11 34 33z' fill='%231f3d36'/%3E%3C/svg%3E"); }
 
-/* ---- slides 13 and 14: thought, way, real world, left to right ---- */
+/* ---- slides 16 and 17: thought, way, real world, left to right ---- */
 html.lk .d-band .d-fact:not(:has(.n)) { border-top: 0; }
 html.lk .d-band .d-fact:has(.n) { padding-left: 1.6rem !important; }
 html.lk .d-band .bn { padding-left: 1.3rem; }
@@ -170,7 +170,7 @@ html.lk.screen * { box-shadow: none !important; text-shadow: none !important; }
 html.lk.screen .sbar .chip { background: transparent; border: 0; padding: 0; color: var(--muted); font-weight: 600; }
 html.lk.screen .rv-ph { border-radius: 0.3rem; }
 html.lk .tables .tb .no { display: inline; }
-/* slide 21: both columns end on the same line */
+/* slide 22 (your turn): both columns end on the same line */
 html.lk .d-head > div:first-child { justify-content: space-between; }
 html.lk .d-grid3.tall.d-now + .d-take { padding-bottom: 0.25rem; }
 /* the group's own question, word for word (slide 3): long, so smaller than a title */
@@ -223,7 +223,7 @@ html.lk .d-adhands { margin-top: auto; color: var(--muted); font-size: 1.9rem; f
 .d-sources.tight { columns: 3; column-gap: 1.8rem; font-size: 0.7rem; line-height: 1.27; overflow-wrap: anywhere; }
 .d-sources.tight li { margin-bottom: 0.24rem; padding-left: 1rem; text-indent: -1rem; }
 
-/* ---- slide 23 (what surprised us): three rows since 8 December, so each row is a little smaller than with two. */
+/* ---- slide 24 (what surprised us): three rows since 8 December, so each row is a little smaller than with two. */
 html.lk #fact-surprised.d-rows { gap: 0.2rem; }
 html.lk #fact-surprised.d-rows .d-fact { grid-template-columns: 24rem 1fr; padding: 0.5rem 0; column-gap: 1.6rem; }
 html.lk #fact-surprised.d-rows .d-fact .n { font-size: 4.5rem; }
@@ -250,7 +250,7 @@ html.lk .d-grew .t b { display: block; font-family: var(--display); font-weight:
 html.lk .d-grewtake { margin-top: 0.9rem; }
 html.lk .d-grewtake em { font-style: normal; color: var(--accent-text); }
 
-/* ---- slide 21 (your turn): the question on the left with the timer under it; on the right three short questions each table answers.
+/* ---- slide 22 (your turn): the question on the left with the timer under it; on the right three short questions each table answers.
    Our own answer sits under each one and stays hidden until its click (visibility, so nothing moves when it appears). */
 html.lk .d-appr { grid-template-columns: 1fr 1.08fr; gap: 3.2rem; }
 html.lk .d-appr .al { display: flex; flex-direction: column; min-height: 0; }
@@ -265,9 +265,9 @@ html.lk .d-appr .aq li p { margin: 0.9rem 0 0; font-size: 1.9rem; font-weight: 7
 html.lk .d-appr .aq li p u { display: block; text-decoration: none; font-size: 0.9rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.15rem; }
 html.lk .d-appr .aq li p small { display: block; margin-top: 0.3rem; font-size: 1.1rem; font-weight: 500; color: var(--muted); }
 
-/* Slide 14: the sellers-and-buyers game's own projector screen, edge to edge under the top bar */
+/* Slide 15: the sellers-and-buyers game's own projector screen, edge to edge under the top bar */
 html.lk .slide .body:has(> .d-market) { padding: 0; }
 html.lk .d-market { flex: 1; width: 100%; min-height: 0; border: 0; display: block; background: transparent; }
-/* Slide 18 without the "Go when" lines (8 December): a shorter text block, so the photos are taller; the small label keeps two lines' height so the four questions start level */
+/* Slide 19 without the "Go when" lines (8 December): a shorter text block, so the photos are taller; the small label keeps two lines' height so the four questions start level */
 html.lk .d-test .tq { min-height: 6.9rem; }
 html.lk .d-test .crit { min-height: 2.2rem; }

@@ -1,0 +1,72 @@
+/* The sellers-and-buyers game: what its three pages add to the site's own styles (../css). */
+
+/* ---------- projector ---------- */
+#simtag { display: none; position: fixed; right: 2.5rem; bottom: 0.6rem; font-size: 0.85rem; color: var(--muted); }
+html.hasbots #simtag { display: block; }
+html.hasbots .viewhost { padding-bottom: 2.6rem; }
+/* inside the slide: the slide's own margins, and room at the bottom for the deck's "next" line and page number */
+html.embed #simtag { left: 2.3rem; right: auto; bottom: 0.9rem; }
+html.embed.hasbots .viewhost { padding-bottom: 2.9rem; }
+#snote { display: none; position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--ink); color: var(--surface);
+  padding: 0.5rem 1.1rem; border-radius: 0.4rem; font-weight: 600; font-size: 1.1rem; z-index: 5; }
+html.embed { font-size: clamp(10px, 1.42vw, 34px); background: transparent; }
+html.embed body { background: transparent; }
+html.embed .sbar { display: none; }
+html.embed .viewhost { padding: 1.9rem 2.3rem 2.9rem; }
+
+.m-k { font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+.m-h1 { font-family: var(--display); font-weight: 700; font-size: 3.3rem; line-height: 1.04; letter-spacing: -0.01em; margin-top: 0.2rem; }
+.m-h1 em { font-style: normal; color: var(--accent); }
+.m-small { font-size: 1.1rem; color: var(--muted); }
+.m-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.m-clock { text-align: right; flex: none; }
+.m-clock small { display: block; font-size: 1rem; font-weight: 600; color: var(--muted); }
+.m-clock b { display: block; font-family: var(--display); font-weight: 700; font-size: 3.6rem; line-height: 1.12; color: var(--accent); }
+
+/* while people join */
+.m-lobby { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3.5rem; align-items: center; }
+.m-join { display: grid; gap: 0.7rem; justify-items: start; }
+.m-join .qr { width: min(21rem, 56vh); padding: 0.9rem; border: 0.1rem solid var(--line); border-radius: 0.4rem; }
+.m-url { font-size: 1.15rem; font-weight: 600; word-break: break-all; max-width: 21rem; }
+.m-code { font-size: 1.15rem; color: var(--muted); }
+.m-code b { font-family: var(--display); font-size: 2.2rem; letter-spacing: 0.12em; color: var(--ink); margin-left: 0.4rem; }
+.m-note { max-width: 20rem; font-size: 1.2rem; color: var(--muted); }
+.m-note b { display: block; font-family: var(--display); font-size: 1.7rem; color: var(--ink); }
+.m-side { display: grid; gap: 1.5rem; min-width: 0; }
+.m-rows { display: grid; gap: 1.2rem; }
+.m-lab { font-size: 1.05rem; font-weight: 700; color: var(--accent-text); margin-bottom: 0.45rem; }
+.m-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; }
+.m-tile { border-top: 0.12rem solid var(--ink); padding-top: 0.4rem; display: flex; align-items: baseline; justify-content: space-between; }
+.m-tile i { font-style: normal; font-family: var(--display); font-weight: 700; font-size: 2.8rem; line-height: 1.2; }
+.m-tile span { font-size: 1.3rem; font-weight: 600; color: var(--accent); }
+.m-tile.empty { border-top-color: var(--line); }
+.m-tile.empty i { color: var(--chart-base); }
+.m-tile.empty span { color: var(--muted); }
+
+/* who talks to whom: one column per buyer, its sellers under it */
+.m-board { flex: 1; min-height: 0; display: grid; gap: 2.2rem; align-content: center; margin: 1.3rem 0 1rem; }
+.m-col { border-top: 0.12rem solid var(--ink); padding-top: 0.7rem; display: grid; gap: 0.55rem; align-content: start; min-width: 0; }
+.m-buyer, .m-seller { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
+.m-buyer { min-height: 4.6rem; align-items: flex-start; }
+.m-buyer i { margin-top: -0.25rem; }
+.m-buyer i, .m-seller i { font-style: normal; font-family: var(--display); font-weight: 700; line-height: 1.2; flex: none; min-width: 1.1em; }
+.m-buyer i { font-size: 3.4rem; color: var(--accent); }
+.m-seller i { font-size: 2.2rem; }
+.m-buyer small, .m-seller small { display: block; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.m-buyer b { font-size: 1.35rem; line-height: 1.12; display: block; }
+.m-seller b { font-size: 1.15rem; font-weight: 600; line-height: 1.12; display: block; }
+.m-mid { font-size: 0.95rem; color: var(--muted); border-top: 0.08rem solid var(--line); padding-top: 0.5rem; margin-top: 0.2rem; }
+.m-seller.lost { opacity: 0.4; }
+.m-seller.won i, .m-seller.won small { color: var(--accent); }
+.m-res { border-top: 0.08rem solid var(--line); padding-top: 0.5rem; margin-top: 0.2rem; font-size: 1.1rem; line-height: 1.25; }
+.m-res b { display: block; }
+.m-res q { display: block; font-family: var(--display); font-style: italic; color: var(--ink); }
+.m-col.stayed .m-buyer i { color: var(--ink); }
+.m-rules { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem; counter-reset: r; }
+.m-rules li { counter-increment: r; font-size: 1.2rem; line-height: 1.25; border-top: 0.08rem solid var(--line); padding-top: 0.5rem; }
+.m-rules li::before { content: counter(r); font-family: var(--display); font-weight: 700; color: var(--accent); margin-right: 0.5rem; }
+.m-count { font-size: 1.35rem; color: var(--muted); }
+.m-count b { font-family: var(--display); font-size: 1.8rem; color: var(--accent); }
+
+
+.m-h1 + .m-small { margin-top: 0.9rem; max-width: 40rem; }

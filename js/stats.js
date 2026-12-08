@@ -7,7 +7,9 @@
   // full = { players, teams, pitches, rules }   (an answer is stored as a pitch: text = the reason, tag = the option's letter)
   // upto: count only the first `upto` cases (those whose answers have been on the screen). Leave out for all of them.
   function compute(full, cards, upto) {
-    var E = B2B.engine, R = full.rules || {}, rounds = Math.max(0, Math.min(R.rounds || 0, upto == null ? Infinity : upto));
+    // A game started before 8 December was set up for three cases; the talk has two. Only cases that exist are counted.
+    var E = B2B.engine, R = full.rules || {}, have = ((cards && cards.cases) || []).length || Infinity;
+    var rounds = Math.max(0, Math.min(R.rounds || 0, have, upto == null ? Infinity : upto));
     var teams = (full.teams || []).slice().sort(function (a, b) { return a.no - b.no; }), byId = {};
     teams.forEach(function (t) { byId[t.id] = t; });
     var people = (full.players || []).filter(function (p) { return p.role; });

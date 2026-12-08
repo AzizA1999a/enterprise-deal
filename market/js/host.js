@@ -1,12 +1,13 @@
-/* The host control panel. This page also runs the automatic steps and the demo bots,
-   so keep it open (and visible) on the laptop for the whole game. */
+/* The host page of the sellers-and-buyers game. Create the game here before class, on the computer that shows the
+   slides. During class the slide runs it from the clicker; this page is the same controls with a mouse, for when
+   something needs a hand. It also runs the automatic steps and the simulated players while it is open. */
 (function () {
   "use strict";
-  var B2B = window.B2B, ui = B2B.ui, api = B2B.api, cfg = window.B2B_CONFIG, store = B2B.store;
+  var B2B = window.B2B, ui = B2B.ui, api = B2B.api, cfg = window.B2B_CONFIG, store = B2B.store, E = B2B.engine, M = B2B.market;
   var esc = ui.esc;
   var root = document.getElementById("app");
 
-  var H = { sess: null, hs: null, cards: null, problems: [], msg: "", key: "", shell: false, busy: false };
+  var H = { sess: null, hs: null, cards: null, problems: [], msg: "", key: "", shell: false };
   try { H.sess = JSON.parse(store.getItem("b2bmkt.host") || "null"); } catch (e) { H.sess = null; }
   var refresh = function () {};
 
@@ -15,98 +16,111 @@
     H.sess = s; H.hs = null; H.shell = false; H.key = "";
     if (s) store.setItem("b2bmkt.host", JSON.stringify(s)); else store.removeItem("b2bmkt.host");
   }
-  function joinUrl() {
-    var u = new URL(".", window.location.href);
-    return u.origin + u.pathname + "?g=" + H.sess.code;
-  }
+  function joinUrl() { var u = new URL(".", window.location.href); return u.origin + u.pathname + "?g=" + H.sess.code; }
   function modeName() { return B2B.mode === "online" ? "Live (Supabase)" : "Offline on this laptop"; }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  function problemsView() {
+    return H.problems.length ? '<div class="card warn"><b>Problems in data/cards.json</b><ul>' + H.problems.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" : "";
+  }
 
-  // ---------- setup ----------
+  // ---------- before there is a game ----------
   function setupView() {
     var pin = String(Math.floor(1000 + Math.random() * 9000));
-    return '<div class="card stack" style="max-width:560px;margin:40px auto"><div class="label">Host panel</div><h1>' + esc(cfg.title) + "</h1>" +
+    return '<div class="card stack" style="max-width:560px;margin:40px auto"><div class="label">Host page · ' + esc(cfg.subtitle) + "</div><h1>" + esc(cfg.title) + "</h1>" +
       (H.msg ? '<div class="card warn">' + esc(H.msg) + "</div>" : "") +
       "<p>Mode: <b>" + modeName() + "</b></p>" +
       (B2B.hasRemote ? '<div class="inline"><button class="btn small' + (B2B.mode === "online" ? " on" : "") + '" data-act="mode" data-id="online">Live</button><button class="btn small' + (B2B.mode === "local" ? " on" : "") + '" data-act="mode" data-id="local">Offline on this laptop</button></div>'
-                     : '<p class="muted">No Supabase connection is configured in js/config.js, so only offline mode is available.</p>') +
+                     : '<p class="muted">No database connection is configured, so only offline mode is available.</p>') +
       (B2B.mode === "local" ? '<p class="muted">Offline mode keeps the whole game in this browser. Phones cannot join; use simulated players.</p>' : "") +
       '<h2 style="margin-top:10px">New game</h2><div class="inline"><label>Host PIN <input class="field" id="pin" style="width:110px" value="' + pin + '" inputmode="numeric"></label><button class="btn primary" data-act="create">Create game</button></div>' +
+      '<p class="muted">Create it on the computer that shows the slides, in the same browser. Slide 15 then finds the game by itself.</p>' +
       '<h2 style="margin-top:10px">Return to a game</h2><div class="inline"><input class="field" id="rcode" style="width:110px" placeholder="Code" maxlength="4"><input class="field" id="rpin" style="width:110px" placeholder="PIN" inputmode="numeric"><button class="btn" data-act="rejoin">Open</button></div>' +
-      (H.problems.length ? '<div class="card warn"><b>Problems in data/cards.json</b><ul>' + H.problems.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" : "") +
-      "</div>";
+      problemsView() + "</div>";
   }
 
-  // ---------- panel ----------
+  // ---------- the page around a game ----------
   function shellView() {
     var url = joinUrl();
-    return '<div class="row"><div><div class="label">Host panel · ' + modeName() + "</div><h1>Game <code>" + esc(H.sess.code) + '</code> <span class="muted" style="font-size:0.6em;font-weight:500">PIN ' + esc(H.sess.pin) + "</span></h1></div>" +
-      '<div class="inline"><a class="btn small primary" href="../deck.html#14" target="_blank" rel="noopener">Open the presentation</a><a class="btn small" href="screen.html?g=' + esc(H.sess.code) + '" target="_blank" rel="noopener">Projector only</a><button class="btn small" data-act="leave">Leave this game</button></div></div>' +
+    return '<div class="row"><div><div class="label">Host page · ' + esc(cfg.subtitle) + " · " + modeName() + "</div><h1>Game <code>" + esc(H.sess.code) + '</code> <span class="muted" style="font-size:0.6em;font-weight:500">PIN ' + esc(H.sess.pin) + "</span></h1></div>" +
+      '<div class="inline"><a class="btn small primary" href="../deck.html#15" target="_blank" rel="noopener">Open the presentation at the game</a><a class="btn small" href="screen.html?g=' + esc(H.sess.code) + '" target="_blank" rel="noopener">Projector only</a><button class="btn small" data-act="leave">Leave this game</button></div></div>' +
       (B2B.mode === "online" ? '<p class="muted" style="margin-top:6px">Phones join at <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(url) + "</a></p>" : "") +
-      (H.problems.length ? '<div class="card warn" style="margin-top:12px"><b>Problems in data/cards.json</b><ul>' + H.problems.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" : "") +
-      '<div class="grid"><div class="card stack" id="status"></div><div><div class="card stack"><h2>Demo mode</h2>' +
+      problemsView() +
+      '<div class="grid"><div class="card stack" id="status"></div><div><div class="card stack"><h2>Rehearse alone</h2>' +
       '<div class="inline"><input class="field" id="botn" type="number" min="1" max="60" value="24" style="width:90px"><button class="btn" data-act="addbots">Add simulated players</button></div>' +
-      '<label class="inline"><input type="checkbox" id="autobots" checked> Simulated players act on their own</label>' +
-      '<label class="inline">Test speed <select class="field" id="speed" style="width:auto">' + B2B.speed.options.map(function (n) { return '<option value="' + n + '"' + (n === B2B.speed.chosen(H.sess.code) ? " selected" : "") + ">" + (n === 1 ? "1× (as in class)" : n + "×") + "</option>"; }).join("") + '</select></label>' +
-      '<p class="muted" id="speednote"></p>' +
-      '<p class="muted">Simulated players join, negotiate and answer like a class would. Results that include them are labelled "Simulated run" on the projector.</p></div>' +
-      '<div class="card stack"><h2>Data</h2><div class="inline"><button class="btn" data-act="export">Download CSV files</button><button class="btn danger" data-act="reset">Reset game</button></div>' +
-      '<p class="muted">Three files: every offer, every player, and the event log. Reset removes all players and offers but keeps the game code.</p></div></div></div>' +
+      '<label class="inline"><input type="checkbox" id="autobots" checked> Simulated buyers decide on their own</label>' +
+      '<label class="inline">Test speed <select class="field" id="speed" style="width:auto">' + B2B.speed.options.map(function (n) { return '<option value="' + n + '"' + (n === B2B.speed.chosen(H.sess.code) ? " selected" : "") + ">" + (n === 1 ? "1× (as in class)" : n + "×") + "</option>"; }).join("") + "</select></label>" +
+      '<p class="muted">The test speed only applies to a game with simulated players in it, so a real class always runs at normal speed. The projector labels such a game as a simulated run.</p></div>' +
+      '<div class="card stack"><h2>Start over</h2><div class="inline"><button class="btn danger" data-act="reset">Reset game</button></div>' +
+      '<p class="muted">Removes all players and decisions but keeps the game code.</p></div></div></div>' +
       '<div class="card" id="roster" style="margin-top:14px"></div>';
   }
 
+  function staleView() {
+    var R = H.hs && H.hs.game && H.hs.game.rules;
+    if (R && R.kind && R.kind !== M.KIND) return '<div class="card warn"><b>This code belongs to the case game, not to sellers and buyers.</b><p style="margin-top:6px">Nothing was changed. Press "Leave this game" at the top, then return with the code and PIN shown on this page when the sellers-and-buyers game was created.</p></div>';
+    return '<div class="card warn"><b>This game was started by an older version of this site.</b><p style="margin-top:6px">Close any other open copy of this page or the slides, then press Reset game here and start again.</p></div>' +
+      '<div class="controls"><button class="btn danger" data-act="reset">Reset game</button></div>' + (H.msg ? '<div class="card warn">' + esc(H.msg) + "</div>" : "");
+  }
+  function btn(act, label, cls, id, disabled) {
+    return '<button class="btn ' + (cls || "") + '" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : "") + (disabled ? " disabled" : "") + ">" + label + "</button>";
+  }
   function statusView(hs) {
-    var g = hs.game, P = hs.players;
-    var sellers = P.filter(function (p) { return p.role === "seller"; }).length;
-    var buyers = P.filter(function (p) { return p.role === "buyer"; }).length;
-    var deals = hs.offers.filter(function (o) { return o.status === "accepted"; }).length;
-    var stayed = P.filter(function (p) { return p.decision === "incumbent" || p.decision === "incumbent_default"; }).length;
-    var answered = P.filter(function (p) { return p.exit_answer; }).length;
-    var counterOffers = P.reduce(function (n, p) { return n + (p.role === "buyer" ? B2B.engine.counters(p.card).length : 0); }, 0);
-    var names = { lobby: "Lobby", briefing: "Briefing", open: "Market open", paused: "Paused", locked: "Market closed" };
-    function btn(act, label, cls, id, disabled) {
-      return '<button class="btn ' + (cls || "") + '" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : "") + (disabled ? " disabled" : "") + ">" + label + "</button>";
+    var g = hs.game, Pl = hs.players, T = hs.teams || [], n = M.count(g);
+    var buyers = T.filter(function (t) { return M.roleOf(t.no, n) === "buyer"; }).length, saved = hs.pitches.length;
+    var names = { lobby: "Joining", briefing: "Reading the cards", open: "Negotiating", vote: "Collecting", reveal: "Results", locked: "Results" };
+    var controls = "", split = "";
+    if (g.phase === "lobby") {
+      var B = M.buyers(n), picked = 0;
+      for (var i = 1; i <= n; i++) picked += (g.tables || {})[i] || 0;
+      controls = btn("start", "Start: everyone reads their card", "primary", "", Pl.length < 2);
+      split = '<div class="card note stack"><div class="row"><div><div class="label">Number of groups</div><div class="inline">' +
+        btn("groups", "−", "small", "-2", n <= 4) + '<span class="phase num" style="min-width:1.4em;text-align:center">' + n + "</span>" + btn("groups", "+", "small", "2", n >= 8) +
+        '</div></div><div style="text-align:right"><b>Groups 1 to ' + B + " buy · groups " + (B + 1) + " to " + n + ' sell</b><br><span class="muted">' + picked + " of " + Pl.length + " have tapped a group</span></div></div></div>";
     }
-    var controls = "";
-    if (g.phase === "lobby") controls = btn("start", "Start: assign roles", "primary", "", P.length < 2);
-    else if (g.phase === "briefing") controls = btn("open", "Open the market now", "primary");
-    else if (g.phase === "open") controls = btn("pause", "Pause") + btn("extend", "+1 minute") + btn("lock", "Lock the market", "primary");
-    else if (g.phase === "paused") controls = btn("resume", "Resume", "primary") + btn("extend", "+1 minute") + btn("lock", "Lock the market");
-    else {
-      controls = [["closed", "Market closed"], ["quick", "Quick reveal"], ["full1", "Dashboard 1: what won"], ["full2", "Dashboard 2: price and effort"], ["full3", "Dashboard 3: buyers' reasons"], ["full4", "Dashboard 4: sellers and risk"]]
-        .map(function (v) { return btn("view", v[1], g.view === v[0] ? "on" : "", v[0]); }).join("");
-    }
-    var hint = g.phase === "lobby" ? (P.length < 2 ? "Waiting for players. At least 2 are needed." : "Press Start when everyone has joined. Late joiners still get a role.") :
-      g.phase === "briefing" ? "Players are reading their cards. The market opens by itself when the clock reaches zero." :
-      g.phase === "open" ? "The market locks by itself at zero." + (cfg.rivals && cfg.rivals.on ? " The incumbents' account managers are played by this laptop: keep this page or the slides open." : "") :
-      g.phase === "paused" ? "No offers or decisions while paused." :
-      "These buttons choose what the projector screen and slide 14 show.";
+    else if (g.phase === "briefing") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("open", "Start the negotiation now", "primary");
+    else if (g.phase === "open") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("collect", "End it: show who bought", "primary");
+    var hint = g.phase === "lobby" ? "Number the groups out loud: the low numbers buy, the high numbers sell. Each student taps their group's number. Anyone who has not is put in the smallest group when you press Start. A group nobody tapped is left out." + (Pl.length < 2 ? " At least 2 players are needed." : "") :
+      g.phase === "briefing" ? "Every phone shows its group's card. The projector shows who talks to whom. The negotiation starts by itself at zero." :
+      g.phase === "open" ? "Sellers split up, half to each of their two buyers. Each buyer group saves one decision on a phone and can change it until the clock ends. At zero the results go on the screen." :
+      g.phase === "vote" ? "Collecting the decisions." :
+      "The projector shows which buyers bought, from whom, and why. The slides carry on from here.";
     return '<div class="row"><div><div class="label">Phase</div><div class="phase">' + names[g.phase] + '</div></div><div style="text-align:right"><div class="label">Clock</div><div class="phase num" data-clock></div></div></div>' +
-      '<div class="chips"><span class="chip plain num">' + P.length + ' players</span><span class="chip plain num">' + sellers + " sellers · " + buyers + ' buyers</span><span class="chip plain num">' + hs.offers.length +
-      ' offers</span><span class="chip plain num">' + deals + ' deals</span><span class="chip plain num">' + stayed + ' stayed with incumbent</span>' +
-      (cfg.rivals && cfg.rivals.on ? '<span class="chip plain num">' + counterOffers + " incumbent counter-offers</span>" : "") +
-      (B2B.speed.of(H.sess.code, P) > 1 ? '<span class="chip sim">Test speed ' + B2B.speed.of(H.sess.code, P) + "×</span>" : "") +
-      (g.phase === "locked" ? '<span class="chip plain num">' + answered + " of " + (sellers + buyers) + " exit answers</span>" : "") + "</div>" +
-      '<p class="muted">' + hint + '</p><div class="controls">' + controls + "</div>" +
+      '<div class="chips"><span class="chip plain num">' + plural(Pl.length, "player") + "</span>" +
+      (T.length ? '<span class="chip plain num">' + plural(T.length, "group") + "</span>" : "") +
+      (g.phase !== "lobby" && g.phase !== "briefing" ? '<span class="chip plain num">' + saved + " of " + plural(buyers, "buyer") + " decided</span>" : "") +
+      (B2B.speed.of(H.sess.code, Pl) > 1 ? '<span class="chip sim">Test speed ' + B2B.speed.of(H.sess.code, Pl) + "×</span>" : "") + "</div>" +
+      '<p class="muted">' + hint + "</p>" + split + '<div class="controls">' + controls + "</div>" +
       (H.msg ? '<div class="card warn">' + esc(H.msg) + "</div>" : "");
   }
 
   function rosterView(hs) {
     if (!hs.players.length) return "<h2>Players</h2><p class=\"muted\">Nobody has joined yet.</p>";
-    var rows = hs.players.slice().sort(function (a, b) { return (a.role || "z").localeCompare(b.role || "z") || (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name); });
-    var desks = rows.some(function (p) { return p.card && p.card.desk; });
-    return "<h2>Players</h2>" + (desks ? '<p class="muted">Desk numbers are each buyer\'s secret: a seller has to ask for it face to face. Keep this panel off the projector.</p>' : "") +
-      "<table><tr><th>Name</th><th>Role</th><th>Desk</th><th>Organisation</th><th>Category</th><th>Knows</th><th>Offers</th><th>Result</th><th>Exit</th></tr>" +
-      rows.map(function (p) {
-        var sent = hs.offers.filter(function (o) { return o.seller_id === p.id; });
-        var got = hs.offers.filter(function (o) { return o.buyer_id === p.id; });
-        var wins = sent.filter(function (o) { return o.status === "accepted"; }).length;
-        var result = !p.role ? "" : p.role === "seller" ? (wins ? wins + " won" : "") :
-          p.decision === "startup" ? "Signed a start-up" : p.decision === "incumbent" ? "Stayed" + (function () { var c = B2B.engine.standing(p.card, p.stay_level); return c ? " (took " + c.pct + "% off)" : ""; })() :
-          p.decision === "incumbent_default" ? "Stayed (no decision)" : B2B.engine.counters(p.card).length ? B2B.engine.counters(p.card).length + " counter-offer(s) on the table" : "";
-        return "<tr><td>" + esc(p.name) + (p.is_bot ? ' <span class="chip grey">sim</span>' : "") + "</td><td>" + esc(p.role || "waiting") + "</td><td>" + (p.card && p.card.desk ? '<span class="deskpill num">' + esc(p.card.desk) + "</span>" : "") + "</td><td>" + esc(p.card ? p.card.org : "") + "</td><td>" + esc(p.card ? p.card.categoryName : "") +
-          "</td><td>" + esc(p.card ? p.card.connections.map(function (c) { return c.name; }).join(", ") : "") + '</td><td class="num">' + (p.role === "seller" ? sent.length + " sent" : p.role === "buyer" ? got.length + " received" : "") +
-          "</td><td>" + result + (p.points != null ? ' · <span class="num">' + p.points + " pts</span>" : "") + "</td><td>" + esc(p.exit_answer || "") + "</td></tr>";
-      }).join("") + "</table>";
+    var g = hs.game, n = M.count(g), T = (hs.teams || []).slice().sort(function (a, b) { return a.no - b.no; });
+    function who(p) { return esc(p.name) + (p.is_bot ? ' <span class="chip grey">sim</span>' : ""); }
+    function role(no) { return M.roleOf(no, n) === "buyer" ? "Buyer" : "Seller"; }
+    var html = "";
+    if (!g.rules || !T.length) {
+      html = "<h2>Players, by group</h2>";
+      for (var t = 1; t <= n; t++) {
+        var at = hs.players.filter(function (p) { return p.pick === t; });
+        html += '<p><span class="deskpill num">' + t + '</span> <span class="muted">' + role(t) + " · " + esc(M.cardOf(H.cards, t, n).org) + ":</span> " + (at.length ? at.map(who).join(" · ") : '<span class="muted">nobody yet</span>') + "</p>";
+      }
+      var none = hs.players.filter(function (p) { return !(p.pick >= 1 && p.pick <= n); });
+      return html + (none.length ? '<p class="muted">Have not tapped a group: ' + none.map(who).join(" · ") + "</p>" : "");
+    }
+    html = "<h2>Groups</h2>" + '<p class="muted">Keep this page off the projector: it shows the decisions before the room sees them. Hide keeps a line off the screen; Show puts it back.</p>';
+    T.forEach(function (t) {
+      var mates = hs.players.filter(function (p) { return p.card && p.card.team === t.id; }), buyer = M.roleOf(t.no, n) === "buyer";
+      var p = hs.pitches.filter(function (x) { return x.team_id === t.id; })[0], s = p ? M.sellerOf(p.tag) : null;
+      html += '<div class="teamrow"><div class="row"><div><span class="deskpill num">' + t.no + "</span> <b>" + role(t.no) + " · " + esc(t.name) + '</b> <span class="muted">' + mates.map(who).join(" · ") + "</span></div></div>" +
+        (buyer ? "<table><tr><td>" + (p ? (p.hidden ? '<span class="chip bad">hidden</span> ' : "") + '<span class="chip grey">' + (s != null ? "Bought from group " + s : "Stayed with its supplier") + "</span> “" + esc(p.text) + "”"
+                                        : '<span class="muted">no decision' + (g.phase === "open" ? " yet" : "") + "</span>") +
+          '</td><td style="width:9%;text-align:right">' + (p && g.phase === "open" ? '<button class="btn small jobbtn" data-act="hide" data-id="' + esc(p.id) + '" data-hidden="' + (p.hidden ? "0" : "1") + '">' + (p.hidden ? "Show" : "Hide") + "</button>" : "") + "</td></tr></table>"
+               : '<p class="muted" style="margin:4px 0 0">Talks to buyer ' + M.buyersFor(t.no, n).join(" and ") + ".</p>") + "</div>";
+    });
+    var waiting = hs.players.filter(function (p) { return !p.role; });
+    if (waiting.length) html += '<p class="muted">Joined late and has not tapped a group yet: ' + waiting.map(who).join(" · ") + "</p>";
+    return html;
   }
 
   function render() {
@@ -114,36 +128,24 @@
     if (!H.shell) { root.innerHTML = shellView(); H.shell = true; H.key = ""; }
     var hs = H.hs;
     if (!hs) return;
-    var key = JSON.stringify([hs.game, hs.players, hs.offers, H.msg]);
+    var key = JSON.stringify([hs.game, hs.players, hs.teams, hs.pitches, H.msg]);
     if (key === H.key) return;
     H.key = key;
-    document.getElementById("status").innerHTML = statusView(hs);
-    document.getElementById("roster").innerHTML = rosterView(hs);
-    speedNote();
+    var old = E.stale(hs.game);
+    document.getElementById("status").innerHTML = old ? staleView() : statusView(hs);
+    document.getElementById("roster").innerHTML = old ? "<h2>Players</h2><p class=\"muted\">Hidden until the game is reset.</p>" : rosterView(hs);
   }
-
-  // Says what the chosen test speed does, and whether it is in force.
-  function speedNote() {
-    var el = document.getElementById("speednote");
-    if (!el || !H.sess) return;
-    var n = B2B.speed.chosen(H.sess.code), on = H.hs && B2B.speed.of(H.sess.code, H.hs.players) > 1;
-    el.textContent = n === 1 ? "For rehearsing alone: a faster briefing and market, with the simulated players and account managers keeping pace."
-      : "At " + n + "×: briefing " + ui.tclock(cfg.briefingSeconds / n) + ", market " + ui.tclock(cfg.marketSeconds / n) + ". " +
-        (on ? "In force for this game." : "Not in force yet: it only applies once simulated players are in the game, so a real class always runs at normal speed.");
-  }
-
   function run(promise) {
     H.msg = "";
     return promise.then(function () { refresh(); }, function (e) { H.msg = B2B.errorText(e); H.key = ""; render(); });
   }
+  function setGroups(code, pin, n) { return api.host(code, pin, "setup", { split: "pick", teams: E.clamp(n, 4, 8) }); }
 
   // ---------- events ----------
   document.addEventListener("change", function (ev) {
     if (ev.target.id !== "speed" || !H.sess) return;
     B2B.speed.set(H.sess.code, Number(ev.target.value));
-    H.key = "";
-    render();
-    refresh();
+    H.key = ""; render(); refresh();
   });
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-act]");
@@ -156,8 +158,9 @@
     } else if (a === "create") {
       var pin = document.getElementById("pin").value.trim();
       if (pin.length < 4) { H.msg = "Choose a PIN of at least 4 digits."; return render(); }
-      api.createGame(pin).then(function (r) { H.msg = ""; saveSess({ code: r.code, pin: pin }); render(); refresh(); },
-        function (e) { H.msg = B2B.errorText(e); render(); });
+      api.createGame(pin).then(function (r) {
+        return setGroups(r.code, pin, cfg.groups).then(function () { H.msg = ""; saveSess({ code: r.code, pin: pin }); render(); refresh(); });
+      }).catch(function (e) { H.msg = B2B.errorText(e); render(); });
     } else if (a === "rejoin") {
       var code = document.getElementById("rcode").value.trim().toUpperCase(), rpin = document.getElementById("rpin").value.trim();
       api.hostState(code, rpin).then(function () { H.msg = ""; saveSess({ code: code, pin: rpin }); render(); refresh(); },
@@ -169,45 +172,38 @@
     } else if (a === "start") {
       if (H.problems.length) { H.msg = "Fix data/cards.json first."; H.key = ""; return render(); }
       run(B2B.driver.start(ctx(), H.hs));
+    } else if (a === "groups") {
+      run(setGroups(H.sess.code, H.sess.pin, M.count(H.hs.game) + Number(id)));
+    } else if (a === "hide") {
+      run(B2B.driver.hide(ctx(), id, el.getAttribute("data-hidden") === "1"));
     } else if (a === "open") {
-      run(api.host(H.sess.code, H.sess.pin, "open", { market_ms: B2B.speed.ms(H.sess.code, H.hs.players, cfg.marketSeconds * 1000) }));
-    } else if (a === "pause" || a === "resume") {
-      run(api.host(H.sess.code, H.sess.pin, a));
+      run(B2B.driver.openRound(ctx(), H.hs));
+    } else if (a === "collect") {
+      run(B2B.driver.collect(ctx()));
     } else if (a === "extend") {
       run(api.host(H.sess.code, H.sess.pin, "extend", { ms: B2B.speed.ms(H.sess.code, H.hs.players, cfg.extendSeconds * 1000) }));
-    } else if (a === "lock") {
-      if (window.confirm("Lock the market now? No more offers or decisions after this.")) run(api.host(H.sess.code, H.sess.pin, "lock"));
-    } else if (a === "view") {
-      run(api.host(H.sess.code, H.sess.pin, "view", { view: id }));
     } else if (a === "reset") {
-      if (window.confirm("Reset the game? All players, offers and results are deleted. Export first if you need the data.")) {
-        B2B.bots.plans = {}; B2B.rivals.plans = {};
-        run(api.host(H.sess.code, H.sess.pin, "reset"));
+      if (window.confirm("Reset the game? All players and decisions are deleted.")) {
+        B2B.bots.plans = {};
+        run(api.host(H.sess.code, H.sess.pin, "reset").then(function () { return setGroups(H.sess.code, H.sess.pin, cfg.groups); }));
       }
     } else if (a === "addbots") {
-      var n = Math.max(1, Math.min(60, Number(document.getElementById("botn").value) || 0));
-      run(B2B.bots.add(ctx(), n, H.hs.players.map(function (p) { return p.name; })));
-    } else if (a === "export") {
-      var full = { players: H.hs.players, offers: H.hs.offers }, base = "sellers-and-buyers-" + H.sess.code + "-";
-      api.hostEvents(H.sess.code, H.sess.pin).then(function (events) {
-        ui.download(base + "offers.csv", B2B.exporter.offersCsv(full, H.cards, cfg));
-        setTimeout(function () { ui.download(base + "players.csv", B2B.exporter.playersCsv(full, H.cards)); }, 400);
-        setTimeout(function () { ui.download(base + "events.csv", B2B.exporter.eventsCsv(events, full.players)); }, 800);
-      }, function (e) { H.msg = B2B.errorText(e); H.key = ""; render(); });
+      var k = Math.max(1, Math.min(60, Number(document.getElementById("botn").value) || 0));
+      run(B2B.bots.add(ctx(), k, H.hs.players.map(function (p) { return p.name; })));
     }
   });
 
   // ---------- start ----------
   ui.loadJson("data/cards.json").then(function (cards) {
     H.cards = cards;
-    H.problems = B2B.engine.validateCards(cards);
+    H.problems = E.validateCards(cards, cfg);
     render();
+    ui.watchVersion(false);
     ui.tickClocks(function () { return H.hs && H.hs.game; });
     refresh = ui.loop(function () {
       if (!H.sess) return Promise.resolve();
-      var c = ctx();
       var auto = document.getElementById("autobots");
-      return B2B.hostRound(c, !auto || auto.checked).then(function (hs) {
+      return B2B.hostRound(ctx(), !auto || auto.checked).then(function (hs) {
         ui.syncClock(hs.now);
         H.hs = hs;
         render();
