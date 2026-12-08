@@ -70,9 +70,9 @@ html.lk .d-poster { border: 0; border-radius: 0.5rem; }
 html.lk .d-poster .pl { border: 0; }
 
 /* ---- the door picture, in the deck's two colours ---- */
-html.lk .d-hero, html.lk .d-walk .door { background: var(--brand); isolation: isolate; }
-html.lk .d-hero img, html.lk .d-walk .door img { filter: grayscale(1) contrast(1.08); mix-blend-mode: screen; }
-html.lk .d-hero::after, html.lk .d-walk .door::after { content: ""; position: absolute; inset: 0; background: var(--bg); mix-blend-mode: multiply; pointer-events: none; }
+html.lk .d-hero, html.lk .d-walk .door, html.lk .d-agenda figure { background: var(--brand); isolation: isolate; }
+html.lk .d-hero img, html.lk .d-walk .door img, html.lk .d-agenda figure img { filter: grayscale(1) contrast(1.08); mix-blend-mode: screen; }
+html.lk .d-hero::after, html.lk .d-walk .door::after, html.lk .d-agenda figure::after { content: ""; position: absolute; inset: 0; background: var(--bg); mix-blend-mode: multiply; pointer-events: none; }
 html.lk .d-walk .door { border: 0; border-radius: 0.3rem; }
 html.lk .d-three span::before { box-shadow: none; width: 0.5rem; height: 0.5rem; }
 html.lk .d-walk .pin i { border: 0; }
@@ -207,3 +207,15 @@ html.lk .d-adslide { grid-template-columns: 20rem minmax(0, 1fr); padding: 4rem 
 html.lk .d-adslide .d-title { font-size: 7.3rem; line-height: 1; }
 html.lk .d-adslide .tx { gap: 1rem; }
 html.lk .d-adhands { margin-top: auto; color: var(--muted); font-size: 1.9rem; font-weight: 600; }
+
+/* slide 8: the six parts as a plain list beside the door */
+.d-agenda { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 2.8rem; }
+.d-agenda ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); border-bottom: 0.08rem solid var(--line); }
+.d-agenda li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; column-gap: 1.1rem; border-top: 0.08rem solid var(--line); }
+.d-agenda li > i { font-style: normal; font-family: var(--display); font-weight: 700; font-size: 2.3rem; line-height: 1; color: var(--accent); }
+.d-agenda li > div { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.d-agenda b { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1.1; }
+.d-agenda small { font-size: 1.1rem; line-height: 1.25; color: var(--muted); }
+.d-agenda u { text-decoration: none; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); white-space: nowrap; }
+.d-agenda figure { position: relative; margin: 0; border-radius: 0.3rem; overflow: hidden; }
+.d-agenda figure img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
