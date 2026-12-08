@@ -74,7 +74,7 @@
   if ($("chain")) {
     // the buyer on the left; her thoughts on the right, one per click, each with what research calls it
     $("chain").innerHTML = !(F.chain || []).length ? EMPTY :
-      '<div class="who"><span class="d-buyer"></span><b>The buyer</b><span class="d-src">The lines are our wording. The research is under each one.</span></div><div class="bubs">' + F.chain.map(function (x, i) {
+      '<div class="who"><span class="d-buyer"></span><b>The buyer</b><span class="d-src">The lines are our wording.</span></div><div class="bubs">' + F.chain.map(function (x, i) {
         return '<div class="bub step' + (i === F.chain.length - 1 ? " last" : "") + '"><q>' + esc(x.q || x.t) + "</q><small>" + esc(x.s || "") + (x.src ? " <i>\u00b7 " + esc(x.src) + "</i>" : "") +
           (x.game ? ' <span class="d-tag room">' + esc(x.game) + "</span>" : "") + "</small></div>";
       }).join("") + "</div>";
@@ -91,10 +91,9 @@
           (co.img ? '<div class="tp" role="img" aria-label="' + esc(co.alt || co.name) + '" style="background-image:url(' + esc(co.img) + ")" + (co.pos ? ";background-position:" + esc(co.pos) : "") + '"></div>' : "") +
           (co.name ? '<div class="tc"><b>' + esc(co.name) + (co.tag ? " <u>" + esc(co.tag) + "</u>" : "") + "</b>" + esc(co.t) + "</div>" : "") + "</div>";
       }).join("") + "</div>" +
-      // one source line for the whole slide, test by test, then the companies
-      '<div class="d-src" style="margin-top:0.5rem">Tests. ' + F.fit.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(x.src) : ""; }).filter(Boolean).join(" \u00b7 ") + "." +
-      " Companies. " + F.fit.map(function (x) { return x.co && x.co.src ? esc(x.co.src) : ""; }).filter(Boolean).join("; ") + "." +
-      (F.fit.some(function (x) { return x.co && x.co.img; }) ? " Photos: last slide." : "") + "</div>";
+      // one source line for the whole slide: the companies, then the two photo credits
+      '<div class="d-src" style="margin-top:0.5rem">The four tests are our own grouping. Companies: ' + F.fit.map(function (x) { return x.co && x.co.src ? esc(x.co.src) : ""; }).filter(Boolean).join("; ") + "." +
+      (F.fitPhotos ? " " + esc(F.fitPhotos) : "") + "</div>";
   }
 
   function story(el, cs, art) {
@@ -113,7 +112,7 @@
     $("playbook").innerHTML = !(F.playbook || []).length ? EMPTY : '<div class="d-play">' + F.playbook.map(function (x, i) {
       return '<div class="step"><i>' + (i + 1) + "</i><b>" + esc(x.t) + "</b>" + (x.watch ? "<span><em>Watch out: </em>" + esc(x.watch) + "</span>" : "") + "</div>";
     }).join("") + "</div>" +
-      '<div class="d-src pb-src">Sources. ' + F.playbook.map(function (x, i) { return x.src ? (i + 1) + ": " + esc(String(x.src).replace(/\.$/, "")) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>";
+      (F.playbook.some(function (x) { return x.src; }) ? '<div class="d-src pb-src">' + F.playbook.map(function (x, i) { return x.src ? "Step " + (i + 1) + ": " + esc(String(x.src).replace(/\.$/, "")) : ""; }).filter(Boolean).join(" \u00b7 ") + ".</div>" : "");
   }
 
   // references: split over the reference slides
