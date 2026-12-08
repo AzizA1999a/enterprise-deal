@@ -36,12 +36,6 @@
     return '<div class="card buyer' + (small ? " small" : "") + '"><div class="label">Case ' + g.round + " of " + g.rounds + (c.place ? " · " + esc(c.place) : "") + " · name hidden" +
       '</div><div class="quote">' + esc(c.title) + "</div>" + (small ? "" : '<p class="story">' + esc(c.story) + "</p>") + "</div>";
   }
-  // The group task later in the talk: this table's card.
-  function taskCard(st) {
-    var sit = S.cards.situations || [], mine = sit.length ? sit[(st.team.no - 1) % sit.length] : null;
-    return mine ? '<div class="card stack"><div class="label">For the group task later · table ' + st.team.no + "'s card</div><p><b>You have:</b> " + esc(mine.has) + "</p><p><b>You lack:</b> " + esc(mine.lacks) + "</p></div>" : "";
-  }
-
   // ---------- before round 1 ----------
   function briefing(st) {
     var T = st.team;
@@ -87,7 +81,7 @@
       '<div class="card stack"><div class="label">What they did</div><p>' + esc(R.did || "") + '</p><div class="label" style="margin-top:10px">What happened</div><p>' + esc(R.then || "") + "</p></div>" +
       '<div class="card result ok"><div class="label">What we take from it</div><p>' + esc(R.lesson || "") + "</p></div>" +
       '<p class="muted" style="font-size:0.8em;margin:10px 2px">Source: ' + esc(R.src || "") + "</p>" + mine(st) +
-      (last ? '<div class="card note" style="text-align:center"><p>That was the last case. Thank you for deciding.</p></div>' + taskCard(st)
+      (last ? '<div class="card note" style="text-align:center"><p>That was the last case. Thank you for deciding.</p></div>'
             : '<div class="card note" style="text-align:center"><div class="bigname">Case ' + (g.round + 1) + " comes later.</div><p>Keep this page open. It appears here when the presenter opens it.</p></div>");
   }
 

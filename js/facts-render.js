@@ -95,7 +95,7 @@
       '<div class="d-tests">' + F.fit.map(function (x, i) {
         var co = x.co || {};
         return '<div class="d-test step' + (co.fit === "poor" ? " poor" : co.fit === "lost" ? " lost" : "") + '">' +
-          '<div class="tq"><div class="crit"><i class="num">' + (i + 1) + "</i>" + esc(x.crit || "") + '</div><div class="q">' + esc(x.test) + '</div><div class="go"><b>Go when: </b>' + esc(x.yes) + "</div></div>" +
+          '<div class="tq"><div class="crit"><i class="num">' + (i + 1) + "</i>" + esc(x.crit || "") + '</div><div class="q">' + esc(x.test) + "</div></div>" +
           (co.img ? '<div class="tp" role="img" aria-label="' + esc(co.alt || co.name) + '" style="background-image:url(' + esc(co.img) + ")" + (co.pos ? ";background-position:" + esc(co.pos) : "") + '"></div>' : "") +
           (co.name ? '<div class="tc"><b>' + esc(co.name) + (co.tag ? " <u>" + esc(co.tag) + "</u>" : "") + "</b>" + esc(co.t) + "</div>" : "") + "</div>";
       }).join("") + "</div>" +

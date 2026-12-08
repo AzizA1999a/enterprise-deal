@@ -93,6 +93,11 @@
     D.played = !!back;
     D.timed = !!back;
     D.sure = 0;
+    // the sellers-and-buyers slide: its screen is loaded one slide early, and "m=CODE" in the address shows a game hosted elsewhere
+    slides.forEach(function (sl, n) {
+      var f = sl.querySelector("iframe.d-market[data-src]");
+      if (f && n <= D.i + 1) { var m = ui.qs("m"); f.src = f.getAttribute("data-src") + (m ? "&g=" + encodeURIComponent(m) : ""); f.removeAttribute("data-src"); }
+    });
     renderLive();
   }
   // ---------- one button does everything (a remote clicker only has "next" and "back") ----------
@@ -128,6 +133,15 @@
     if (t && !D.timed) { D.timed = true; if (!t.running && t.left > 0) { t.running = true; t.last = Date.now(); paint(t); } return; }
     var hidden = s.querySelector(".step:not(.shown)");
     if (hidden) { hidden.classList.add("shown"); return; }
+    // the sellers-and-buyers slide: that game's own screen takes the press while it has a step to run
+    var mk = s.querySelector("iframe.d-market");
+    if (mk) {
+      var mw = null, used = false;
+      try { mw = mk.contentWindow && typeof mk.contentWindow.marketNext === "function" ? mk.contentWindow : null; } catch (e) { /* another origin */ }
+      if (mw) { try { used = !!mw.marketNext(); } catch (e) { /* the game's screen failed: the deck moves on */ } if (used) return; }
+      // the game's screen is still loading: this press waits for it, a second one within four seconds moves on
+      else if (Date.now() - (D.mkWait || 0) > 4000) { D.mkWait = Date.now(); return; }
+    }
     var a = gameStep(s);
     if (a) {
       if (Date.now() < (D.lock || 0)) return;              // the last step is still on its way to the server
@@ -154,7 +168,11 @@
     // a focused button would also take Space or Enter as a click: the clicker's key must do one thing only
     if (ev.target && ev.target.tagName === "BUTTON" && (k === " " || k === "Enter")) ev.target.blur();
     if (film && k === " " && howBox) return;                 // the how-to film: Space pauses it (handled further down)
-    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") { ev.preventDefault(); next(); }
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") {
+      ev.preventDefault();
+      // on the sellers-and-buyers slide a held key is one press: its steps (open, close) must not run by accident
+      if (!(ev.repeat && slides[D.i] && slides[D.i].querySelector("iframe.d-market"))) next();
+    }
     else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { ev.preventDefault(); prev(); }
     else if (film) return;
     else if (k === "Home") show(0, false);
@@ -233,7 +251,7 @@
 
   // What a room writes cannot be known in advance: shrink this room's boxes until the slide holds them.
   function fitRoom(s, stKey) {
-    var body = s.querySelector(".body") || s, els = s.querySelectorAll("[data-panel], [data-tablecards]");
+    var body = s.querySelector(".body") || s, els = s.querySelectorAll("[data-panel]");
     var key = D.i + "|" + stKey + "|" + body.textContent.length;
     if (!els.length || s.__fit === key) return;
     s.__fit = key;
@@ -262,15 +280,6 @@
     Array.prototype.forEach.call(s.querySelectorAll("[data-panel]"), function (el) {
       var name = el.getAttribute("data-panel"), html = D.st && V.panels[name] ? V.panels[name](D.st) : "";
       setHtml(el, name + stKey, html || empty(el.getAttribute("data-empty") || "Filled in class with your answers."));
-    });
-    // the group task: one card per table (the tables in this game, or every card when no game is running)
-    Array.prototype.forEach.call(s.querySelectorAll("[data-tablecards]"), function (el) {
-      var sit = (D.cards && D.cards.situations) || [];
-      var teams = pub && pub.teams && pub.teams.length ? pub.teams.slice().sort(function (a, b) { return a.no - b.no; }) : sit.map(function (_, i) { return { no: i + 1, name: "" }; });
-      setHtml(el, "tc" + JSON.stringify(teams.map(function (t) { return [t.no, t.name]; })) + sit.length, !sit.length ? "" : teams.map(function (t) {
-        var x = sit[(t.no - 1) % sit.length];
-        return "<div><i>" + t.no + "</i><p>" + esc(x.has) + "<span><b>Lacks:</b> " + esc(x.lacks) + "</span></p></div>";
-      }).join(""));
     });
     // slide 8: how many tables took each of case 1's moves (nothing is written when there is no game)
     Array.prototype.forEach.call(s.querySelectorAll("[data-move]"), function (el) {
@@ -304,7 +313,7 @@
         host = { code: r.code, pin: newPin };
         store.setItem("b2bsim.host", JSON.stringify(host));
         D.code = r.code; D.pub = undefined; D.st = null;
-        try { history.replaceState(null, "", location.pathname + "?g=" + r.code + location.hash); } catch (e) { /* ignore */ }
+        try { history.replaceState(null, "", location.pathname + "?g=" + r.code + (ui.qs("m") ? "&m=" + encodeURIComponent(ui.qs("m")) : "") + location.hash); } catch (e) { /* ignore */ }
         refresh();
       }, function (e) { D.msg = B2B.errorText(e); renderLive(); });
     } else if (a === "start") {
@@ -485,7 +494,6 @@
   Promise.all([ui.loadJson("data/cards.json"), ui.loadJson("data/benchmarks.json").catch(function () { return {}; }), ui.loadJson("data/room.json").catch(function () { return null; })]).then(function (r) {
     D.cards = r[0];
     D.frozen = r[2] && r[2].pub && r[2].pub.full ? r[2] : null;
-    Array.prototype.forEach.call(document.querySelectorAll("[data-company]"), function (el) { if (r[0].company) el.textContent = r[0].company; });
     V.init(r[0], r[1]);
     show(start - 1, start > 1);             // the deck opens on the cover; a link to any other slide opens it with everything on it (for rehearsing)
     D.played = false; D.timed = false;      // the slide the deck opens on still has its film and its timer to come

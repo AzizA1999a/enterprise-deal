@@ -115,7 +115,7 @@ window.B2B_FACTS = {
       no: "A one-off purchase.",
       co: { img: "art/photos/datadog-stand.jpg", alt: "Datadog's stand at a trade show, 2018", pos: "80% 40%", name: "Datadog", fit: "good", tag: "Passed it", t: "Existing customers spent 146% of the year before.", src: "Datadog, Form S-1, 2019" } }
   ],
-  // Credit for the two photos on slide 19 whose licence asks for the maker's name.
+  // Credit for the two photos on slide 18 whose licence asks for the maker's name.
   fitPhotos: "Photos: the cars, Better Place, CC BY 2.0; the CrowdStrike building, Coolcaesar, CC BY 4.0.",
   // ================= 4. Where does it fall short? =================
   limits: [
@@ -126,7 +126,7 @@ window.B2B_FACTS = {
     { n: "2025", t: "Celonis sued SAP, the partner that agreed to resell it in 2015.",
       src: "O'Donnell, TechTarget, March 2025: a dispute over access to data. E-3 Magazin, 2015." }
   ],
-  // Case 3 is GT Advanced and Apple (data/cards.json). This is the second failure, shown after it: a real start-up whose large company said yes.
+  // Case 2 is GT Advanced and Apple (data/cards.json). This is the second failure, shown after it: a real start-up whose large company said yes.
   failures: [
     { title: "Quixey, a start-up, and Alibaba",
       img: "art/photos/alibaba-hangzhou.jpg", cap: "Alibaba head office, Hangzhou", by: "Thomas Lombard, CC BY-SA 3.0", pos: "50% 55%",
@@ -148,7 +148,7 @@ window.B2B_FACTS = {
   ],
   // One line under "Our reading" on the same slide: a second firm, on proof.
   futureNote: "Forrester, 2026: 2 in 3 providers will lose deals over claims buyers cannot verify.",
-  // Five short steps. The watch-outs are spoken (script, slide 23); one source line sits under the list.
+  // Five short steps. The watch-outs are spoken (script, slide 22); one source line sits under the list.
   playbook: [
     { t: "Pick one kind of buyer with one problem.", src: "D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in." },
@@ -164,22 +164,18 @@ window.B2B_FACTS = {
     "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 5.",
     "The game screens on slide 6 are screenshots of our own classroom activity.",
     "Rufus46. (2016). *Wittelsbacherplatz, Siemens Konzernzentrale, M\u00fcnchen (1)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Wittelsbacherplatz_Siemens_Konzernzentrale_Muenchen-1.jpg Slide 7.",
-    "McKay, S. (2016). *Bishop's Square, Spitalfields* [Photograph]. Geograph, via Wikimedia Commons. CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Bishop%27s_Square,_Spitalfields_-_geograph.org.uk_-_5155457.jpg Slide 14. The address is from Companies House: Allen & Overy's registered office was One Bishops Square until October 2026.",
-    "Blume, M. (2019, April 27). *CMA CGM Kerguelen, Container Terminal Burchardkai, Hamburg (P1080471)* [Photograph]. Wikimedia Commons. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:CMA_CGM_Kerguelen,_Container_Terminal_Burchardkai,_Hamburg_(P1080471).jpg Slide 17.",
-    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 19.",
-    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 19.",
-    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 19. CrowdStrike's former head office.",
-    "Raysonho. (2018). *Datadog at AWS Toronto Summit 2018* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:DatadogAWSTorontoSummit.jpg Slide 19.",
-    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 20. Not a GT Advanced crystal.",
-    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 20.",
-    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 21.",
+    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 18.",
+    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 18.",
+    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 18. CrowdStrike's former head office.",
+    "Raysonho. (2018). *Datadog at AWS Toronto Summit 2018* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:DatadogAWSTorontoSummit.jpg Slide 18.",
+    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 19. Not a GT Advanced crystal.",
+    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 19.",
+    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 20.",
     "The door on slides 4 and 9 is an illustration, made with an AI image tool (Higgsfield) and shown here in the deck's two colours."
   ],
 
   // ================= References (APA 7) =================
   sources: [
-    "Ahn, J., Khandelwal, A. K., & Wei, S.-J. (2011). The role of intermediaries in facilitating trade. *Journal of International Economics, 84*(1), 73-85. https://doi.org/10.1016/j.jinteco.2010.12.003",
-    "Allen & Overy. (2023, February 15). *A&O announces exclusive launch partnership with Harvey* [Press release]. https://www.aoshearman.com/en/news/ao-announces-exclusive-launch-partnership-with-harvey",
     "Almquist, E., Cleghorn, J., & Sherer, L. (2018, March-April). The B2B elements of value. *Harvard Business Review, 96*(2), 72-81. https://www.bain.com/insights/the-b2b-elements-of-value-hbr/",
     "Amazon.com, Inc. (2016). *Form 10-K for the fiscal year ended December 31, 2015*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1018724/000101872416000172/amzn-20151231x10k.htm",
     "Amazon.com, Inc. (2026). *Form 10-K for the fiscal year ended December 31, 2025*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
@@ -189,7 +185,6 @@ window.B2B_FACTS = {
     "Baumg\u00e4rtner, L. D., Stoffregen, R., Soluk, J., Kammerlander, N., & Gimmy, G. (2025). Harnessing the innovative potential of start-ups for corporate entrepreneurship in incumbent firms: A study of asymmetric buyer-supplier relationships. *R&D Management, 55*(3), 772-794. https://doi.org/10.1111/radm.12726",
     "Boston Consulting Group. (2019, June 13). *After the honeymoon ends: Making corporate-startup relationships work*. https://www.bcg.com/publications/2019/corporate-startup-relationships-work-after-honeymoon-ends",
     "Bruce, I., & Stone, Z. (2024, January 24). *Are B2B buyers cowards? The importance of trust*. Forrester. https://www.forrester.com/blogs/are-b2b-buyers-cowards/",
-    "Canton Fair. (2026, November 5). *140th Canton Fair closes with record overseas buyer attendance, highlighting global trade confidence* [Press release]. PR Newswire. https://en.prnasia.com/releases/apac/140th-canton-fair-closes-with-record-overseas-buyer-attendance-highlighting-global-trade-confidence-554910.shtml",
     "CEB Marketing Leadership Council. (2013). *From promotion to emotion: Connecting B2B customers to brands*. The Corporate Executive Board Company.",
     "Celonis. (n.d.). *Siemens + Celonis*. https://www.celonis.com/solutions/stories/siemens-digital-transformation-process-mining",
     "Chandrasekaran, A. (2026, January 26). *Why half of GenAI projects fail: Avoid these 5 common mistakes*. Gartner. https://www.gartner.com/en/articles/genai-project-failure",
@@ -224,7 +219,5 @@ window.B2B_FACTS = {
     "Shopify Inc. (2026, February 11). *Shopify's standout 2025: The launchpad for a new era of commerce in 2026* [Press release]. https://www.sec.gov/Archives/edgar/data/1594805/000159480526000006/exhibit991pressreleaseq420.htm",
     "The Office. (2020, March 31). *Chili's meeting - The Office US* [Video]. YouTube. https://www.youtube.com/watch?v=vYWwfdb2A88",
     "Tully, T., Redfern, J., Das, D., & Xiao, D. (2026, November 3). *2026: The state of enterprise AI*. Menlo Ventures. https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/",
-    "World Trade Organization. (n.d.-a). *Information note on trade in intermediate goods: Fourth quarter 2023*. https://www.wto.org/english/res_e/statis_e/miwi_e/info_note_2023q4_e.pdf",
-    "World Trade Organization. (n.d.-b). *Trade finance*. https://www.wto.org/english/thewto_e/coher_e/tr_finance_e.htm"
   ]
 };

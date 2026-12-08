@@ -13,7 +13,7 @@ window.B2B_CONFIG = {
   team: ["Aziz", "Karina", "Marc", "Taylor"],
 
   // ---------------------------------------------------------------- the game
-  // "What would you do?" The class is split into teams (tables). There are three cases: real companies at a
+  // "What would you do?" The class is split into teams (tables). There are two cases (a separate sellers-and-buyers game, in market/, sits between them on slide 14): real companies at a
   // turning point, with the name hidden. For each case every table picks one move and writes one sentence
   // saying why. Then the screen shows how the room split, and two tables that chose differently explain.
   // Last, the presenter shows what the company really did, with its source. No points and no winner.
@@ -25,7 +25,7 @@ window.B2B_CONFIG = {
   extendSeconds: 30,         // the "+30 s" button
 
   game: {
-    rounds: 3,               // one case per round (data/cards.json needs at least this many cases)
+    rounds: 2,               // one case per round (data/cards.json needs at least this many cases)
     limit: 140               // longest reason, in characters
   },
 

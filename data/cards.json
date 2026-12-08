@@ -1,42 +1,7 @@
 {
-  "_readme": "DRAFT wording for the game. Rewrite freely, but keep every fact in a case as its source states it. 'cases' are the three real companies, one per round, in order. For each: 'place' and 'title' and 'story' set the scene with the name hidden; 'ask' is the decision; 'options' are the moves a table can choose (two to five; 'way' is optional and ties a move to one of the four ways in, or to price: trust, proof, step, partner, price); 'talk' is the question on the screen while two tables explain; 'reveal' is what really happened: 'name' (the company, short), 'who' (both names, after \"This was\"), 'did', 'then', 'lesson' (our reading) and 'src' (the source, shown on the screen). 'samples' are the reasons simulated tables write in demo mode ('pick' is the number of the option, counting from 1); they never appear in a real class. 'rules' are the three lines shown while the tables settle. 'ways' are the titles used on the slides for the four ways in and price. 'company' and 'situations' belong to the group task later in the talk: table 1 gets the first card, table 2 the second, and so on; they are invented. 'sellers' are start-up names stored with each team. They are no longer shown anywhere: in the cases a table plays the real company, and in the group task its card is the table number.",
-  "company": "Northgate Bank",
-  "situations": [
-    {
-      "has": "An investor who sits on a bank's board.",
-      "lacks": "No paying customer yet."
-    },
-    {
-      "has": "Two paying customers, both small firms.",
-      "lacks": "No security certificate."
-    },
-    {
-      "has": "A security certificate, finished last month.",
-      "lacks": "Nobody at the bank knows your name."
-    },
-    {
-      "has": "A listing on the cloud marketplace the bank already buys from.",
-      "lacks": "Cash for only four months."
-    },
-    {
-      "has": "A founder who worked in banking for ten years.",
-      "lacks": "A product that is three months old."
-    },
-    {
-      "has": "A free version that 200 of the bank's employees already use.",
-      "lacks": "No senior person there has heard of it."
-    },
-    {
-      "has": "Cash for eighteen months.",
-      "lacks": "No contacts and no customers."
-    },
-    {
-      "has": "One large retailer as a reference customer.",
-      "lacks": "The bank wants a reference from another bank."
-    }
-  ],
+  "_readme": "DRAFT wording for the game. Rewrite freely, but keep every fact in a case as its source states it. 'cases' are the two real companies, one per round, in order (a third, Harvey and Allen & Overy, was case 2 until 8 December, when the sellers-and-buyers game in market/ took its place). For each: 'place' and 'title' and 'story' set the scene with the name hidden; 'ask' is the decision; 'options' are the moves a table can choose (two to five; 'way' is optional and ties a move to one of the four ways in, or to price: trust, proof, step, partner, price); 'talk' is the question on the screen while two tables explain; 'reveal' is what really happened: 'name' (the company, short), 'who' (both names, after \"This was\"), 'did', 'then', 'lesson' (our reading) and 'src' (the source, shown on the screen). 'samples' are the reasons simulated tables write in demo mode ('pick' is the number of the option, counting from 1); they never appear in a real class. 'rules' are the three lines shown while the tables settle. 'ways' are the titles used on the slides for the four ways in and price. 'company' and 'situations' belong to the group task later in the talk: table 1 gets the first card, table 2 the second, and so on; they are invented. 'sellers' are start-up names stored with each team. They are no longer shown anywhere: in the cases a table plays the real company, and in the group task its card is the table number.",
   "rules": [
-    "Three real companies, one at a time. Each is at a turning point. The names stay hidden.",
+    "Two real companies, one at a time. Each is at a turning point. The names stay hidden.",
     "Your table is the founder. Pick one move and write one sentence: why.",
     "Tell us why you chose it. Tables that chose differently explain. Then you see what the company really did."
   ],
@@ -127,78 +92,6 @@
         {
           "pick": 1,
           "text": "Our professor knows a manager there, and one warm call beats a hundred cold ones."
-        }
-      ]
-    },
-    {
-      "place": "Late 2022",
-      "title": "A large international law firm is interested in your AI assistant for lawyers.",
-      "story": "You are a start-up. The firm has thousands of lawyers, and a mistake in legal work is expensive. You can ask the firm for one thing.",
-      "ask": "What do you ask for?",
-      "options": [
-        {
-          "title": "A contract for the whole firm",
-          "sub": "Sign now, while they are interested"
-        },
-        {
-          "title": "A trial with real lawyers",
-          "sub": "They use it first; nobody signs yet",
-          "way": "step"
-        },
-        {
-          "title": "Their name in public",
-          "sub": "An announcement that opens other doors",
-          "way": "proof"
-        },
-        {
-          "title": "Their money",
-          "sub": "The firm invests in your start-up",
-          "way": "partner"
-        }
-      ],
-      "talk": "Which of these is easiest for the firm to say yes to? Which helps you most?",
-      "reveal": {
-        "beats": [{ "big": "Nov 2022", "t": "A beta starts." }, { "big": "~40,000", "t": "questions, from about 3,500 lawyers" }, { "big": "Feb 2023", "t": "Only then: the partnership is announced." }],
-        "pics": [{ "src": "art/photos/bishops-square-london.jpg", "cap": "Bishops Square, London: Allen & Overy's address in 2023", "by": "Stephen McKay, CC BY-SA 2.0", "pos": "50% 55%" }],
-        "name": "Harvey",
-        "who": "Harvey, and the firm was Allen & Overy",
-        "did": "A beta that started in November 2022.",
-        "then": "About 3,500 lawyers asked about 40,000 questions. Only then, in February 2023, did the firm announce the partnership.",
-        "lesson": "The firm tried it for about three months before it announced the partnership.",
-        "src": "Allen & Overy press release, 15 Feb 2023. The buyer's own account. The takeaway is ours."
-      },
-      "samples": [
-        {
-          "pick": 2,
-          "text": "Lawyers trust what they have tried themselves, not what a start-up promises."
-        },
-        {
-          "pick": 1,
-          "text": "Interest fades fast, so we sign while the partners are still excited."
-        },
-        {
-          "pick": 3,
-          "text": "With their name on our site, every other firm takes our call."
-        },
-        {
-          "pick": 2,
-          "text": "A trial lets them find our mistakes before those mistakes reach a client."
-        },
-        {
-          "pick": 4,
-          "text": "If they own a piece of us, they have a reason to make it work."
-        },
-        {
-          "pick": 2,
-          "text": "No partner has to put a signature at risk for a trial."
-        },
-        {
-          "pick": 3,
-          "text": "One famous customer is worth more than a year of advertising."
-        },
-        {
-          "pick": 1,
-          "text": "A trial with no contract can run forever and pay nothing."
         }
       ]
     },

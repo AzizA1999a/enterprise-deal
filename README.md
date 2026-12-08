@@ -4,13 +4,16 @@ Slides with a live classroom activity about marketing a start-up to a large comp
 phones and tap the number of the table they are sitting at; each table becomes a team, so nobody has to move
 (the app can also split the class at random instead).
 
-The activity is called "What would you do?". Three times in the talk the room gets a real company at a
+The activity is called "What would you do?". Twice in the talk (slides 7 and 19) the room gets a real company at a
 turning point, with the name hidden. Each table picks one move and writes one sentence: why. The screen then
 shows how the room split and every table's reason, and names two tables that chose differently so they can
 explain. Only then does it show what the company really did, with its source.
 
 Nobody votes, and there are no points and no winner. Afterwards the slides put what the tables wrote next
 to the research.
+
+Between the two cases, on slide 14, the class plays a second, separate game: **Sellers and buyers** (see
+"Sellers and buyers: the second game" below). It has its own pages in `market/`, its own host page and its own game code.
 
 ## The pages
 
@@ -26,6 +29,47 @@ One window must stay open and in front for the whole game, because it runs the a
 the class into teams, late joiners, opening and closing each round on the clock): either the presentation or the host panel. If both
 are open in the same browser, only one of them does that work.
 
+## Sellers and buyers: the second game (slide 14)
+
+On 8 December Aziz asked for the first game of this project back, in place of case 2 and on its own host page:
+"the game that we made at the beginning which is sellers and buyers ... build the latest version we built", then
+"make in a different host web page". It is the version of 23 November (commit `38cf14e`), restored into `market/`:
+
+| Page | Who uses it | File |
+|---|---|---|
+| Player | every student, on a phone (slide 14 shows the QR code) | `market/index.html` |
+| Host panel | the presenting computer, or a teammate's device | `market/host.html` |
+| Projector | shown inside slide 14; also opens by itself | `market/screen.html` |
+
+**How it plays.** Every student is one person: a start-up seller or a buyer at a large company (about 60% sellers).
+45 seconds to read the role card, then a 5-minute market on foot. A seller asks a buyer what matters, writes a term
+sheet on the phone, and needs the buyer's desk number to send it; the buyer signs one deal or stays with the current
+supplier. A seller has six tokens (a small team's time) and cannot give everything to everyone. Each buyer's current
+supplier is played by the computer and makes counter-offers. Then one exit question, and the results.
+Every company in it is invented, and the screen says so. The role cards in `market/data/cards.json` are drafts.
+
+**Before class.** On the presenting computer open `market/host.html` and press Create game. Slide 14 then shows that
+game (it reads the code from this browser). Leave the host page open in another tab. The class joins with a second
+scan when the talk reaches slide 14: it is not the same game as the cases.
+
+**In class, with the clicker.** On slide 14 "next" deals the roles, opens the market at once (it also opens by itself
+after the 45 seconds), closes it early (two presses within four seconds; it also closes by itself at zero), shows the
+results, and then moves to slide 15. A teammate can do the same from `market/host.html` on another device ("Return to
+a game", with the code and PIN); in that case open the slides with `?m=CODE` so slide 14 shows that game. Run it from
+one place, not two: the page that runs it also plays the suppliers' account managers.
+
+**What is different from 23 November.** Its own folder and its own saved-data names (`b2bmkt.*`), so it cannot clash
+with the case game in the same browser. Today's colours and fonts (`../css/theme.css`) and a calm layer
+(`market/css/calm.css`: no hard shadows, thin rules). No generated pictures on the phones. Briefing 45 s and market
+300 s (`market/js/config.js`; it was 60 s and 480 s when this game opened the talk). Empty benchmark slots show
+nothing. The projector page runs the automatic steps when the game was created in the same browser, and a hidden
+tab hands that job to the visible one (`leader` in `market/js/driver.js`). No database change: the functions this
+game calls (`sim_host`, `sim_offer`, `sim_decide` and the rest of `supabase/schema.sql` to `004_tokens.sql`) were
+never removed.
+
+**Checks.** `node market/test/simulate.js 28 20` (offline rules), `node market/test/online.js 26 40` (one short game
+against the live database; delete the game it prints afterwards).
+
 ## How the slides follow the assignment brief
 
 A context slide (what we present and why), the hook (the first case) and a one-slide roadmap, then the six required sections in order: 1 what it is and why
@@ -38,19 +82,19 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
 1. Open `host.html`, press **Create game**, then **Open the presentation**. Move that window to the
    projector and press **F** for full screen.
 2. Arrow keys (or a clicker) move through the slides. Some slides reveal one item per click.
-3. On a case slide (5, 11 and 16), small controls sit at the bottom left. They are faint until you point at
-   them. On slide 6: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
+3. On a case slide (7 and 19), small controls sit at the bottom left. They are faint until you point at
+   them. On slide 7: **−** and **+** set the number of tables, then **Start**. For each case: **+30 s**,
    **Time is up: show the room's split**, **Show what really happened**. On the next case's slide:
-   **Open case 2** (or 3). A case never opens by itself, and each case stays on its own slide: when the game is
+   **Open case 2**. A case never opens by itself, and each case stays on its own slide: when the game is
    on another case, the controls say which slide and offer a button that goes there.
-4. Students scan the QR code on slide 6, type their name and tap their table number.
+4. Students scan the QR code on slide 7, type their name and tap their table number.
 5. The "Your answers" boxes on later slides fill in from the answers as the talk goes on.
 6. In the host panel, **Download CSV files** saves every answer, every player and the event log.
    **Reset game** clears players and results but keeps the game code.
 
 ## How the game is played
 
-- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 6): students tap their
+- **The split.** Two ways, chosen in the lobby (host panel, or the − and + on slide 7): students tap their
   table number and each table becomes a team (the default, eight tables at most), or the app splits everyone
   evenly at random and people move to sit together. A late joiner is asked which table they are at.
 - **A case has three steps.**
@@ -64,7 +108,7 @@ in APA format on the last slides. The wording is a draft for the team to rewrite
      (`reveal` on each case), beside what this room chose. It stays until the host opens the next case from
      that case's slide.
 - **The host can hide an answer** from the host panel while tables decide; it then stays off the screen.
-- **After the last case** each phone shows its table's card for the group task (`situations`).
+- **After the last case** each phone says thank you and stays there. (Until 8 December it showed a card for the group task; that task is now one question on slide 21 and needs no phone.)
 
 ## Rehearsing alone (demo mode)
 
@@ -90,7 +134,7 @@ game, choose **Live** on the host panel's first screen.
 
 | File | What it controls |
 |---|---|
-| `data/cards.json` | The three cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen, the group-task cards (`situations`) and start-up names (`sellers`, stored with each table but no longer shown: in the cases a table plays the real company). Slide 6 of the deck repeats case 1's five choices in the same order, so change both together; `test/simulate.js` fails if they differ. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
+| `data/cards.json` | The two cases (`cases`: the story, the question, the choices, the question for the room, what really happened and its source, and the sample answers simulated tables use), the three rules on the briefing screen and start-up names (`sellers`, stored with each table but no longer shown: in the cases a table plays the real company). Slide 8 of the deck repeats case 1's five choices in the same order, so change both together; `test/simulate.js` fails if they differ. The wording is a draft to rewrite. The facts in `reveal` come from `js/facts.js`: do not change one without its source. |
 | `data/benchmarks.json` | The "Real world" line under each dashboard metric. Empty until you fill it in. |
 | `css/theme.css` | The colour palette and fonts, for every page: warm off-white, charcoal, one deep green, serif headlines. |
 | `css/look.css` | The slides' calmer structure (also used by the projector page): open columns under a thin rule instead of boxes, plain labels instead of pills, plain numerals instead of circles. Applies to pages with `<html class="lk">`. Remove that class and the old boxed layout comes back in the new colours. |
@@ -100,7 +144,7 @@ game, choose **Live** on the host panel's first screen.
 | `art/` | The pictures. Real ones: our own ad and a still from it (`art/ad/`), and two screenshots of the game on a phone (`art/phone-table.jpg`, `art/phone-case1.jpg`). Ten photos of real places and things from Wikimedia Commons (`art/photos/`, each credited on the last slide). One illustration is still used on the slides: the door (`hero.jpg`, made with Higgsfield), because the roadmap is a walk to that door. The other illustrations are no longer on any slide. |
 
 After editing, reload the pages (and redeploy if the site is hosted). Each page loads its scripts and styles with a version stamp
-(`?v=...`). When a `js/` or `css/` file changes, change that stamp in all five HTML pages and in `version.json`, so no
+(`?v=...`). When a `js/` or `css/` file changes, change that stamp in all eight HTML pages (five here, three in `market/`) and in `version.json`, so no
 browser keeps an old copy. Every open page compares its own stamp with `version.json` once a minute: a phone
 reloads itself, and the host panel, slides and projector show a red bar with a Reload button.
 
@@ -285,6 +329,9 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **The question is the group's own, word for word** (Aziz: "this is our question leave it as it is"): "How a start-up can reach big players to sell their products and services. (B2B marketing)", with "Group 4" on slides 1 and 3. It is on slides 3 and 23 and in the script. Do not rephrase it.
 - **Slide 1 is now "What is B2B?", and Taylor opens the talk with it** (Aziz: "lets have a slide of definition ... what is B2B", "we should start by asking the class if one ever worked on B2B business", then "a quick intro slide at the beginning for speaker 4 with the question that I mentioned"). It opens with only a question to the class ("Has anyone here worked in a business that sells to other businesses?"); one click shows a one-line description from an American Marketing Association page, B2C beside B2B (a café example, ours), and what changes: the buyer is a group (Webster and Wind, 1972). The title with our own ad is now slide 2 (Aziz), and the group's question is still slide 3. The old "Our topic, and why" cards are gone. The deck opens slide 1 with its question only (`show(start - 1, start > 1)` in `js/deck.js`); every other slide still opens with everything on it. The opening is 1:15 where the old slide was 0:15, so with the film **the plan is 56:10 and a run 10 percent slow ends at 61:47**: 100 seconds the team still has to find. Speaking time: Aziz 10:55, Karina 12:45, Marc 11:45, Taylor 18:45; handovers at 0:01:15, 0:10:00, 0:22:45, 0:34:30 and 0:52:00.
 - An independent check of the opening (7 December) confirmed the AMA sentence word for word, the Webster and Wind reference, and every sum in the time plan. It found four slips, all fixed: the group-task cut saves 2:15, not 2:00; two notes disagreed about when to cut; the last slide said "three marketing questions" where the script says one; and a script line said the ad was "made for other companies", which nothing in the project shows.
+- **8 December: sellers and buyers replaces case 2 on slide 14.** See "Sellers and buyers: the second game" above. The case game now has two cases (`game.rounds: 2`; Celonis on slide 7, GT Advanced on slide 20, now called case 2). The Harvey case, its photo and its reference are gone (47 references). Slide 6 says "Two real companies" and its phone picture was taken again ("Case 1 of 2"). The roadmap names "Sellers and buyers" beside part 2. Script: card 14 rewritten (8:30 instead of 4:30), so the plan is 59:20 with 0:40 of margin; 10% slow is 65:16.
+- **8 December: slide 19 has no "Go when" lines** (Aziz: "delet go when"). The photos are taller and the four questions start level (`css/look.css`).
+- **8 December: slide 2 asks "Has anyone here done B2B sales?"** (Aziz's wording), and the third column now says only "The buyer is a group." (he asked to delete "Each one has something to lose."). The source line under the columns and script card 2 say the same.
 - **8 December: the name is now "B2B marketing"**, the topic, with "Group 4 · Marketing deep dive" above it. Aziz disliked "Small company, big door", and then said of "How start-ups sell to large companies": "I dont wanna replicat the question many times". The question now appears only on slides 4 and 25. Changed on the cover (9rem, two lines), in the top bar of every slide (`title` in `js/config.js`), and in the page titles of the deck, script, phone, projector and host pages. The door wording inside the deck (slide 11 and slide 23 headlines, "knock" on slides 11 and 19) is unchanged. The older note below is history.
 - **The name on the first slide is now "Small company, big door."** (Aziz: "the enterprise deal at the first slide is not good, make it less generic and more human made"). The door is the picture the whole deck already walks toward (slides 3, 7 and 9), and the group's own ad beside the title opens on a doorway. The same name is in `js/config.js` (`title`), so the top bar of every slide, the phone page and the host page show it too. The web address and the repository keep the old name (`enterprise-deal`) so the links and QR codes do not change. This is one of three titles shown to him as pictures; if he picks another, change the slide 1 line in `deck.html`, `title` in `js/config.js` and the five `<title>` tags.
 - **The team's names are in**: Aziz, Karina, Marc, Taylor (`team` in `js/config.js`, in speaking order). Wherever these notes say "speaker 2", "speaker 3" or "speaker 4" they mean Karina, Marc and Taylor.
@@ -310,13 +357,21 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
   - History on slide 9 without a source line now: the NCR sales script of 1887 (Friedman, 1999), the Leipzig sample fair of 1895 (Leipziger Messe, n.d.), Alibaba.com founded in 1999 (Alibaba Group, Form F-1, 2014). The census figures keep Hollander.
   - The full APA entries for all of these are in git history (`js/facts.js` before this change).
   - Picture credits: the slide is gone; `pictures` in `js/facts.js` stays as our record. Photos whose licence asks for a credit carry it on the slide: the case photos and slides 16 and 20 already did; slide 18 got one line (`fitPhotos`). The door picture is an AI-made illustration; that was stated only on the credits slide and is now stated nowhere in the deck.
-- **New cover photo** (Aziz, with a screenshot of the cover: "change the picture here bring something else"). The dark frame from our ad and its label "A doorway from our own ad" are gone. The cover now shows one person walking into a large glass lobby: *A person walks through a modern building lobby*, Matthew Jackson, Unsplash (Unsplash licence: free to use, no credit required), saved as `art/photos/cover-lobby.jpg` (1300 x 1950, cropped by the slide to the lower part). He approved the download and saved the file himself, because Unsplash blocks automated downloads. `art/ad/cover.jpg` deleted (nothing else used it). Photographed at three screen sizes and looked at; no overlap. Stamp `2026-12-08y`.
+- **New cover photo** (Aziz, with a screenshot of the cover: "change the picture here bring something else"). The dark frame from our ad and its label "A doorway from our own ad" are gone. The cover now shows one person walking into a large glass lobby: *A person walks through a modern building lobby*, Matthew Jackson, Unsplash (Unsplash licence: free to use, no credit required), saved as `art/photos/cover-lobby.jpg` (1300 x 1950, cropped by the slide to the lower part). He approved the download and saved the file himself, because Unsplash blocks automated downloads. `art/ad/cover.jpg` deleted (nothing else used it). Photographed at three screen sizes and looked at; no overlap. Stamp `2026-12-08z`.
 - **Slide 23 gets the price point back** (Aziz, 8 December, with a screenshot: "for the surprise part add that the price is not important part"). Three rows now, in this order: 40-60% no decision; **27th of 36** ("is where cost reduction ranked for buyer loyalty. We had assumed cost comes first.", Almquist et al., HBR, 2018, IT infrastructure buyers, loyalty and not the first purchase: the same finding as slide 17); 84%. The rows are a little smaller so three fit (`css/look.css`, end of file). Card 23 is 1:05 with three clicks. An independent check against the article confirmed the figure (40 elements less 4 table stakes = 36; cost reduction 27th on loyalty; buyers had put it first) and found two overclaims, now fixed: the script said price "is not what decides" / "not what wins the deal", but the study is about loyalty, so card 23 says "not what keeps a buyer" and card 17 says "it does not lower the buyer's risk". The cut list says dropping the two later surprises saves 0:30 (floor 50:15).
-- **Slide 7 says what it is** (Aziz, same message: "for slide 7 I still dont know what is it and why we have it"). Same layout, plainer words: kicker "Back to case 1", headline "Your five moves, in marketing terms" (was "Your five moves are the whole talk"), first row labelled "What you chose from in case 1". The "A way in" tags are gone; only Pricing keeps a tag, "Does not lower the risk". Bottom line: "Four of them lower the buyer's risk. A low price does not. Part 2 shows why." Why the slide exists: it links the case the room just played to the rest (the five moves are the four ways of slides 14 and 15, plus price on slide 17) and gives each move its marketing name. Card 7 is 0:50, ten seconds shorter, which pays for slide 23: the plan stays 54:30. Handovers move ten seconds: 0:09:35, 0:21:25, 0:33:10, 0:50:10. Stamp `2026-12-08y`.
+- **Slide 7 says what it is** (Aziz, same message: "for slide 7 I still dont know what is it and why we have it"). Same layout, plainer words: kicker "Back to case 1", headline "Your five moves, in marketing terms" (was "Your five moves are the whole talk"), first row labelled "What you chose from in case 1". The "A way in" tags are gone; only Pricing keeps a tag, "Does not lower the risk". Bottom line: "Four of them lower the buyer's risk. A low price does not. Part 2 shows why." Why the slide exists: it links the case the room just played to the rest (the five moves are the four ways of slides 14 and 15, plus price on slide 17) and gives each move its marketing name. Card 7 is 0:50, ten seconds shorter, which pays for slide 23: the plan stays 54:30. Handovers move ten seconds: 0:09:35, 0:21:25, 0:33:10, 0:50:10. Stamp `2026-12-08z`.
 - **New slide 3: "Selling to businesses: three companies you know"** (Aziz, 8 December: "add to the introduction a part that talks about how B2B grow these companies and what they were doing before and what now and how much is generated out of the B2B, if you can make it a graph ... Amazon, Nvidia, Shopify"). Taylor presents it, before the question (his choice). The slide opens with each company's start (Amazon 1995, an online shop for books; Nvidia 1993, 3D graphics for games; Shopify's founders 2004, an online snowboard shop); one click shows what each sells to businesses now, a two-bar chart and one share: AWS sales $7.9B (2015) to $129B (2025), 57% of Amazon's operating profit; Nvidia data center sales $0.3B (fiscal 2016) to $194B (fiscal 2026), 90% of revenue; Shopify revenue $0.2B (2015) to $11.6B (2025), 56 times. Every figure was read in the company's own filing (exact values are in the comment above `grew` in `js/facts.js`); seven reference entries added (48 now, print 0.7rem so two slides still hold them). An independent check confirmed every figure at the filings and led to these fixes: the headline no longer says the three "grew by" it (for Amazon AWS is 18% of sales, 57% of operating profit); the three charts share one scale (max 194) so Shopify's bar is not drawn as tall as Nvidia's; the script says "In 2015", not "ten years ago"; Nvidia's start reads as its own history page puts it; four slide numbers the renumbering had missed in the script were corrected. `js/facts-render.js`: the chart takes a prefix (`pre`), and `#grew` is drawn from `F.grew`.
 - **Everything after slide 2 moved up by one** (27 slides: 25 + references 26 and 27). Slide numbers shifted in `script.html`, `deck.html`, `js/facts.js`, `js/config.js` (film on 18, ad on 5), comments and `test/simulate.js`.
 - **No trims for it, by his choice** (asked twice: he chose "Keep both slides" over replacing the five-moves slide, then "No trims"). Plan **55:20**, margin 4:40; 10 percent fast 49:48, 10 percent slow **60:52**, which is over the 60 minutes: the old rule (plan plus 10 percent must fit) no longer holds and the script says so. Handovers: 0:02:20, 0:10:25, 0:22:15, 0:34:00, 0:51:00. Speaking: Aziz 10:25, Karina 11:50, Marc 11:45, Taylor 19:20.
 - **No instruction lines under the questions** (Aziz, 8 December, with two screenshots, "Hands up: yes, then no." and "Hands up. One of you: what did you sell, and to whom?": "delete them from the whole presentation it make the presentation looks so stupid"). The grey line under the opening question is gone from slides 2, 10, 11, 12, 19, 23 and 24, the "Hands up" line is gone from the ad slide (5), and the ad film no longer shows one beside its question (`askSub` in `js/config.js` is empty). The speaker still says them: every one is in the script card for its slide. Rule from now on: a slide shows the question only, never how the room should answer it.
+- **The four ways on the group task slide (22)** (Aziz, 8 December, with a screenshot: "maybe here you put the four ways somewhere in the slide, so they remember"). Under the three steps, a small block "The four ways": 1 Trust, 2 Show proof, 3 Shrink the first step, 4 Walk in with a partner, the same numbers and names as slides 15 and 16. It replaces the grey line "Trust · proof · a small step · a partner" under step 2. Stamp `2026-12-08z`.
+- **Group task: the tables now get feedback** (Aziz, 8 December: "my problem with this slide is how we tell them what is right and wrong, I feel the activity is not well planned"). Before, the tables reported and one general sentence followed. Now each card in `data/cards.json` (`situations`) has `ours` (our own two moves, as two of the four ways) and `why` (one line, used in the script). After the reports, the slide's click shows "Ours: 1 then 3" on every card and the box "Our two moves are on each card. No single right answer. A strong plan uses what you have, and covers what you lack." The script card has all eight with reasons, and how to judge an answer that differs (one move uses what the card has, the other covers what it lacks; "lower the price" and "do all four" are always weak). The eight readings are ours, for invented cards: 1: trust, step. 2: proof, partner. 3: partner, proof. 4: partner, step. 5: trust, step. 6: trust, proof. 7: partner, proof. 8: proof, step. Phones still show only the card, not our moves. Time unchanged (7:15). The report sentence changed too (he could not fill in the old one: "First we trust because the buyer fears we shrink the first step"): it is now "Move 1 is ___, because ___. Move 2 is ___, because ___.", which matches the two moves and the two questions used to judge them; the script gives a spoken example.
+
+- **Slide 22: the group task is now one question** (Aziz, 8 December: "change this activity with: How would you approach a prospective client from a B2B sales perspective?", then "slide 22 make an activity upon the question"). The invented bank, the eight table cards and the "two moves" are gone from the slide, the phone, `data/cards.json` (`company`, `situations`) and `js/deck.js`. The slide shows his question, word for word, with one line of context (a start-up, and a large company that has never heard of it) and a three-minute timer; on the right, three short questions each table answers in one line: who do you contact first, what do you bring, what do you ask for. After the tables report, three clicks show our own answer under each (someone they already trust; proof that it works; one small first step), which is the four ways of slides 15 and 16 in the order you would use them. Our answers are our reading, not data: the script card says how to judge a different answer. The card is 6:15 where the old one was 7:15, so the plan is 58:20 with 1:40 of margin.
+
+- **After an independent check of the game swap (8 December).** On slide 14 no press can trap the presenter any more: with fewer than two players, or with no answer from the server yet, the first press says so and a second press skips the game. A press that would leave the slide while the game runs from another device, and the press that closes the market early, both take two presses a moment apart, so a clicker that sends one press twice or a held key cannot do it. If the game's screen is still loading, the first press waits. When the main game is offline ("Start Offline"), this game is offline too. The phones get a "Back to the cases" link after the market, because slide 20 needs them in the first game again. One invented incumbent was renamed (its name contained "Giant"). In the script: card 25 reads two lines (two cases), the "three minutes behind" rule is now a minute and a half (the margin is 1:40), and the set-up list says what to do with a game left from rehearsal.
+
+- **The slide on selling abroad is deleted** (Aziz, 8 December, with a screenshot of slide 17, "Abroad: the same four ways": "delete this slide completely"). Gone with it: its script card (1:15), its four references (WTO twice, Canton Fair, Ahn et al.), the Hamburg photo and its credit, and the hand-over line on card 16, which now leads straight to price. **Everything after slide 16 moved up by one** (26 slides: 24 + references 25 and 26): price is 17, the four tests 18, case 2 is 19, the second failure 20, the group task 21, 2028 and the playbook 22, what surprised us 23, the answer 24. The entries above this one use the numbers of the day they were written. Plan: 57:05, margin 2:55; 43 references, 12 picture credits.
 
 ## Changes of 5 December 2026
 

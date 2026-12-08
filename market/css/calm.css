@@ -1,0 +1,30 @@
+/* The sellers-and-buyers game in the slides' calm look: no hard shadows, thin rules instead of heavy boxes,
+   plain numerals. Loaded after app.css on the phone, host and projector pages of this game. */
+*, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+.btn { border: 1.5px solid var(--ink); border-radius: 8px; }
+.btn:active { transform: none; opacity: 0.8; }
+.btn.primary { border-color: var(--brand); }
+.card, .s-panel, .option, .field, #sheet .panel { border: 1px solid var(--line); border-radius: 8px; }
+.card.conn { border-color: var(--accent); }
+.card.warn { border-color: var(--bad); }
+.badge { border: 1.5px solid var(--ink); border-radius: 12px; }
+.badge .desk { border: 1px dashed var(--muted); border-radius: 8px; }
+.qr { border: 1px solid var(--line); border-radius: 8px; }
+.chip.plain { border: 1px solid var(--line); font-weight: 600; }
+.progress { border: 0; }
+.giant, .reveal .big, .stat .n, .points, .code { font-weight: 700; }
+.giant { line-height: 1; }
+.s-h1 { line-height: 1.08; }
+.rules li::before { background: none; color: var(--accent); width: 2.4rem; height: auto; border-radius: 0; font-size: 2.4rem; line-height: 1; place-items: start; }
+.s-panel.counter .n, .counter .n { line-height: 1.05; }
+html.embed .sbar { display: none; }
+html.embed body { background: transparent; }
+html.embed { font-size: clamp(11px, 1.14vw, 26px); }
+html.embed .viewhost { padding: 1.4rem 2.6rem 2.2rem; }
+/* results: three open columns under a rule, no tall empty boxes */
+.reveal { align-items: start; }
+.reveal .s-panel { border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: transparent; padding: 1rem 0 0; }
+.reveal .q { font-weight: 700; }
+.reveal .big { color: var(--accent); }
+#simtag { display: none; position: fixed; left: 2.6rem; bottom: 0.6rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+html.embed.hasbots #simtag { display: block; }
