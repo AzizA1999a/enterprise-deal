@@ -220,5 +220,32 @@ html.lk .d-adhands { margin-top: auto; color: var(--muted); font-size: 1.9rem; f
 .d-agenda figure img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
 
 /* references on two slides: three columns of small print, every entry complete */
-.d-sources.tight { columns: 3; column-gap: 1.8rem; font-size: 0.78rem; line-height: 1.3; overflow-wrap: anywhere; }
+.d-sources.tight { columns: 3; column-gap: 1.8rem; font-size: 0.7rem; line-height: 1.27; overflow-wrap: anywhere; }
 .d-sources.tight li { margin-bottom: 0.24rem; padding-left: 1rem; text-indent: -1rem; }
+
+/* ---- slide 24 (what surprised us): three rows since 8 December, so each row is a little smaller than with two. */
+html.lk #fact-surprised.d-rows { gap: 0.2rem; }
+html.lk #fact-surprised.d-rows .d-fact { grid-template-columns: 24rem 1fr; padding: 0.5rem 0; column-gap: 1.6rem; }
+html.lk #fact-surprised.d-rows .d-fact .n { font-size: 4.5rem; }
+html.lk #fact-surprised.d-rows .d-fact .t { font-size: 1.95rem; }
+html.lk #fact-surprised.d-rows .d-fact .d-src { font-size: 0.95rem; margin-top: 0.45rem; }
+
+/* ---- slide 3 (selling to businesses: three companies you know): three columns under thin rules.
+   The "now" half of each column (what it sells, the chart, the share) appears with the slide's one click. */
+html.lk .d-grew { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.8rem; margin-top: 1.1rem; }
+html.lk .d-grew .g { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-top: 0.12rem solid var(--ink); padding-top: 0.8rem; }
+html.lk .d-grew .nm { font-family: var(--display); font-weight: 800; font-size: 2.7rem; line-height: 1; }
+html.lk .d-grew :is(.was, .is) { margin-top: 0.8rem; font-size: 1.4rem; font-weight: 600; line-height: 1.2; }
+html.lk .d-grew :is(.was, .is) small { display: block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.15rem; }
+html.lk .d-grew .is { color: var(--accent-text); }
+html.lk .d-grew .now { flex: 1; min-height: 0; display: flex; flex-direction: column; visibility: hidden; }
+html.lk .body:has(.d-grewtake.shown) .d-grew .now { visibility: visible; }
+html.lk .d-grew .d-chart { flex: 1; min-height: 0; height: auto; margin: 0.9rem 0 0; }
+html.lk .d-grew .d-chart .v { font-size: 2.3rem; }
+html.lk .d-grew .d-chart .b { max-width: 7rem; }
+html.lk .d-grew .d-chart .x { font-size: 1rem; }
+html.lk .d-grew .d-chart .grp:only-child .cols { margin-bottom: 1.8rem; }
+html.lk .d-grew .t { font-size: 1.2rem; font-weight: 600; line-height: 1.2; color: var(--muted); }
+html.lk .d-grew .t b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.45rem; color: var(--ink); }
+html.lk .d-grewtake { margin-top: 0.9rem; }
+html.lk .d-grewtake em { font-style: normal; color: var(--accent-text); }

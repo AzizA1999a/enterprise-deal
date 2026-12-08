@@ -36,19 +36,19 @@ window.B2B_CONFIG = {
   // src: the source note shown under the clip (the brief asks for one on every slide with outside material).
   video: { url: "https://www.youtube.com/watch?v=vYWwfdb2A88", start: 181, end: 256,
            title: "The Office (US): a small paper company goes after a county contract",
-           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 17 },
+           src: "The Office, official YouTube channel, 2020. Season 2, episode 7, \"The Client\". A comedy, not evidence.", slide: 18 },
 
-  // Aziz's own company's 15-second ad, played over its own slide (slide 4): press next there, click the still, or press V.
+  // Aziz's own company's 15-second ad, played over its own slide (slide 5): press next there, click the still, or press V.
   // It is a phone-shaped video (tall: true). When it ends, the question in "ask" appears beside it; Esc closes it.
   // Leave url empty and nothing shows.
-  ad: { url: "art/ad/design-pattern-15s.mp4", slide: 4, tall: true, label: "Play our ad",
+  ad: { url: "art/ad/design-pattern-15s.mp4", slide: 5, tall: true, label: "Play our ad",
         title: "Design Pattern, Riyadh: a 15-second ad",
         src: "A team member's own company, 2026.",
-        ask: "Would a large company see this and buy from us?", askSub: "Hands up for yes. Hands up for no." },
+        ask: "Would a large company see this and buy from us?", askSub: "" },
 
   // "How to play": an optional film over the rules slide. Leave file empty and no button shows.
   // (The film made for the earlier door game was removed with that game.)
-  howto: { slide: 5, file: "", poster: "", title: "How to play", note: "" },
+  howto: { slide: 6, file: "", poster: "", title: "How to play", note: "" },
 
   // How often phones and screens ask the server for news (milliseconds).
   pollMs: { market: 1500, idle: 3000 }

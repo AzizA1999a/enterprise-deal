@@ -11,11 +11,11 @@
   function chart(c) {
     var groups = c.groups || [{ label: "", bars: c.bars || [] }], all = [];
     groups.forEach(function (g) { g.bars.forEach(function (b) { all.push(b.value); }); });
-    var max = c.max || Math.max.apply(null, all.concat(1)), unit = c.unit || "";
-    var alt = groups.map(function (g) { return (g.label ? g.label + ": " : "") + g.bars.map(function (b) { return b.label + " " + b.value + unit; }).join(", "); }).join("; ");
+    var max = c.max || Math.max.apply(null, all.concat(1)), unit = c.unit || "", pre = c.pre || "";
+    var alt = groups.map(function (g) { return (g.label ? g.label + ": " : "") + g.bars.map(function (b) { return b.label + " " + pre + b.value + unit; }).join(", "); }).join("; ");
     return '<div class="d-chart" role="img" aria-label="' + esc(alt) + '">' + groups.map(function (g) {
       return '<div class="grp"><div class="cols">' + g.bars.map(function (b) {
-        return '<div class="col' + (b.base ? " base" : "") + '"><div class="well"><div class="v num">' + esc(b.value + unit) + '</div><div class="b" style="height:calc((100% - 2.6rem) * ' + (b.value / max).toFixed(4) + ')"></div></div>' +
+        return '<div class="col' + (b.base ? " base" : "") + '"><div class="well"><div class="v num">' + esc(pre + b.value + unit) + '</div><div class="b" style="height:calc((100% - 2.6rem) * ' + (b.value / max).toFixed(4) + ')"></div></div>' +
           '<div class="x">' + esc(b.label) + "</div></div>";
       }).join("") + "</div>" + (g.label ? '<div class="gl">' + esc(g.label) + "</div>" : "") + "</div>";
     }).join("") + "</div>";
@@ -32,6 +32,14 @@
 
   // a list marked data-step-each appears one item per click
   Array.prototype.forEach.call(document.querySelectorAll("[data-step-each] > .d-fact"), function (el) { el.classList.add("step"); });
+
+  // slide 3: three companies, what each started with, and what it sells to businesses now (a small chart each)
+  if ($("grew")) $("grew").innerHTML = (F.grew || []).map(function (g) {
+    return '<div class="g"><div class="nm">' + esc(g.name) + '</div><div class="was"><small>Started</small>' + esc(g.was) + '</div>' +
+      '<div class="now"><div class="is"><small>Now</small>' + esc(g.now) + "</div>" + chart(g.chart) +
+      '<div class="t"><b>' + esc(g.what) + "</b>" + esc(g.share) + "</div></div></div>";
+  }).join("");
+  if ($("grew-src")) $("grew-src").textContent = F.grewSrc || "";
 
   if ($("def-note")) $("def-note").textContent = F.defNote || "";
   if ($("terms-src")) $("terms-src").textContent = F.termsSrc || "";

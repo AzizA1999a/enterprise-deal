@@ -272,7 +272,7 @@
         return "<div><i>" + t.no + "</i><p>" + esc(x.has) + "<span><b>Lacks:</b> " + esc(x.lacks) + "</span></p></div>";
       }).join(""));
     });
-    // slide 7: how many tables took each of case 1's moves (nothing is written when there is no game)
+    // slide 8: how many tables took each of case 1's moves (nothing is written when there is no game)
     Array.prototype.forEach.call(s.querySelectorAll("[data-move]"), function (el) {
       var k = D.st && D.st.cases[0], sp = k && k.rows.length ? B2B.engine.split(k.c, k.rows) : null, o = sp && sp[Number(el.getAttribute("data-move"))];
       setHtml(el, "mv" + stKey, o ? new Array(o.n + 1).join("<s></s>") + "<b" + (o.n ? "" : " class=\"z\"") + ">" + o.n + "</b>" + (o.n === 1 ? "table" : "tables") : "");
@@ -395,7 +395,7 @@
     clips.forEach(function (v) {
       v.at = slides[(Number(v.slide) || 8) - 1];
       if (!v.at) return;
-      // a slide that brings its own play button (the still of the ad on slide 4) uses that; any other slide gets one top right
+      // a slide that brings its own play button (the still of the ad on slide 5) uses that; any other slide gets one top right
       var btn = v.at.querySelector("[data-clipbtn]");
       if (!btn) {
         btn = document.createElement("button");

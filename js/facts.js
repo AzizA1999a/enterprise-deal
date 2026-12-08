@@ -20,11 +20,11 @@ window.B2B_FACTS = {
       src: "Gartner sales surveys, published June 2025 and March 2026. Buyers were asked the summer before." }
   ],
 
-  // The marketing terms on the bridge slide after the first case (slide 7).
-  termsSrc: "The four ways in are our own grouping: slides 14 and 15.",
+  // The marketing terms on the bridge slide after the first case (slide 8).
+  termsSrc: "The grouping into four is ours: slides 15 and 16.",
 
   // ================= 2. How and why does it work? =================
-  // The causal chain, told as five thoughts of a buyer (slide 11). q = the thought, in our own words; s = what research calls it.
+  // The causal chain, told as five thoughts of a buyer (slide 12). q = the thought, in our own words; s = what research calls it.
   chain: [
     { q: "Who are these people?", s: "The liability of newness", game: "You, in case 1" },
     { q: "If it fails, it is my name on it.", s: "Perceived risk. Personal value counts twice as much", src: "CEB, 2013" },
@@ -59,10 +59,33 @@ window.B2B_FACTS = {
     { k: "Why it works", t: "The partner is already an approved supplier. You arrive inside that trust.",
       src: "Our reasoning." }
   ],
+  // Slide 3: three companies you know, what each started with, and the line of business it now sells to other businesses.
+  // Every figure is from the company's own filing (US$ millions there, rounded here to billions):
+  //   Amazon: AWS net sales 7,880 (2015) and 128,725 (2025); AWS operating income 45,606 of 79,975 in 2025 = 57.0%.
+  //   NVIDIA: Data Center revenue 339 (fiscal 2016) and 193,737 (fiscal 2026) of 215,938 total = 89.7%.
+  //   Shopify: total revenue 205.2 (2015) and 11,556 (2025) = 56.3 times.
+  // The three charts share one scale (max 194), so the bars can be compared across the companies.
+  // The starts: Amazon "opened its virtual doors" in July 1995 (2015 Form 10-K) and "began serving them with books" (1997 letter to shareholders);
+  // NVIDIA, founded 1993 "to bring 3D graphics to the gaming and multimedia markets" (nvidia.com, Our History); Shopify, the founder's letter in the F-1.
+  grew: [
+    { name: "Amazon", was: "1995: an online shop for books", now: "Cloud computing for companies",
+      chart: { pre: "$", unit: "B", max: 194, bars: [{ label: "2015", value: 7.9, base: true }, { label: "2025", value: 129 }] },
+      what: "AWS sales", share: "57% of Amazon's operating profit" },
+    { name: "Nvidia", was: "1993: 3D graphics for games", now: "Chips for data centers",
+      chart: { pre: "$", unit: "B", max: 194, bars: [{ label: "FY2016", value: 0.3, base: true }, { label: "FY2026", value: 194 }] },
+      what: "Data center sales", share: "90% of Nvidia's revenue" },
+    { name: "Shopify", was: "2004: an online snowboard shop", now: "Software for other merchants",
+      chart: { pre: "$", unit: "B", max: 194, bars: [{ label: "2015", value: 0.2, base: true }, { label: "2025", value: 11.6 }] },
+      what: "All revenue", share: "56 times its 2015 revenue" }
+  ],
+  grewSrc: "Company filings and results, US$ billions, one scale: Amazon, 2016, 2026 · NVIDIA, 2017, 2026 (its fiscal years end in January) · Shopify, 2015, 2016, 2026.",
+
   // Our own view, said as opinions: "What surprised us was..." Each one repeats a sourced finding from the slides before it.
   surprised: [
     { n: "40-60%", t: "of deals end in no decision. We had expected the rival to be another start-up.",
       src: "Dixon and McKenna, Harvard Business Review, 2022." },
+    { n: "27th of 36", t: "is where cost reduction ranked for buyer loyalty. We had assumed cost comes first.",
+      src: "Almquist et al., Harvard Business Review, 2018. IT infrastructure buyers; loyalty, not the first purchase." },
     { n: "84%", t: "\"of deals start with a referral.\" We traced it to a vendor's marketing page.",
       src: "Our own check: we found no rigorous public study behind it." }
   ],
@@ -92,7 +115,7 @@ window.B2B_FACTS = {
       no: "A one-off purchase.",
       co: { img: "art/photos/datadog-stand.jpg", alt: "Datadog's stand at a trade show, 2018", pos: "80% 40%", name: "Datadog", fit: "good", tag: "Passed it", t: "Existing customers spent 146% of the year before.", src: "Datadog, Form S-1, 2019" } }
   ],
-  // Credit for the two photos on slide 18 whose licence asks for the maker's name.
+  // Credit for the two photos on slide 19 whose licence asks for the maker's name.
   fitPhotos: "Photos: the cars, Better Place, CC BY 2.0; the CrowdStrike building, Coolcaesar, CC BY 4.0.",
   // ================= 4. Where does it fall short? =================
   limits: [
@@ -125,7 +148,7 @@ window.B2B_FACTS = {
   ],
   // One line under "Our reading" on the same slide: a second firm, on proof.
   futureNote: "Forrester, 2026: 2 in 3 providers will lose deals over claims buyers cannot verify.",
-  // Five short steps. The watch-outs are spoken (script, slide 22); one source line sits under the list.
+  // Five short steps. The watch-outs are spoken (script, slide 23); one source line sits under the list.
   playbook: [
     { t: "Pick one kind of buyer with one problem.", src: "D\u00f6rner et al., McKinsey, 2020" },
     { t: "Find a warm path in." },
@@ -138,19 +161,19 @@ window.B2B_FACTS = {
   // Every photo on the slides, with its maker and licence. Photos that need a credit carry it on the slide itself.
   pictures: [
     "Jackson, M. (n.d.). *A person walks through a modern building lobby* [Photograph]. Unsplash. Unsplash licence (free to use, no credit required). https://unsplash.com/photos/a-person-walks-through-a-modern-building-lobby-TDnB_XxVDTQ Slide 1 (the cover).",
-    "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 4.",
-    "The game screens on slide 5 are screenshots of our own classroom activity.",
-    "Rufus46. (2016). *Wittelsbacherplatz, Siemens Konzernzentrale, M\u00fcnchen (1)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Wittelsbacherplatz_Siemens_Konzernzentrale_Muenchen-1.jpg Slide 6.",
-    "McKay, S. (2016). *Bishop's Square, Spitalfields* [Photograph]. Geograph, via Wikimedia Commons. CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Bishop%27s_Square,_Spitalfields_-_geograph.org.uk_-_5155457.jpg Slide 13. The address is from Companies House: Allen & Overy's registered office was One Bishops Square until October 2026.",
-    "Blume, M. (2019, April 27). *CMA CGM Kerguelen, Container Terminal Burchardkai, Hamburg (P1080471)* [Photograph]. Wikimedia Commons. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:CMA_CGM_Kerguelen,_Container_Terminal_Burchardkai,_Hamburg_(P1080471).jpg Slide 16.",
-    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 18.",
-    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 18.",
-    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 18. CrowdStrike's former head office.",
-    "Raysonho. (2018). *Datadog at AWS Toronto Summit 2018* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:DatadogAWSTorontoSummit.jpg Slide 18.",
-    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 19. Not a GT Advanced crystal.",
-    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 19.",
-    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 20.",
-    "The door on slides 3 and 8 is an illustration, made with an AI image tool (Higgsfield) and shown here in the deck's two colours."
+    "Design Pattern. (2026). [Advertisement, 15 seconds]. A team member's own company. Slide 5.",
+    "The game screens on slide 6 are screenshots of our own classroom activity.",
+    "Rufus46. (2016). *Wittelsbacherplatz, Siemens Konzernzentrale, M\u00fcnchen (1)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Wittelsbacherplatz_Siemens_Konzernzentrale_Muenchen-1.jpg Slide 7.",
+    "McKay, S. (2016). *Bishop's Square, Spitalfields* [Photograph]. Geograph, via Wikimedia Commons. CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Bishop%27s_Square,_Spitalfields_-_geograph.org.uk_-_5155457.jpg Slide 14. The address is from Companies House: Allen & Overy's registered office was One Bishops Square until October 2026.",
+    "Blume, M. (2019, April 27). *CMA CGM Kerguelen, Container Terminal Burchardkai, Hamburg (P1080471)* [Photograph]. Wikimedia Commons. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:CMA_CGM_Kerguelen,_Container_Terminal_Burchardkai,_Hamburg_(P1080471).jpg Slide 17.",
+    "Sardaka. (2024). *Atlassian Central 001* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Atlassian_Central_001.jpg Slide 19.",
+    "Better Place. (2012). *BP Renault Fluence ZE, Israel, January 2012* [Photograph]. Wikimedia Commons. CC BY 2.0. https://commons.wikimedia.org/wiki/File:BP_Renault_Fluence_ZE_Israel_Jan_2012.jpg Slide 19.",
+    "Coolcaesar. (2024). *150 Mathilda Place* [Photograph]. Wikimedia Commons. CC BY 4.0. https://commons.wikimedia.org/wiki/File:150_Mathilda_Place.jpg Slide 19. CrowdStrike's former head office.",
+    "Raysonho. (2018). *Datadog at AWS Toronto Summit 2018* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:DatadogAWSTorontoSummit.jpg Slide 19.",
+    "WhiteOakTree. (2008). *Sapphire boule, Kyropoulos method* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:Sapphire_boule,_Kyropoulos_method.jpg Slide 20. Not a GT Advanced crystal.",
+    "hurk. (2014). *iPhone 6 (front)* [Photograph]. Wikimedia Commons. CC0. https://commons.wikimedia.org/wiki/File:IPhone_6_(front).jpg Slide 20.",
+    "Lombard, T. (2012). *Alibaba group headquarters (cropped)* [Photograph]. Wikimedia Commons. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Alibaba_group_Headquarters_(cropped).jpg Slide 21.",
+    "The door on slides 4 and 9 is an illustration, made with an AI image tool (Higgsfield) and shown here in the deck's two colours."
   ],
 
   // ================= References (APA 7) =================
@@ -158,6 +181,8 @@ window.B2B_FACTS = {
     "Ahn, J., Khandelwal, A. K., & Wei, S.-J. (2011). The role of intermediaries in facilitating trade. *Journal of International Economics, 84*(1), 73-85. https://doi.org/10.1016/j.jinteco.2010.12.003",
     "Allen & Overy. (2023, February 15). *A&O announces exclusive launch partnership with Harvey* [Press release]. https://www.aoshearman.com/en/news/ao-announces-exclusive-launch-partnership-with-harvey",
     "Almquist, E., Cleghorn, J., & Sherer, L. (2018, March-April). The B2B elements of value. *Harvard Business Review, 96*(2), 72-81. https://www.bain.com/insights/the-b2b-elements-of-value-hbr/",
+    "Amazon.com, Inc. (2016). *Form 10-K for the fiscal year ended December 31, 2015*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1018724/000101872416000172/amzn-20151231x10k.htm",
+    "Amazon.com, Inc. (2026). *Form 10-K for the fiscal year ended December 31, 2025*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
     "American Marketing Association. (n.d.). *Marketing vs. advertising*. Retrieved December 7, 2026, from https://www.ama.org/marketing-vs-advertising/",
     "Ashare, M. (2026, January 26). Channel sales to top $4 trillion this year. *Channel Dive*. https://www.channeldive.com/news/channel-partner-sales-growth-2026-omdia/810530/",
     "Atlassian Corporation Plc. (2015, November 9). *Form F-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1650372/000104746915008450/a2226437zf-1.htm",
@@ -189,9 +214,14 @@ window.B2B_FACTS = {
     "Hollander, S. C. (n.d.). Traveling salesmen. In *Dictionary of American history*. Encyclopedia.com. https://www.encyclopedia.com/history/dictionaries-thesauruses-pictures-and-press-releases/traveling-salesmen",
     "LaMonica, M. (2013, May 31). How Better Place came to a bitter end. *MIT Technology Review*. https://www.technologyreview.com/2013/05/31/178255/",
     "Lun Plotkin, C., Stanley, J., & Harrison, L. (with Garc\u00eda de la Torre, V.). (2024, September 12). *Five fundamental truths: How B2B winners keep growing*. McKinsey & Company. https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/five-fundamental-truths-how-b2b-winners-keep-growing",
+    "NVIDIA Corporation. (2017). *CFO commentary on fourth quarter and fiscal 2017 results* (Exhibit to Form 8-K). U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1045810/000104581017000016/q4fy17cfocommentary.htm",
+    "NVIDIA Corporation. (2026). *Form 10-K for the fiscal year ended January 25, 2026*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
     "O'Donnell, J. (2025, March 19). Process mining vendor Celonis sues SAP over data access. *TechTarget*. https://www.techtarget.com/searchsap/news/366620928/Process-mining-vendor-Celonis-sues-SAP-over-data-access",
     "Primack, D. (2017, March 29). Behind the fall of Quixey. *Axios*. https://www.axios.com/2017/12/15/behind-the-fall-of-quixey-1513301224",
     "Ring, K. (2025, November 6). *The Celonis story: Almost too good to be true*. Munich Startup. https://www.munich-startup.de/en/132216/the-celonis-story-almost-too-good-to-be-true/",
+    "Shopify Inc. (2015, April 14). *Form F-1 registration statement*. U.S. Securities and Exchange Commission. https://www.sec.gov/Archives/edgar/data/1594805/000119312515129273/d863202df1.htm",
+    "Shopify Inc. (2016, February 17). *Shopify announces fourth-quarter and full-year 2015 financial results* [Press release]. https://www.shopify.com/news/shopify-announces-fourth-quarter-and-full-year-2015-financial-results",
+    "Shopify Inc. (2026, February 11). *Shopify's standout 2025: The launchpad for a new era of commerce in 2026* [Press release]. https://www.sec.gov/Archives/edgar/data/1594805/000159480526000006/exhibit991pressreleaseq420.htm",
     "The Office. (2020, March 31). *Chili's meeting - The Office US* [Video]. YouTube. https://www.youtube.com/watch?v=vYWwfdb2A88",
     "Tully, T., Redfern, J., Das, D., & Xiao, D. (2026, November 3). *2026: The state of enterprise AI*. Menlo Ventures. https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/",
     "World Trade Organization. (n.d.-a). *Information note on trade in intermediate goods: Fourth quarter 2023*. https://www.wto.org/english/res_e/statis_e/miwi_e/info_note_2023q4_e.pdf",
