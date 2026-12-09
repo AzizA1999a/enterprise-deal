@@ -223,7 +223,7 @@ html.lk .d-adhands { margin-top: auto; color: var(--muted); font-size: 1.9rem; f
 .d-sources.tight { columns: 3; column-gap: 1.8rem; font-size: 0.7rem; line-height: 1.27; overflow-wrap: anywhere; }
 .d-sources.tight li { margin-bottom: 0.24rem; padding-left: 1rem; text-indent: -1rem; }
 
-/* ---- slide 24 (what surprised us): three rows since 8 December, so each row is a little smaller than with two. */
+/* ---- slide 25 (what surprised us): three rows since 8 December, so each row is a little smaller than with two. */
 html.lk #fact-surprised.d-rows { gap: 0.2rem; }
 html.lk #fact-surprised.d-rows .d-fact { grid-template-columns: 24rem 1fr; padding: 0.5rem 0; column-gap: 1.6rem; }
 html.lk #fact-surprised.d-rows .d-fact .n { font-size: 4.5rem; }
@@ -271,3 +271,17 @@ html.lk .d-market { flex: 1; width: 100%; min-height: 0; border: 0; display: blo
 /* Slide 19 without the "Go when" lines (8 December): a shorter text block, so the photos are taller; the small label keeps two lines' height so the four questions start level */
 html.lk .d-test .tq { min-height: 6.9rem; }
 html.lk .d-test .crit { min-height: 2.2rem; }
+
+/* ---- slide 24 (our own interview): what his customers ask for, in his order; price is fourth. */
+html.lk .d-iv { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 17rem; grid-template-rows: minmax(0, 1fr) auto; column-gap: 2.6rem; }
+html.lk .d-iv figure { margin: 0; min-height: 0; border-radius: 0.3rem; overflow: hidden; background: var(--accent); display: flex; align-items: flex-end; }
+html.lk .d-iv figure img { display: block; width: 100%; height: 93%; object-fit: cover; object-position: 50% 0; }
+html.lk .d-iv ol { list-style: none; margin: 0; padding: 0; min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); }
+html.lk .d-iv li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; column-gap: 1.1rem; border-top: 0.08rem solid var(--line); }
+html.lk .d-iv li > i { font-style: normal; font-family: var(--display); font-weight: 700; font-size: 3rem; line-height: 1; color: var(--accent); }
+html.lk .d-iv li > div { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+html.lk .d-iv li b { font-family: var(--display); font-weight: 700; font-size: 2.15rem; line-height: 1.1; }
+html.lk .d-iv li small { font-size: 1.3rem; line-height: 1.25; color: var(--muted); }
+html.lk .d-iv li.last > i, html.lk .d-iv li.last b { color: var(--muted); }
+html.lk .d-iv .adv { grid-column: 1 / -1; margin-top: 0.9rem; border-top: 0.08rem solid var(--line); padding: 0.9rem 0 0.5rem; font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1.15; }
+html.lk .d-iv .adv span { display: block; margin-bottom: 0.3rem; font-family: var(--font); font-size: 0.86rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-text); }

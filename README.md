@@ -390,6 +390,14 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **The closing slide lists only cases that exist** (Aziz, with a screenshot showing "case 3: no answers": "now we only have two cases and a game"). `js/stats.js` caps the rounds at the number of cases in `data/cards.json`, so a game started before the change no longer shows a third line.
 - **Time plan: 56:35, margin 3:25.** 10 percent fast 50:56; 10 percent slow 62:15. Speaking: Aziz 10:25, Karina 15:35, Marc 10:15, Taylor 18:20. The paragraph of trim history left the script; it is in these notes.
 - **All 27 slides looked at for flow and alignment** (Aziz: "check all the slides flow and alignment"): every slide photographed at 1600 by 900 and checked for overlap; the "next" line of each slide matches the slide that follows; leads run Taylor 1 to 4, Aziz 5 to 9, Karina 10 to 15, Marc 16 to 19, Taylor 20 to 23, Aziz 24 to 25. Fixed on the way: straight quote marks on slide 24.
+- **Our own interview, a new slide 24 (9 December), in Aziz's closing part, published as `2026-12-08zf` on his word.** Aziz interviewed Nheed Sultan Alnahdi, Director,
+  corporate fleet, Mize, Jeddah, who agreed to be named. His answers were in Arabic; the English on the slide is ours. The
+  slide opens with his sentence on price, then three things he puts before it (stock that is always there, one
+  supplier across the customer's area, promises you keep: Aziz chose this over his third point, the range of brands), then
+  price, then his advice to a start-up. He raised price only when
+  asked. The deck is now **28 slides**: interview 24, what surprised us 25, the answer 26, references 27 and 28. Slides 1 to
+  23 keep their numbers. Plan 57:20, margin 2:40 (Aziz speaks 11:10). Styles under `.d-iv` in `css/look.css`.
+  His photo (`art/interview.png`, sent by Aziz; background removed on this Mac with Apple's Vision framework) sits beside the four points on a green panel.
 - **Roadmap (slide 9) reworded, published as `2026-12-08zd` on Aziz's word.** He found it ambiguous: four titles said
   "it" without saying what. Now: "Why do large buyers say no?", "Should your start-up go after large companies?",
   "When does a yes go wrong?", "What changes by 2028?", each with one concrete line, and the three class activities
