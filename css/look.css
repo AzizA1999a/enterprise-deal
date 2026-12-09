@@ -269,7 +269,12 @@ html.lk .d-appr .aq li p small { display: block; margin-top: 0.3rem; font-size: 
 html.lk .slide .body:has(> .d-market) { padding: 0; }
 html.lk .d-market { flex: 1; width: 100%; min-height: 0; border: 0; display: block; background: transparent; }
 /* Slide 19 without the "Go when" lines (8 December): a shorter text block, so the photos are taller; the small label keeps two lines' height so the four questions start level */
-html.lk .d-test .tq { min-height: 6.9rem; }
+html.lk .d-test .tq { min-height: 0; padding-bottom: 0.9rem; }
+/* since 9 December the company name stands where the test question was: larger, and its tag sits alone above the text */
+html.lk .d-test .q { font-size: 2.3rem; }
+html.lk .d-test .tc b { margin-bottom: 0.35rem; line-height: 1; }
+html.lk .d-test .tc b u { margin-left: 0; }
+html.lk .d-test .tc { height: auto; min-height: 6.6rem; }
 html.lk .d-test .crit { min-height: 2.2rem; }
 
 /* ---- slide 24 (our own interview): what his customers ask for, in his order; price is fourth. */

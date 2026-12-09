@@ -390,6 +390,10 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **The closing slide lists only cases that exist** (Aziz, with a screenshot showing "case 3: no answers": "now we only have two cases and a game"). `js/stats.js` caps the rounds at the number of cases in `data/cards.json`, so a game started before the change no longer shows a third line.
 - **Time plan: 56:35, margin 3:25.** 10 percent fast 50:56; 10 percent slow 62:15. Speaking: Aziz 10:25, Karina 15:35, Marc 10:15, Taylor 18:20. The paragraph of trim history left the script; it is in these notes.
 - **All 27 slides looked at for flow and alignment** (Aziz: "check all the slides flow and alignment"): every slide photographed at 1600 by 900 and checked for overlap; the "next" line of each slide matches the slide that follows; leads run Taylor 1 to 4, Aziz 5 to 9, Karina 10 to 15, Marc 16 to 19, Taylor 20 to 23, Aziz 24 to 25. Fixed on the way: straight quote marks on slide 24.
+- **Slide 19 simplified (9 December), published as `2026-12-08zg` on Aziz's word.** The opening question lost its first
+  sentence and now reads "Do you still go after large companies?". In the three columns the company names (Atlassian,
+  Better Place, CrowdStrike) stand where the test questions were; the questions are spoken from the script, and the
+  name is no longer repeated under the photo. `js/facts.js` still holds each test's question (`test`).
 - **Our own interview, a new slide 24 (9 December), in Aziz's closing part, published as `2026-12-08zf` on his word.** Aziz interviewed Nheed Sultan Alnahdi, Director,
   corporate fleet, Mize, Jeddah, who agreed to be named. His answers were in Arabic; the English on the slide is ours. The
   slide opens with his sentence on price, then three things he puts before it (stock that is always there, one
