@@ -47,13 +47,13 @@
       ],
       "talk": "What does your move cost you? And what does the buyer risk by saying yes to it?",
       "reveal": {
-        "beats": [{ "big": "~1,500", "t": "handwritten letters to large companies" }, { "big": "1", "t": "department at Siemens, audit, tried it that same year" }],
+        "beats": [{ "big": "1,500", "t": "handwritten letters to large companies" }, { "big": "1", "t": "department at Siemens, audit, tried it that same year" }],
         "pics": [{ "src": "art/photos/siemens-munich.jpg", "cap": "Siemens head office, Munich", "by": "Rufus46, CC BY-SA 3.0" }],
         "name": "Celonis",
         "who": "Celonis, and the company was Siemens",
-        "did": "About 1,500 handwritten letters to large companies.",
+        "did": "1,500 handwritten letters to large companies.",
         "then": "One department at Siemens, audit, tried the software that same year.",
-        "lesson": "The first yes came from one department, not from the whole company.",
+        "lesson": "At Siemens it began with one department, not with the whole company.",
         "src": "Celonis, n.d.; Munich Startup (Ring), 2025. The company's own telling of the story. The takeaway is ours."
       },
       "samples": [

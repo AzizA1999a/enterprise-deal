@@ -390,6 +390,10 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **The closing slide lists only cases that exist** (Aziz, with a screenshot showing "case 3: no answers": "now we only have two cases and a game"). `js/stats.js` caps the rounds at the number of cases in `data/cards.json`, so a game started before the change no longer shows a third line.
 - **Time plan: 56:35, margin 3:25.** 10 percent fast 50:56; 10 percent slow 62:15. Speaking: Aziz 10:25, Karina 15:35, Marc 10:15, Taylor 18:20. The paragraph of trim history left the script; it is in these notes.
 - **All 27 slides looked at for flow and alignment** (Aziz: "check all the slides flow and alignment"): every slide photographed at 1600 by 900 and checked for overlap; the "next" line of each slide matches the slide that follows; leads run Taylor 1 to 4, Aziz 5 to 9, Karina 10 to 15, Marc 16 to 19, Taylor 20 to 23, Aziz 24 to 25. Fixed on the way: straight quote marks on slide 24.
+- **Two wording corrections after a fact re-check (published as `2026-12-08zc` on Aziz's word; nothing else changed,
+  because the team had agreed the deck).** Slide 7: the source says 1,500 letters (not "about"), and does not call Siemens
+  the first yes; the takeaway now says "At Siemens it began with one department". Slide 19: Atlassian's Form F-1 says
+  no *direct* sales force, and that 79 of the Fortune 100 were customers. The script follows both.
 - **Fixes after an independent check of the game, before publishing.** (1) Slide 15 can never trap the clicker: when a
   step fails (no connection) the slide says so and the next press leaves it; a game this slide cannot run is skipped.
   (2) A phone's unsaved draft no longer replaces a decision its group already saved in the last seconds.

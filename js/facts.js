@@ -101,7 +101,7 @@ window.B2B_FACTS = {
     { crit: "Deal size and margin", test: "Is one deal worth months of selling?",
       yes: "A large, recurring contract.",
       no: "Cheap enough to buy online.",
-      co: { img: "art/photos/atlassian-sydney.jpg", alt: "Atlassian Central, Sydney, December 2024", pos: "50% 30%", name: "Atlassian", fit: "poor", tag: "Sold another way", t: "No sales force: it sold online. 79 of the Fortune 100 bought anyway.", src: "Atlassian, Form F-1, 2015" } },
+      co: { img: "art/photos/atlassian-sydney.jpg", alt: "Atlassian Central, Sydney, December 2024", pos: "50% 30%", name: "Atlassian", fit: "poor", tag: "Sold another way", t: "No direct sales force: it sold online. 79 of the Fortune 100 were customers.", src: "Atlassian, Form F-1, 2015" } },
     { crit: "Product type", test: "How big a leap is it for the buyer?",
       yes: "One department owns the problem.",
       no: "It replaces a core system.",
