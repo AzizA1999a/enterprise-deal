@@ -1,4 +1,4 @@
-/* The host page of the sellers-and-buyers game. Create the game here before class, on the computer that shows the
+/* The host page of the sellers-and-buyers game (2 buyer groups, the rest sellers). Create the game here before class, on the computer that shows the
    slides. During class the slide runs it from the clicker; this page is the same controls with a mouse, for when
    something needs a hand. It also runs the automatic steps and the simulated players while it is open. */
 (function () {
@@ -47,7 +47,7 @@
       problemsView() +
       '<div class="grid"><div class="card stack" id="status"></div><div><div class="card stack"><h2>Rehearse alone</h2>' +
       '<div class="inline"><input class="field" id="botn" type="number" min="1" max="60" value="24" style="width:90px"><button class="btn" data-act="addbots">Add simulated players</button></div>' +
-      '<label class="inline"><input type="checkbox" id="autobots" checked> Simulated buyers decide on their own</label>' +
+      '<label class="inline"><input type="checkbox" id="autobots" checked> Simulated groups act on their own</label>' +
       '<label class="inline">Test speed <select class="field" id="speed" style="width:auto">' + B2B.speed.options.map(function (n) { return '<option value="' + n + '"' + (n === B2B.speed.chosen(H.sess.code) ? " selected" : "") + ">" + (n === 1 ? "1× (as in class)" : n + "×") + "</option>"; }).join("") + "</select></label>" +
       '<p class="muted">The test speed only applies to a game with simulated players in it, so a real class always runs at normal speed. The projector labels such a game as a simulated run.</p></div>' +
       '<div class="card stack"><h2>Start over</h2><div class="inline"><button class="btn danger" data-act="reset">Reset game</button></div>' +
@@ -66,7 +66,8 @@
   }
   function statusView(hs) {
     var g = hs.game, Pl = hs.players, T = hs.teams || [], n = M.count(g);
-    var buyers = T.filter(function (t) { return M.roleOf(t.no, n) === "buyer"; }).length, saved = hs.pitches.length;
+    var buyers = T.filter(function (t) { return M.roleOf(t.no, n) === "buyer"; }), sellers = T.length - buyers.length;
+    var decided = buyers.filter(function (t) { return hs.pitches.some(function (p) { return p.team_id === t.id; }); }).length, moved = hs.pitches.length - decided;
     var names = { lobby: "Joining", briefing: "Reading the cards", open: "Negotiating", vote: "Collecting", reveal: "Results", locked: "Results" };
     var controls = "", split = "";
     if (g.phase === "lobby") {
@@ -75,19 +76,19 @@
       controls = btn("start", "Start: everyone reads their card", "primary", "", Pl.length < 2);
       split = '<div class="card note stack"><div class="row"><div><div class="label">Number of groups</div><div class="inline">' +
         btn("groups", "−", "small", "-2", n <= 4) + '<span class="phase num" style="min-width:1.4em;text-align:center">' + n + "</span>" + btn("groups", "+", "small", "2", n >= 8) +
-        '</div></div><div style="text-align:right"><b>Groups 1 to ' + B + " buy · groups " + (B + 1) + " to " + n + ' sell</b><br><span class="muted">' + picked + " of " + Pl.length + " have tapped a group</span></div></div></div>";
+        '</div></div><div style="text-align:right"><b>' + (B === 2 ? "Groups 1 and 2 buy" : "Group 1 buys") + " · " + (B + 1 === n ? "group " + n + " sells" : "groups " + (B + 1) + " to " + n + " sell") + '</b><br><span class="muted">' + picked + " of " + Pl.length + " have tapped a group</span></div></div></div>";
     }
     else if (g.phase === "briefing") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("open", "Start the negotiation now", "primary");
     else if (g.phase === "open") controls = btn("extend", "+" + cfg.extendSeconds + " s") + btn("collect", "End it: show who bought", "primary");
-    var hint = g.phase === "lobby" ? "Number the groups out loud: the low numbers buy, the high numbers sell. Each student taps their group's number. Anyone who has not is put in the smallest group when you press Start. A group nobody tapped is left out." + (Pl.length < 2 ? " At least 2 players are needed." : "") :
-      g.phase === "briefing" ? "Every phone shows its group's card. The projector shows who talks to whom. The negotiation starts by itself at zero." :
-      g.phase === "open" ? "Sellers split up, half to each of their two buyers. Each buyer group saves one decision on a phone and can change it until the clock ends. At zero the results go on the screen." :
+    var hint = g.phase === "lobby" ? "Number the groups out loud: groups 1 and 2 buy, the others sell. Each student taps their group's number. Anyone who has not is put in the smallest group when you press Start. A group nobody tapped is left out." + (Pl.length < 2 ? " At least 2 players are needed." : "") :
+      g.phase === "briefing" ? "Every phone shows its group's card. The projector shows which sellers go to which buyer. The negotiation starts by itself at zero." :
+      g.phase === "open" ? "The sellers go to their buyer and pitch one at a time; the projector and the phones say whose turn it is. Each seller group saves one move and each buyer group one decision, and both can change it until the clock ends. At zero the results go on the screen." :
       g.phase === "vote" ? "Collecting the decisions." :
-      "The projector shows which buyers bought, from whom, and why. The slides carry on from here.";
+      "The projector shows which buyers bought, from whom and why, and every seller's move. The slides carry on from here.";
     return '<div class="row"><div><div class="label">Phase</div><div class="phase">' + names[g.phase] + '</div></div><div style="text-align:right"><div class="label">Clock</div><div class="phase num" data-clock></div></div></div>' +
       '<div class="chips"><span class="chip plain num">' + plural(Pl.length, "player") + "</span>" +
       (T.length ? '<span class="chip plain num">' + plural(T.length, "group") + "</span>" : "") +
-      (g.phase !== "lobby" && g.phase !== "briefing" ? '<span class="chip plain num">' + saved + " of " + plural(buyers, "buyer") + " decided</span>" : "") +
+      (g.phase !== "lobby" && g.phase !== "briefing" ? '<span class="chip plain num">' + decided + " of " + plural(buyers.length, "buyer") + " decided</span>" + '<span class="chip plain num">' + moved + " of " + plural(sellers, "seller") + " made a move</span>" : "") +
       (B2B.speed.of(H.sess.code, Pl) > 1 ? '<span class="chip sim">Test speed ' + B2B.speed.of(H.sess.code, Pl) + "×</span>" : "") + "</div>" +
       '<p class="muted">' + hint + "</p>" + split + '<div class="controls">' + controls + "</div>" +
       (H.msg ? '<div class="card warn">' + esc(H.msg) + "</div>" : "");
@@ -108,15 +109,16 @@
       var none = hs.players.filter(function (p) { return !(p.pick >= 1 && p.pick <= n); });
       return html + (none.length ? '<p class="muted">Have not tapped a group: ' + none.map(who).join(" · ") + "</p>" : "");
     }
-    html = "<h2>Groups</h2>" + '<p class="muted">Keep this page off the projector: it shows the decisions before the room sees them. Hide keeps a line off the screen; Show puts it back.</p>';
+    html = "<h2>Groups</h2>" + '<p class="muted">Keep this page off the projector: it shows the moves and decisions before the room sees them. Hide keeps a line off the screen; Show puts it back.</p>';
     T.forEach(function (t) {
       var mates = hs.players.filter(function (p) { return p.card && p.card.team === t.id; }), buyer = M.roleOf(t.no, n) === "buyer";
       var p = hs.pitches.filter(function (x) { return x.team_id === t.id; })[0], s = p ? M.sellerOf(p.tag) : null;
       html += '<div class="teamrow"><div class="row"><div><span class="deskpill num">' + t.no + "</span> <b>" + role(t.no) + " · " + esc(t.name) + '</b> <span class="muted">' + mates.map(who).join(" · ") + "</span></div></div>" +
-        (buyer ? "<table><tr><td>" + (p ? (p.hidden ? '<span class="chip bad">hidden</span> ' : "") + '<span class="chip grey">' + (s != null ? "Bought from group " + s : "Stayed with its supplier") + "</span> “" + esc(p.text) + "”"
-                                        : '<span class="muted">no decision' + (g.phase === "open" ? " yet" : "") + "</span>") +
-          '</td><td style="width:9%;text-align:right">' + (p && g.phase === "open" ? '<button class="btn small jobbtn" data-act="hide" data-id="' + esc(p.id) + '" data-hidden="' + (p.hidden ? "0" : "1") + '">' + (p.hidden ? "Show" : "Hide") + "</button>" : "") + "</td></tr></table>"
-               : '<p class="muted" style="margin:4px 0 0">Talks to buyer ' + M.buyersFor(t.no, n).join(" and ") + ".</p>") + "</div>";
+        '<p class="muted" style="margin:4px 0 0">' + (buyer ? "Hears " + (M.sellersFor(t.no, n).join(", ").replace(/, (\d+)$/, " and $1") || "nobody") : "Sells to buyer " + (M.buyersFor(t.no, n).join(" and ") || "nobody")) + ".</p>" +
+        "<table><tr><td>" + (p ? (p.hidden ? '<span class="chip bad">hidden</span> ' : "") + '<span class="chip grey">' +
+                                   esc(M.isMove(p.tag) ? M.moveOf(H.cards, p.tag).title : s != null ? "Bought from group " + s : "Stayed with its supplier") + "</span> “" + esc(p.text) + "”"
+                                 : '<span class="muted">' + (buyer ? "no decision" : "no move") + (g.phase === "open" ? " yet" : "") + "</span>") +
+          '</td><td style="width:9%;text-align:right">' + (p && g.phase === "open" ? '<button class="btn small jobbtn" data-act="hide" data-id="' + esc(p.id) + '" data-hidden="' + (p.hidden ? "0" : "1") + '">' + (p.hidden ? "Show" : "Hide") + "</button>" : "") + "</td></tr></table></div>";
     });
     var waiting = hs.players.filter(function (p) { return !p.role; });
     if (waiting.length) html += '<p class="muted">Joined late and has not tapped a group yet: ' + waiting.map(who).join(" · ") + "</p>";

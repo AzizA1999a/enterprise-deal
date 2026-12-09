@@ -1,41 +1,111 @@
 {
-  "_readme": "DRAFT wording for the sellers-and-buyers game. Every company, product and number in this file is invented for the game: rewrite freely. 'buyers' are the cards of the buyer groups, in order (group 1 gets the first). 'sellers' are the cards of the seller groups, in order (with 8 groups, group 5 gets the first). All sellers offer the same kind of product, so a buyer can compare its two sellers. 'rules' are the lines on the screen while the groups read their cards ({buyers} and {sellers} become the group numbers, such as '1 to 4'). 'samples' are the one-line reasons simulated buyer groups give in a rehearsal; they never appear in a real class.",
-  "product": "software that drafts replies to customer emails",
-  "rules": [
-    "Groups {buyers} buy. Groups {sellers} sell.",
-    "Each buyer hears two sellers. Sellers split up: half to each buyer.",
-    "Buyers decide: buy from one, or stay with your supplier."
-  ],
-  "buyers": [
-    { "org": "Harrow Lane Insurance", "need": "You get 40,000 customer emails a month. Replies take three days.",
-      "today": "Your supplier of six years. It works, slowly. You pay $200k a year.",
-      "budget": "At most $220k a year.",
-      "rule": "No start-up without a customer we can call." },
-    { "org": "Calder Home Stores", "need": "You get 40,000 customer emails a month. Replies take three days.",
-      "today": "Your supplier of six years. It works, slowly. You pay $200k a year.",
-      "budget": "At most $220k a year.",
-      "rule": "Nothing touches customer data without a security certificate." },
-    { "org": "Pellam Air", "need": "You get 40,000 customer emails a month. Replies take three days.",
-      "today": "Your supplier of six years. It works, slowly. You pay $200k a year.",
-      "budget": "At most $220k a year.",
-      "rule": "We were burnt before. Start with one team, not the whole company." },
-    { "org": "Tern Valley Energy", "need": "You get 40,000 customer emails a month. Replies take three days.",
-      "today": "Your supplier of six years. It works, slowly. You pay $200k a year.",
-      "budget": "At most $220k a year.",
-      "rule": "If it fails, it is your name on it. Buy only what you could defend to the board." }
-  ],
-  "sellers": [
-    { "org": "Replywise", "have": "One paying customer, a regional bank, who will take a call.", "lack": "No security certificate yet.",
-      "price": "List price $180k a year. Your lowest price is $130k.", "offer": "You may offer a 60-day trial with one team for $15k." },
-    { "org": "Tidyqueue", "have": "A security certificate, finished last month.", "lack": "No paying customer yet.",
-      "price": "List price $180k a year. Your lowest price is $130k.", "offer": "You may offer a 60-day trial with one team for $15k." },
-    { "org": "Claro Reply", "have": "An investor who knows a board member at each of your buyers.", "lack": "Your product is six months old.",
-      "price": "List price $180k a year. Your lowest price is $130k.", "offer": "You may offer a 60-day trial with one team for $15k." },
-    { "org": "Inboxer", "have": "A partner: you are sold through the cloud marketplace your buyers already use.", "lack": "Nobody at your buyers knows your name.",
-      "price": "List price $180k a year. Your lowest price is $130k.", "offer": "You may offer a 60-day trial with one team for $15k." }
-  ],
-  "samples": {
-    "buy": ["They offered a small trial first, so the risk is small.", "They named a customer we can call.", "The certificate answers our boss's rule.", "The partner is already an approved supplier of ours."],
-    "stay": ["Neither could show us proof we can check.", "Our supplier works, and nobody is blamed for keeping it.", "The price was lower, but the risk was all ours."]
+ "_readme": "DRAFT wording for the sellers-and-buyers game. Every company, product and number in this file is invented for the game: rewrite freely. 'buyers' are the cards of the two buyer groups, in order (group 1 gets the first). 'sellers' are the cards of the seller groups, in order (with 8 groups, group 3 gets the first; groups 3, 4 and 5 sell to buyer 1 and groups 6, 7 and 8 to buyer 2). All sellers offer the same kind of product, so a buyer can compare. Each seller card has one advantage ('have') and one weak spot ('lack'); the weak spot of the seller a buyer bought from is shown on the screen at the end. 'moves' are the three moves a seller group chooses from on its phone: keep the keys (trial, refund, price) and rewrite the words. 'rules' are the lines on the screen while the groups read their cards ({buyers} and {sellers} become the group numbers, such as '1 and 2'). 'samples' are the lines simulated groups save in a rehearsal; they never appear in a real class.",
+ "product": "software that drafts replies to customer emails",
+ "rules": [
+  "Groups {buyers} buy. Groups {sellers} sell.",
+  "Sellers pitch one at a time. Each seller saves one move on a phone.",
+  "Buyers decide: buy from one, or stay with your supplier."
+ ],
+ "moves": [
+  {
+   "key": "trial",
+   "title": "Start small",
+   "sub": "A 60-day trial with one team, for $15k."
+  },
+  {
+   "key": "refund",
+   "title": "Money back",
+   "sub": "The buyer pays nothing if it fails in the first 90 days."
+  },
+  {
+   "key": "price",
+   "title": "Cut the price",
+   "sub": "Go below your list price, down to your lowest."
   }
+ ],
+ "buyers": [
+  {
+   "org": "Harrow Lane Insurance",
+   "need": "You get 40,000 customer emails a month. Replies take three days.",
+   "today": "Your supplier of six years. It works, slowly. You pay $200k a year.",
+   "budget": "At most $220k a year.",
+   "rule": "No start-up without proof we can check ourselves.",
+   "fail": "Last year you chose a new supplier and it failed. One more failure and you lose your job.",
+   "stay": "Nobody blames you. But replies still take three days, and you lose this year's bonus."
+  },
+  {
+   "org": "Pellam Air",
+   "need": "You get 40,000 customer emails a month. Replies take three days.",
+   "today": "Your supplier of six years. It works, slowly. You pay $200k a year.",
+   "budget": "At most $220k a year.",
+   "rule": "Customer data is involved. Ask each one what could go wrong.",
+   "fail": "Last year you chose a new supplier and it failed. One more failure and you lose your job.",
+   "stay": "Nobody blames you. But replies still take three days, and you lose this year's bonus."
+  }
+ ],
+ "sellers": [
+  {
+   "org": "Claro Reply",
+   "have": "An introduction: your investor knows a board member at your buyer.",
+   "lack": "The product is six months old.",
+   "price": "List price $180k a year. Your lowest price is $130k."
+  },
+  {
+   "org": "Inboxer",
+   "have": "A partner: you are sold through the cloud marketplace your buyer already uses.",
+   "lack": "Nobody at the buyer has heard of the company.",
+   "price": "List price $180k a year. Your lowest price is $130k."
+  },
+  {
+   "org": "Replywise",
+   "have": "A customer as large as your buyer, a regional bank, who will take a call.",
+   "lack": "No security certificate yet.",
+   "price": "List price $180k a year. Your lowest price is $130k."
+  },
+  {
+   "org": "Tidyqueue",
+   "have": "A security certificate, passed last month.",
+   "lack": "No paying customer yet.",
+   "price": "List price $180k a year. Your lowest price is $130k."
+  },
+  {
+   "org": "Mailhatch",
+   "have": "Thirty small companies pay for your product today.",
+   "lack": "The largest customer has 40 employees. The buyer has 9,000.",
+   "price": "List price $180k a year. Your lowest price is $130k."
+  },
+  {
+   "org": "Brisk Desk",
+   "have": "The lowest costs: you can sell at half the price of the others.",
+   "lack": "No customer to call, no certificate, no partner.",
+   "price": "List price $180k a year. Your lowest price is $70k."
+  }
+ ],
+ "samples": {
+  "buy": [
+   "They offered a small trial first, so the risk is small.",
+   "They named a customer we can call.",
+   "The certificate answers our boss's rule.",
+   "The partner is already an approved supplier of ours."
+  ],
+  "stay": [
+   "None of them could show us proof we can check.",
+   "Our supplier works, and nobody is blamed for keeping it.",
+   "The price was lower, but the risk was all ours."
+  ],
+  "offer": {
+   "trial": [
+    "One team, 60 days, $15k. You decide after that.",
+    "Try it on one team first. If it works, we talk about the rest."
+   ],
+   "refund": [
+    "If it fails in the first 90 days, you pay nothing.",
+    "Full refund if replies are not faster in 90 days."
+   ],
+   "price": [
+    "$130k a year instead of $180k.",
+    "We go to our lowest price, today."
+   ]
+  }
+ }
 }

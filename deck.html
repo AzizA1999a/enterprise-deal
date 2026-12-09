@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>B2B marketing &middot; Presentation</title>
-  <link rel="stylesheet" href="css/theme.css?v=2026-12-08zh">
-  <link rel="stylesheet" href="css/app.css?v=2026-12-08zh">
-  <link rel="stylesheet" href="css/look.css?v=2026-12-08zh">
+  <link rel="stylesheet" href="css/theme.css?v=2026-12-08zi">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-08zi">
+  <link rel="stylesheet" href="css/look.css?v=2026-12-08zi">
 </head>
 <body>
 <div id="deck">
@@ -86,7 +86,7 @@
           <li><i>1</i><span>Scan the code. Tap your table.</span></li>
           <li><i>2</i><span>Two real companies. The names stay hidden.</span></li>
           <li><i>3</i><span>Pick one move. Write one sentence: why.</span></li>
-          <li><i>4</i><span>Tell us why. Then see what really happened.</span></li>
+          <li><i>4</i><span>Then see what the company really did.</span></li>
         </ul>
       </div>
       <!-- two real screens of the game, taken from a phone-sized browser (art/phone-*.jpg). If case 1's wording changes, take them again: README, "Pictures". -->
@@ -200,22 +200,21 @@
     </div>
   </section>
 
-  <!-- 14 THE GAME, EXPLAINED (8 December: "add a slide before the game to explain it"). Eight groups: 1 to 4 buy, 5 to 8 sell;
-       every buyer group hears two seller groups. The pairs here are the ones market/js/market.js deals (sellersFor). -->
+  <!-- 14 THE GAME, EXPLAINED (8 December: "add a slide before the game to explain it"; 9 December: 2 buyers and 6 sellers).
+       Eight groups: 1 and 2 buy, 3 to 8 sell; three seller groups go to each buyer group. The groups here are the ones
+       market/js/market.js deals (sellersFor). -->
   <section class="slide" data-part="2 &middot; How and why does it work?" data-lead="2" data-next="Scan, and tap your group&rsquo;s number">
     <div class="d-kicker">A game &middot; eight groups</div>
     <div class="d-h" style="margin:0.4rem 0 1rem">Sellers and buyers: who gets a <em>yes</em>?</div>
     <div class="d-sb">
-      <div class="side"><small>Groups 1 to 4</small><b>Buyers</b><p>A large company. You have a supplier.</p></div>
-      <div class="side"><small>Groups 5 to 8</small><b>Sellers</b><p>A start-up. You want that contract.</p></div>
+      <div class="side"><small>Groups 1 and 2</small><b>Buyers</b><p>A large company with a supplier. Buy wrong, and you lose your job.</p></div>
+      <div class="side"><small>Groups 3 to 8</small><b>Sellers</b><p>Six start-ups. Each has one advantage, and must make one move.</p></div>
     </div>
-    <div class="d-sbpairs">
-      <div><i>1</i><span>Group 1 hears</span><b>sellers 5 and 6</b></div>
-      <div><i>2</i><span>Group 2 hears</span><b>sellers 6 and 7</b></div>
-      <div><i>3</i><span>Group 3 hears</span><b>sellers 7 and 8</b></div>
-      <div><i>4</i><span>Group 4 hears</span><b>sellers 8 and 5</b></div>
+    <div class="d-sbpairs two">
+      <div><i>1</i><span>Group 1 hears</span><b>sellers 3, 4 and 5</b></div>
+      <div><i>2</i><span>Group 2 hears</span><b>sellers 6, 7 and 8</b></div>
     </div>
-    <div class="d-sbwin"><b>A seller wins when a buyer buys.</b><span>A buyer can also stay with the supplier it has.</span></div>
+    <div class="d-sbwin"><b>Each buyer buys from one seller, or from none.</b><span>One minute for each seller. Then the buyers decide.</span></div>
   </section>
 
   <!-- 15 SELLERS AND BUYERS (live). A separate game with its own pages in market/: phones join at market/, the host page is
@@ -409,15 +408,15 @@
 <div id="deckhelp">&larr; &rarr; move &nbsp;&middot;&nbsp; F full screen</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=2026-12-08zh"></script>
-<script src="js/engine.js?v=2026-12-08zh"></script>
-<script src="js/api.js?v=2026-12-08zh"></script>
-<script src="js/ui.js?v=2026-12-08zh"></script>
-<script src="js/driver.js?v=2026-12-08zh"></script>
-<script src="js/stats.js?v=2026-12-08zh"></script>
-<script src="js/views.js?v=2026-12-08zh"></script>
-<script src="js/facts.js?v=2026-12-08zh"></script>
-<script src="js/facts-render.js?v=2026-12-08zh"></script>
-<script src="js/deck.js?v=2026-12-08zh"></script>
+<script src="js/config.js?v=2026-12-08zi"></script>
+<script src="js/engine.js?v=2026-12-08zi"></script>
+<script src="js/api.js?v=2026-12-08zi"></script>
+<script src="js/ui.js?v=2026-12-08zi"></script>
+<script src="js/driver.js?v=2026-12-08zi"></script>
+<script src="js/stats.js?v=2026-12-08zi"></script>
+<script src="js/views.js?v=2026-12-08zi"></script>
+<script src="js/facts.js?v=2026-12-08zi"></script>
+<script src="js/facts-render.js?v=2026-12-08zi"></script>
+<script src="js/deck.js?v=2026-12-08zi"></script>
 </body>
 </html>

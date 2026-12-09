@@ -42,18 +42,27 @@ buy." Then: "add a slide before the game to explain it" (slide 14).
 | Host page | the presenting computer, or a teammate's device | `market/host.html` |
 | Projector | shown inside slide 15; also opens by itself | `market/screen.html` |
 
-**How it plays.** The class sits in 8 groups (the same table numbers as in the cases). Groups 1 to 4 are buyers, each
-a large company that already has a supplier. Groups 5 to 8 are sellers, four start-ups that sell the same kind of
-software. Every buyer group hears two seller groups, in a ring: 1 hears 5 and 6, 2 hears 6 and 7, 3 hears 7 and 8,
-4 hears 8 and 5. So every seller group has two buyers and splits up, half to each. They negotiate face to face.
-Each phone holds its group's card. 45 seconds to read it, then 4 minutes to negotiate. A buyer group records one
-decision on any of its phones: buy from one of its two sellers, or stay with its supplier, and one line why (the last
-one saved counts). A seller wins when a buyer buys. The results show, for every buyer, what it did and why, and how
-many buyers bought.
+**How it plays (since 9 December: 2 buyers and 6 sellers, on Aziz's word).** The class sits in 8 groups (the same
+table numbers as in the cases). Groups 1 and 2 are buyers, each a large company that already has a supplier. Groups 3
+to 8 are sellers, six start-ups that sell the same kind of software. Sellers 3, 4 and 5 go to buyer 1; sellers 6, 7
+and 8 go to buyer 2. They negotiate face to face, one seller at a time. Each phone holds its group's card. 45 seconds
+to read it, then 4 minutes: one minute for each seller (the screen and the phones say whose turn it is), and the last
+minute for the buyers.
 
-Our reading of "a pair of sellers" is two seller groups per buyer group. One seller per buyer would be one line:
-`sellersFor` in `market/js/market.js`. With 6 or 4 groups the first half buy and the second half sell (set the
-number on the host page); a group nobody taps is left out, and the game will not start with only one side present.
+- **Each seller has an advantage** on its card (an introduction, a partner, a customer to call, a certificate, thirty
+  small customers, the lowest costs) and one weak spot it does not have to mention.
+- **The seller does something:** every seller group saves one move on a phone (start small, money back, or cut the
+  price) with its offer in one line. The last one saved counts.
+- **The buyer has something to lose:** its card says what happens if it buys and the start-up fails, and what staying
+  with its supplier costs. A buyer group saves one decision: buy from one of its sellers, or stay, and one line why.
+
+A seller wins when its buyer buys from it, so at most two of the six win. The results show, for every buyer, what it
+did and why, every seller's move, the weak spot of the seller it bought from ("the risk it took"), and how many
+sellers won with each move.
+
+With 6 groups two sellers go to each buyer (90 seconds each); with 4, one each. Groups 1 and 2 always buy (set the
+number on the host page). A group nobody taps is left out, and the game will not start with only one side present.
+The database is unchanged: a move is saved the same way as a decision, with its own tags.
 
 Every company, product and number in the game is invented, and the screen says so. The cards in
 `market/data/cards.json` are drafts for the team to rewrite.
@@ -390,6 +399,13 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **The closing slide lists only cases that exist** (Aziz, with a screenshot showing "case 3: no answers": "now we only have two cases and a game"). `js/stats.js` caps the rounds at the number of cases in `data/cards.json`, so a game started before the change no longer shows a third line.
 - **Time plan: 56:35, margin 3:25.** 10 percent fast 50:56; 10 percent slow 62:15. Speaking: Aziz 10:25, Karina 15:35, Marc 10:15, Taylor 18:20. The paragraph of trim history left the script; it is in these notes.
 - **All 27 slides looked at for flow and alignment** (Aziz: "check all the slides flow and alignment"): every slide photographed at 1600 by 900 and checked for overlap; the "next" line of each slide matches the slide that follows; leads run Taylor 1 to 4, Aziz 5 to 9, Karina 10 to 15, Marc 16 to 19, Taylor 20 to 23, Aziz 24 to 25. Fixed on the way: straight quote marks on slide 24.
+- **The sellers-and-buyers game with 2 buyers and 6 sellers, and slide 6's line 4 (9 December), published as `2026-12-08zi` on Aziz's word.** Aziz:
+  "lets change the game to be 6 sellers and 2 buyrs within the same concept and make the seller do thing and buyer has
+  something to lose and each seller has an advantage". He approved the design ("Yes, build it"). Changed: `market/js`
+  (market, play, views, screen, host, config), `market/data/cards.json`, `market/css/market.css`, both market tests,
+  slide 14, the script cards for slides 14 and 15, and "How it plays" above. The results board was made tighter because
+  the first version overflowed inside slide 15. Slide 6: Aziz found lines 3 and 4 repetitive ("why" twice), so line 4 is
+  now "Then see what the company really did."
 - **Slide 25, the 84% row re-checked at source (9 December), published as `2026-12-08zh` on Aziz's word.** The quote now
   reads "of B2B sales start with a referral", the words of the Harvard Business Review headline of 8 November 2016
   (Minsky and Quesenberry; the headline was changed on 10 November to "How B2B Sales Can Benefit from Social Selling").

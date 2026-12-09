@@ -44,28 +44,32 @@
       '<div class="m-small">' + plural(pub.players.length, "person").replace("persons", "people") + " joined. Every company in this game is invented.</div></div></div>";
   };
 
-  // ---------- who talks to whom ----------
-  // One column per buyer group, with its two seller groups under it. With `O` (the outcome) each column shows the decision.
+  // ---------- who sells to whom ----------
+  // One column per buyer group, with its seller groups under it in the order they pitch. With `O` (the outcome) each
+  // seller shows its move and each column shows the decision.
   function board(pub, O) {
     var n = M.count(pub.game), have = {};
     (pub.teams || []).forEach(function (t) { have[t.no] = true; });
     var cols = [];
     for (var b = 1; b <= M.buyers(n); b++) if (have[b]) cols.push(b);
-    return '<div class="m-board" style="grid-template-columns:repeat(' + Math.max(1, cols.length) + ',minmax(0,1fr))">' + cols.map(function (b) {
+    return '<div class="m-board' + (O ? " res" : "") + '" style="grid-template-columns:repeat(' + Math.max(1, cols.length) + ',minmax(0,1fr))">' + cols.map(function (b) {
       var res = O ? O.buyers.filter(function (x) { return x.no === b; })[0] : null;
       var sellers = M.sellersFor(b, n).filter(function (s) { return have[s]; });
       return '<div class="m-col' + (res ? (res.seller != null ? " bought" : " stayed") : "") + '">' +
-        '<div class="m-buyer"><i class="num">' + b + "</i><div><small>Buyer</small><b>" + esc(nameOf(pub, b, n)) + "</b></div></div>" +
-        '<div class="m-mid">' + (res ? (res.seller != null ? "bought from" : "talked to") : "talks to") + "</div>" +
-        sellers.map(function (s) {
-          return '<div class="m-seller' + (res && res.seller === s ? " won" : res ? " lost" : "") + '"><i class="num">' + s + "</i><div><small>Seller" + (res && res.seller === s ? " · won" : "") + "</small><b>" + esc(nameOf(pub, s, n)) + "</b></div></div>";
+        '<div class="m-buyer"><i class="num">' + b + "</i><div><small>Buyer" + (res ? " · " + (res.seller != null ? "bought from group " + res.seller : res.decided ? "stayed with its supplier" : "no decision saved") : "") + "</small><b>" + esc(nameOf(pub, b, n)) + "</b></div></div>" +
+        (res ? "" : '<div class="m-mid">hears, in this order</div>') +
+        sellers.map(function (s, k) {
+          var won = res && res.seller === s, row = O ? O.sellers.filter(function (x) { return x.no === s; })[0] : null;
+          return '<div class="m-seller' + (won ? " won" : res ? " lost" : "") + '" data-turn="' + k + '"><i class="num">' + s + "</i><div><small>Seller" + (won ? " · won" : "") + '<u data-turnleft></u></small><b>' + esc(nameOf(pub, s, n)) + "</b></div>" +
+            (O ? '<div class="m-move">' + (row && row.move ? "<b>" + esc(M.moveOf(V.cards, row.move).title) + "</b>" + (row.offer ? "<q>" + esc(row.offer) + "</q>" : "") : "<span>No move saved</span>") + "</div>" : "") + "</div>";
         }).join("") +
-        (res ? '<div class="m-res">' + (res.seller != null ? "" : res.decided ? "<b>Stayed with its supplier</b>" : "<b>No decision saved</b>") + (res.text ? "<q>" + esc(res.text) + "</q>" : "") + "</div>" : "") +
+        (res ? '<div class="m-res"><div><small>' + (res.seller != null ? "Why it bought" : res.decided ? "Why it stayed" : "No decision saved") + "</small>" + (res.text ? "<q>" + esc(res.text) + "</q>" : "") + "</div>" +
+               (res.seller != null && M.cardOf(V.cards, res.seller, n).lack ? "<div><small>The risk it took</small><b>" + esc(M.cardOf(V.cards, res.seller, n).lack) + "</b></div>" : "") + "</div>" : "") +
         "</div>";
     }).join("") + "</div>";
   }
-  // "{buyers}" and "{sellers}" in a rule line become this game's group numbers: "1 to 4", "5 to 8"
-  function span(a, b) { return a === b ? String(a) : a + " to " + b; }
+  // "{buyers}" and "{sellers}" in a rule line become this game's group numbers: "1 and 2", "3 to 8"
+  function span(a, b) { return a === b ? String(a) : b === a + 1 ? a + " and " + b : a + " to " + b; }
   function fill(text, pub) {
     var n = M.count(pub.game), B = M.buyers(n);
     return String(text).replace("{buyers}", span(1, B)).replace("{sellers}", span(B + 1, n));
@@ -74,15 +78,34 @@
     return top("Every company in this game is invented", "Read your <em>card</em>", "Starts in") + board(pub) +
       '<ol class="m-rules">' + (V.cards.rules || []).map(function (r) { return "<li>" + esc(fill(r, pub)) + "</li>"; }).join("") + "</ol>";
   };
+  // The title of the negotiation says where it is: which pitch, or the buyers' time. paintTurns keeps it current.
+  function turnTitle(game, now) {
+    var t = M.turn(game, now);
+    if (!t) return game.phase === "open" ? "Negotiate. Buyers <em>decide</em>." : "Time is <em>up</em>";
+    return t.decide ? "Buyers, <em>decide</em>" : t.of > 1 ? 'Pitch <em class="num">' + (t.k + 1) + "</em> of " + t.of : "Sellers, <em>pitch</em>";
+  }
+  V.paintTurns = function (el, game, now) {
+    var h = el.querySelector("[data-turntitle]");
+    if (!h || !game) return;
+    var t = M.turn(game, now), title = turnTitle(game, now);
+    if (h.getAttribute("data-shown") !== title) { h.innerHTML = title; h.setAttribute("data-shown", title); }
+    el.querySelectorAll("[data-turn]").forEach(function (row) {
+      var k = Number(row.getAttribute("data-turn")), on = !!t && !t.decide && k === t.k, left = row.querySelector("[data-turnleft]");
+      row.classList.toggle("now", on);
+      row.classList.toggle("done", !!t && (t.decide || k < t.k));
+      if (left) left.textContent = on ? " · pitching now · " + ui.mmss(t.left) : "";
+    });
+  };
   V.open = function (pub) {
-    var n = M.count(pub.game), buyers = (pub.teams || []).filter(function (t) { return M.roleOf(t.no, n) === "buyer"; }).length;
-    return top("Sellers: half of you to each buyer", "Negotiate. Buyers <em>decide</em>.", pub.game.phase === "open" ? "Time left" : "") + board(pub) +
-      '<div class="m-count"><b class="num">' + Math.min(pub.wrote || 0, buyers) + "</b> of " + plural(buyers, "buyer") + (buyers === 1 ? " has" : " have") + " saved a decision" + (pub.game.phase === "open" ? "" : " · time is up") + "</div>";
+    var n = M.count(pub.game), groups = (pub.teams || []).length, title = turnTitle(pub.game, ui.now());
+    return top("One seller at a time. Every seller saves one move.", '<span data-turntitle data-shown="' + esc(title) + '">' + title + "</span>", pub.game.phase === "open" ? "Time left" : "") + board(pub) +
+      '<div class="m-count"><b class="num">' + Math.min(pub.wrote || 0, groups) + "</b> of " + plural(groups, "group") + (groups === 1 ? " has" : " have") + " saved: sellers a move, buyers a decision" + (pub.game.phase === "open" ? "" : " · time is up") + "</div>";
   };
   V.results = function (pub) {
-    var n = M.count(pub.game), O = M.outcome(pub.teams, pub.results, n);
+    var n = M.count(pub.game), O = M.outcome(pub.teams, pub.results, n), used = O.moves.filter(function (m) { return m.n; });
     return top("What this room did", '<em class="num">' + O.bought + "</em> of " + plural(O.total, "buyer") + " bought", "") + board(pub, O) +
-      '<div class="m-count">' + (O.total - O.bought ? '<b class="num">' + (O.total - O.bought) + "</b> " + (O.buyers.every(function (b) { return b.decided; }) ? "stayed with the supplier they had." : "did not buy.") : "Every buyer changed supplier.") + "</div>";
+      '<div class="m-count">' + (used.length ? "Sellers who won, by move: " + used.map(function (m) { return esc(M.moveOf(V.cards, m.key).title) + ' <b class="num">' + m.won + "</b> of " + m.n; }).join(" · ")
+                                            : "No seller saved a move.") + "</div>";
   };
 
   V.game = function (pub, code) {

@@ -35,7 +35,7 @@ html.embed .viewhost { padding: 1.9rem 2.3rem 2.9rem; }
 .m-side { display: grid; gap: 1.5rem; min-width: 0; }
 .m-rows { display: grid; gap: 1.2rem; }
 .m-lab { font-size: 1.05rem; font-weight: 700; color: var(--accent-text); margin-bottom: 0.45rem; }
-.m-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; }
+.m-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.2rem; }
 .m-tile { border-top: 0.12rem solid var(--ink); padding-top: 0.4rem; display: flex; align-items: baseline; justify-content: space-between; }
 .m-tile i { font-style: normal; font-family: var(--display); font-weight: 700; font-size: 2.8rem; line-height: 1.2; }
 .m-tile span { font-size: 1.3rem; font-weight: 600; color: var(--accent); }
@@ -43,24 +43,39 @@ html.embed .viewhost { padding: 1.9rem 2.3rem 2.9rem; }
 .m-tile.empty i { color: var(--chart-base); }
 .m-tile.empty span { color: var(--muted); }
 
-/* who talks to whom: one column per buyer, its sellers under it */
-.m-board { flex: 1; min-height: 0; display: grid; gap: 2.2rem; align-content: center; margin: 1.3rem 0 1rem; }
+/* who sells to whom: one column per buyer, its sellers under it in the order they pitch */
+.m-board { flex: 1; min-height: 0; display: grid; gap: 3.2rem; align-content: center; margin: 1.3rem 0 1rem; }
 .m-col { border-top: 0.12rem solid var(--ink); padding-top: 0.7rem; display: grid; gap: 0.55rem; align-content: start; min-width: 0; }
 .m-buyer, .m-seller { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
 .m-buyer { min-height: 4.6rem; align-items: flex-start; }
 .m-buyer i { margin-top: -0.25rem; }
 .m-buyer i, .m-seller i { font-style: normal; font-family: var(--display); font-weight: 700; line-height: 1.2; flex: none; min-width: 1.1em; }
 .m-buyer i { font-size: 3.4rem; color: var(--accent); }
-.m-seller i { font-size: 2.2rem; }
+.m-seller i { font-size: 2.5rem; }
 .m-buyer small, .m-seller small { display: block; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
-.m-buyer b { font-size: 1.35rem; line-height: 1.12; display: block; }
-.m-seller b { font-size: 1.15rem; font-weight: 600; line-height: 1.12; display: block; }
+.m-buyer b { font-size: 1.7rem; line-height: 1.12; display: block; }
+.m-seller b { font-size: 1.4rem; font-weight: 600; line-height: 1.12; display: block; }
 .m-mid { font-size: 0.95rem; color: var(--muted); border-top: 0.08rem solid var(--line); padding-top: 0.5rem; margin-top: 0.2rem; }
-.m-seller.lost { opacity: 0.4; }
+.m-seller { border-top: 0.08rem solid transparent; padding: 0.15rem 0; }
+.m-seller > div:nth-child(2) { flex: 0 0 15.5rem; min-width: 0; }
+.m-seller small u { text-decoration: none; color: var(--accent); }
+.m-seller.now i, .m-seller.now b { color: var(--accent); }
+.m-seller.done { opacity: 0.45; }
+.m-seller.lost { opacity: 0.5; }
 .m-seller.won i, .m-seller.won small { color: var(--accent); }
-.m-res { border-top: 0.08rem solid var(--line); padding-top: 0.5rem; margin-top: 0.2rem; font-size: 1.1rem; line-height: 1.25; }
-.m-res b { display: block; }
-.m-res q { display: block; font-family: var(--display); font-style: italic; color: var(--ink); }
+.m-move { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.2; }
+.m-move b { display: block; font-size: 1.05rem; }
+.m-move q, .m-res q { font-family: var(--display); font-style: italic; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.m-move span { color: var(--muted); }
+/* the results: the same board, tighter, with each seller's move beside it and the decision under the column */
+.m-board.res { align-content: start; margin: 1rem 0 0.7rem; }
+.m-board.res .m-col { gap: 0.3rem; }
+.m-board.res .m-buyer { min-height: 0; padding-bottom: 0.3rem; border-bottom: 0.08rem solid var(--line); }
+.m-board.res .m-seller > div:nth-child(2) { flex-basis: 10.5rem; }
+.m-res { border-top: 0.08rem solid var(--line); padding-top: 0.45rem; margin-top: 0.15rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; font-size: 1.1rem; line-height: 1.22; }
+.m-res small { display: block; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.m-res q { -webkit-line-clamp: 3; color: var(--ink); }
+.m-res b { display: block; font-weight: 600; }
 .m-col.stayed .m-buyer i { color: var(--ink); }
 .m-rules { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem; counter-reset: r; }
 .m-rules li { counter-increment: r; font-size: 1.2rem; line-height: 1.25; border-top: 0.08rem solid var(--line); padding-top: 0.5rem; }

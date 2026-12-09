@@ -38,6 +38,7 @@
     bar.innerHTML = '<div class="title">' + esc(cfg.title) + ' <span class="muted" style="font-weight:500">· ' + esc(cfg.subtitle) + "</span></div>" +
       '<div class="right">' + (pub ? '<span class="chip">' + esc(phaseName) + "</span>" : "") + "</div>";
     V.redraw(stage, view());
+    if (pub && pub.game) V.paintTurns(stage, pub.game, ui.now());
   }
 
   // When this browser also holds the game's code and PIN (the game was created here), the screen runs the game's
@@ -108,6 +109,8 @@
     cards = c;
     ui.watchVersion(false);
     ui.tickClocks(function () { return S.pub && S.pub.game; });
+    // whose turn it is changes with the clock, between two answers from the server
+    setInterval(function () { if (S.pub && S.pub.game) V.paintTurns(stage, S.pub.game, ui.now()); }, 250);
     refresh = ui.loop(function () {
       if (!S.code) { render(); return Promise.resolve(); }
       var duties = mine() ? B2B.hostRound(ctx(), true).then(function (x) { hs = x; }, function () {}) : Promise.resolve();
