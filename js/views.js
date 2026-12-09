@@ -151,6 +151,18 @@
   V.caseTruth = function (pub, n, rows) {
     return reveal(pub ? pub.game : null, n, rows, "what really happened");
   };
+  // Before a later case opens. The cases are spread over the talk, and in between the phones were in the other game
+  // (sellers and buyers): the code to scan again brings every phone back to this game, at the table it had.
+  V.caseReady = function (pub, n, note, code) {
+    var g = pub.game, url = V.joinUrl(code || V.code), local = B2B.mode === "local";
+    return '<div class="s-cols"><div style="display:grid;place-items:center">' +
+      (local ? '<div class="s-panel" style="max-width:28rem"><div class="s-h2">Offline demo</div><p class="s-sub" style="margin-top:0.6rem">Phones cannot join in this mode.</p></div>'
+             : '<div class="qr">' + (qrSvg(url) || '<div class="s-h2">' + esc(url) + "</div>") + "</div>") +
+      '</div><div style="display:flex;flex-direction:column;gap:1.1rem;min-height:0;height:100%;justify-content:center">' +
+      "<div>" + caseLabel(g, n, "a real company, name hidden") + '<div class="s-h1" style="margin-top:0.5rem">Scan to come back</div></div>' +
+      (local ? "" : '<div><div class="joinurl">' + esc(url.replace(/^https?:\/\//, "")) + '</div><div class="s-sub">Game code <span class="code">' + esc(code || V.code) + "</span></div></div>") +
+      '<div class="s-sub" style="font-size:1.6rem">' + esc(note || "Same tables. The case opens on your phone.") + "</div></div></div>";
+  };
   // No game is running: the case with its choices, then one click turns the slide into what really happened.
   V.caseCold = function (n) {
     var c = caseOf(n);
@@ -170,10 +182,10 @@
     if (E.stale(pub.game)) return V.stale();
     var g = pub.game, p = g.phase, step = E.caseStep(g);
     if (!n) n = Math.max(1, g.round);
-    if (p === "lobby") return n === 1 ? V.lobby(pub, code) : V.caseReady(pub, n, "This case comes after case " + (n - 1) + ".");
-    if (n > g.rounds) return V.caseReady(pub, n, "This game has " + plural(g.rounds, "case") + ".");
-    if (p === "briefing") return n === 1 ? V.briefing(pub) : V.caseReady(pub, n, "This case comes after case " + (n - 1) + ".");
-    if (n > g.round) return V.caseReady(pub, n, n > g.round + 1 ? "This case comes after case " + (n - 1) + "." : "");
+    if (p === "lobby") return n === 1 ? V.lobby(pub, code) : V.caseReady(pub, n, "This case comes after case " + (n - 1) + ".", code);
+    if (n > g.rounds) return V.caseReady(pub, n, "This game has " + plural(g.rounds, "case") + ".", code);
+    if (p === "briefing") return n === 1 ? V.briefing(pub) : V.caseReady(pub, n, "This case comes after case " + (n - 1) + ".", code);
+    if (n > g.round) return V.caseReady(pub, n, n > g.round + 1 || E.caseStep(g) !== "truth" ? "Case " + (n - 1) + " is not finished yet." : "", code);
     if (n < g.round) return V.caseTruth(pub, n, rowsOf ? rowsOf(n) : null);
     if (step === "write") return p === "open" ? V.caseWrite(pub, n) : centered('<div class="s-h2">Collecting the answers…</div>');
     return step === "split" ? V.caseSplit(pub, n, pub.results || []) : V.caseTruth(pub, n, pub.results || []);

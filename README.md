@@ -399,6 +399,12 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **The closing slide lists only cases that exist** (Aziz, with a screenshot showing "case 3: no answers": "now we only have two cases and a game"). `js/stats.js` caps the rounds at the number of cases in `data/cards.json`, so a game started before the change no longer shows a third line.
 - **Time plan: 56:35, margin 3:25.** 10 percent fast 50:56; 10 percent slow 62:15. Speaking: Aziz 10:25, Karina 15:35, Marc 10:15, Taylor 18:20. The paragraph of trim history left the script; it is in these notes.
 - **All 27 slides looked at for flow and alignment** (Aziz: "check all the slides flow and alignment"): every slide photographed at 1600 by 900 and checked for overlap; the "next" line of each slide matches the slide that follows; leads run Taylor 1 to 4, Aziz 5 to 9, Karina 10 to 15, Marc 16 to 19, Taylor 20 to 23, Aziz 24 to 25. Fixed on the way: straight quote marks on slide 24.
+- **Slide 20 shows the case game's QR code again (9 December), published as `2026-12-08zj` on Aziz's word.** Aziz: "can
+  we have the QR code again because they open the other one now they need to go back" (slide 20). After the
+  sellers-and-buyers game on slide 15 the phones are on that game's page. Before case 2 opens, slide 20 now shows the
+  same code as the first one (same address, same game code: `V.caseReady` in `js/views.js`, which was called but no
+  longer existed, so the slide stayed on "Connecting…"). One press of next opens case 2 as before. A phone that scans
+  in the same browser comes back to its own table. The script card for slide 20 says so.
 - **The sellers-and-buyers game with 2 buyers and 6 sellers, and slide 6's line 4 (9 December), published as `2026-12-08zi` on Aziz's word.** Aziz:
   "lets change the game to be 6 sellers and 2 buyrs within the same concept and make the seller do thing and buyer has
   something to lose and each seller has an advantage". He approved the design ("Yes, build it"). Changed: `market/js`
