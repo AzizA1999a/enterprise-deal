@@ -86,7 +86,7 @@ window.B2B_FACTS = {
       src: "Dixon and McKenna, Harvard Business Review, 2022." },
     { n: "27th of 36", t: "is where cost reduction ranked for buyer loyalty. We had assumed cost comes first.",
       src: "Almquist et al., Harvard Business Review, 2018. IT infrastructure buyers; loyalty, not the first purchase." },
-    { n: "84%", t: "\u201cof deals start with a referral.\u201d We traced it to a vendor\u2019s marketing page.",
+    { n: "84%", t: "\u201cof B2B sales start with a referral.\u201d We traced it to a vendor\u2019s marketing page.",
       src: "Our own check: we found no rigorous public study behind it." }
   ],
   price: [

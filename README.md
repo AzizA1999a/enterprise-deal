@@ -390,6 +390,11 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
 - **The closing slide lists only cases that exist** (Aziz, with a screenshot showing "case 3: no answers": "now we only have two cases and a game"). `js/stats.js` caps the rounds at the number of cases in `data/cards.json`, so a game started before the change no longer shows a third line.
 - **Time plan: 56:35, margin 3:25.** 10 percent fast 50:56; 10 percent slow 62:15. Speaking: Aziz 10:25, Karina 15:35, Marc 10:15, Taylor 18:20. The paragraph of trim history left the script; it is in these notes.
 - **All 27 slides looked at for flow and alignment** (Aziz: "check all the slides flow and alignment"): every slide photographed at 1600 by 900 and checked for overlap; the "next" line of each slide matches the slide that follows; leads run Taylor 1 to 4, Aziz 5 to 9, Karina 10 to 15, Marc 16 to 19, Taylor 20 to 23, Aziz 24 to 25. Fixed on the way: straight quote marks on slide 24.
+- **Slide 25, the 84% row re-checked at source (9 December), published as `2026-12-08zh` on Aziz's word.** The quote now
+  reads "of B2B sales start with a referral", the words of the Harvard Business Review headline of 8 November 2016
+  (Minsky and Quesenberry; the headline was changed on 10 November to "How B2B Sales Can Benefit from Social Selling").
+  The article names no study: its link for the figure goes to influitive.com/use-cases, a software vendor's page. The
+  script card has this as a ready answer. The Influitive page itself was not opened.
 - **Slide 19 simplified (9 December), published as `2026-12-08zg` on Aziz's word.** The opening question lost its first
   sentence and now reads "Do you still go after large companies?". In the three columns the company names (Atlassian,
   Better Place, CrowdStrike) stand where the test questions were; the questions are spoken from the script, and the
