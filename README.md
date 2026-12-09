@@ -394,6 +394,7 @@ Aziz: "it is Marketing class ... change the colors and the funky look of the sli
   "it" without saying what. Now: "Why do large buyers say no?", "Should your start-up go after large companies?",
   "When does a yes go wrong?", "What changes by 2028?", each with one concrete line, and the three class activities
   labelled "You play", "You decide", "You answer". Same design. The bar at the top of the slides keeps the brief's wording.
+  `2026-12-08ze`: part 2's line names the deck's main idea again: "The buyer's risk, and four ways to lower it."
 - **Two wording corrections after a fact re-check (published as `2026-12-08zc` on Aziz's word; nothing else changed,
   because the team had agreed the deck).** Slide 7: the source says 1,500 letters (not "about"), and does not call Siemens
   the first yes; the takeaway now says "At Siemens it began with one department". Slide 19: Atlassian's Form F-1 says
